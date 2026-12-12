@@ -9,6 +9,7 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase-browser'
+import Countdown from '@/components/Countdown'
 
 const supabase = createClient()
 
@@ -37,7 +38,6 @@ export default function VoteCard({ userId, isJudge }: { userId: string; isJudge:
   const [vote, setVote] = useState<ActiveVote | null>(null)
   const [responses, setResponses] = useState<{ domain_number: number; is_final: boolean }[]>([])
   const [loading, setLoading] = useState(true)
-  const [now, setNow] = useState(Date.now())
 
   useEffect(() => {
     const fetchVote = async () => {
@@ -66,27 +66,12 @@ export default function VoteCard({ userId, isJudge }: { userId: string; isJudge:
     fetchVote()
   }, [userId])
 
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(interval)
-  }, [])
-
   if (loading || !vote) return null
 
   const closesAt = new Date(vote.voting_closes_at).getTime()
-  const msLeft = closesAt - now
   const hasFinal = responses.some(r => r.is_final)
   const hasPartial = responses.length > 0 && !hasFinal
   const voteState = hasFinal ? 'voted' : hasPartial ? 'partial' : 'not_voted'
-
-  function fmt(ms: number) {
-    if (ms <= 0) return 'Closed'
-    const s = Math.floor(ms / 1000)
-    const d = Math.floor(s / 86400), h = Math.floor((s % 86400) / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60
-    if (d > 0) return `${d}d ${h}h ${m}m`
-    if (h > 0) return `${h}h ${m}m ${sec}s`
-    return `${m}m ${sec}s`
-  }
 
   const href = voteState === 'voted' ? `/vote/${vote.id}/results` : `/vote/${vote.id}`
 
@@ -124,7 +109,7 @@ export default function VoteCard({ userId, isJudge }: { userId: string; isJudge:
                 ? '✓ Voted — tap to view results'
                 : voteState === 'partial'
                 ? `${responses.length}/10 done — tap to continue`
-                : msLeft > 0 ? `CLOSES IN: ${fmt(msLeft)}` : 'CLOSED'}
+                : <Countdown until={closesAt} prefix="CLOSES IN: " closed="CLOSED" />}
             </div>
           </div>
           <div style={{ color: '#B87DB5', fontSize: '24px', flexShrink: 0, marginLeft: '12px' }}>→</div>

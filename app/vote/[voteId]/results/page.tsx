@@ -5,6 +5,7 @@ import { createClient, getSessionUser } from '@/lib/supabase-browser'
 import { isHead } from '@/lib/kaiarahi'
 import { loadOwnLevel } from '@/lib/kaiarahiData'
 import Link from 'next/link'
+import { formatCountdown } from '@/lib/countdown'
 
 const DOMAINS = [
   { number: 1, name: 'Maximal Strength' },
@@ -54,18 +55,6 @@ type VoteDetail = {
   created_at: string
 }
 
-function formatCountdown(ms: number): string {
-  if (ms <= 0) return 'Closed'
-  const totalSeconds = Math.floor(ms / 1000)
-  const days = Math.floor(totalSeconds / 86400)
-  const hours = Math.floor((totalSeconds % 86400) / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-
-  if (days > 0) return `${days}d ${hours}h ${minutes}m`
-  if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`
-  return `${minutes}m ${seconds}s`
-}
 
 export default function VoteResultsPage() {
   const router = useRouter()

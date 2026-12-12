@@ -2,6 +2,11 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.4] - 2026-12-13
+
+### Changed
+- **The Kaiārahi panel no longer redraws itself every second.** It (about 1,400 lines) and HOME's vote card kept the time in their own state to tick one "CLOSES IN" line, so the whole panel re-rendered once a second while open. The countdown is now its own small `components/Countdown.tsx` that alone redraws, stops at zero and pauses in a hidden tab (as the live game clock already did). The three copies of the countdown format are one, `lib/countdown.ts`. `__tests__/countdown.test.tsx` pins both.
+
 ## [0.75.0.3] - 2026-12-13
 
 ### Removed
