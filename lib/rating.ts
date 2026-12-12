@@ -6,16 +6,15 @@
 // domainRatings had zero call sites and were deleted in the August 2026
 // performance pass. See PERF_AGGREGATION_PLAN.md.
 //
-// Percentiles are now the single ranking metric in the UI. Do not reintroduce a
-// second one without deciding which is authoritative: the old pair exported
-// `topDomain` from BOTH this file and percentile.ts, which is why the leaderboard
-// still imports the surviving one as `pctTopDomain`.
+// Colours are now the only player-facing progression (CLAUDE.md §8), and
+// lib/percentile.ts was deleted in the 13 Dec 2026 janitor pass once nothing
+// read it. Do not reintroduce a second ranking metric without asking.
 //
 // sessionWins went on 3 Nov 2026: a game is won on colour score now, read from
 // lib/loadGamePlace.ts.
 //
 // The `Rating*` row-type names are kept because they are referenced across the
-// dashboard, leaderboard, percentile.ts and CLAUDE.md; they describe the shape
+// dashboard, leaderboard and CLAUDE.md; they describe the shape
 // of the rows those pages load, not a rating.
 
 export type RatingResultRow = {

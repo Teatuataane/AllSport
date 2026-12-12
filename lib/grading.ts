@@ -2,7 +2,7 @@
 // The twelve-colour grade ladder and the rules that turn results into a grade.
 //
 // This module is PURE — no React, no Supabase — so it can be unit tested and
-// used from a server component. Same reason lib/percentile.ts and
+// used from a server component. Same reason lib/scoring.ts and
 // lib/judgeRoster.ts are pure.
 //
 // ── The three rules ─────────────────────────────────────────────────────────

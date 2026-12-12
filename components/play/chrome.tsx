@@ -10,8 +10,7 @@
 
 import type React from 'react'
 import { useEffect, useRef } from 'react'
-import EventIcon, { domainColor } from '@/components/EventIcon'
-import { type EventData } from '@/lib/eventData'
+import { domainColor } from '@/components/EventIcon'
 // formatPR lives in lib/scoreFormat.ts so server code and pure libs can use it
 // without importing this client module. Re-exported for existing callers.
 export { formatPR } from '@/lib/scoreFormat'

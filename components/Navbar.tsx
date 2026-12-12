@@ -22,6 +22,8 @@
 
 import { useState, useEffect, useRef, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+// Type only: erased at build, so the nav still never loads the Supabase client.
+import type { User } from '@supabase/supabase-js'
 import { usePathname } from 'next/navigation'
 import { hasAuthCookie } from '@/lib/authCookie'
 import { useNavState } from '@/lib/useNavState'
@@ -42,7 +44,7 @@ export const TOP_BAR_HEIGHT = 48
 export const RAINBOW_HEIGHT = 5
 
 export default function Navbar() {
-  const [user, setUser] = useState<any>(null)
+  const [user, setUser] = useState<User | null>(null)
   const [authResolved, setAuthResolved] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)

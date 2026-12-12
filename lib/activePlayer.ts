@@ -4,7 +4,7 @@
 //
 // This split is not tidiness. `useActivePlayer.ts` calls `createClient()` at
 // module scope, so importing it from a test throws before a single assertion
-// runs — the same reason lib/judgeRoster.ts and lib/percentile.ts are pure.
+// runs — the same reason lib/judgeRoster.ts and lib/grading.ts are pure.
 
 export const ACTIVE_PLAYER_KEY = 'allsport_active_player_id'
 

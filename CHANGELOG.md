@@ -2,6 +2,15 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.3] - 2026-12-13
+
+### Removed
+- Dead code nothing imported: `lib/percentile.ts` (and its test; "Top X%" stopped showing when colours became the only progression), the deprecated stub `lib/supabase.ts`, `lib/effortTasks.ts` (effort tasks are retired) and `app/components/VoteBanner.tsx` (replaced by `VoteCard`).
+- **My Koha no longer reads every game summary you have on each visit**; the count was never shown.
+
+### Changed
+- Lint: 51 errors down to 24. The `any` types on My Koha, Profile, Register, the Kaiārahi panel, the vote card and the nav are real types now (no behaviour change), quotes are escaped, unused imports gone. ESLint no longer lints `.claude/`, `design-canvas/` and `marketing/`. The 24 left are all React hooks rules (setState in an effect, impure render, refs read in render) and are left on purpose: changing them alters the live game screens and needs a phone test.
+
 ## [0.75.0.2] - 2026-12-13
 
 ### Security

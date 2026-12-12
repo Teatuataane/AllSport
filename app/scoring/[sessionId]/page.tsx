@@ -7,7 +7,7 @@ import { createClient, getSessionUser } from '@/lib/supabase-browser'
 import { getEventByName, getEventBySlug, type EventData } from '@/lib/eventData'
 import { toNZDateString } from '@/lib/dates'
 import { nzYear } from '@/lib/seasonYear'
-import EventIcon, { domainColor } from '@/components/EventIcon'
+import EventIcon from '@/components/EventIcon'
 import { type EntryVals, scoreColumns } from '@/lib/scoring'
 import {
   buildJudgeRoster, resolveJudgeTarget, resultsForTarget, scoredEventIds,
@@ -48,7 +48,7 @@ import { GameBoardList } from '@/components/GameBoardList'
 import type { GamePlace } from '@/lib/gameReport'
 import { useGameSwaps } from '@/lib/useGameSwaps'
 import {
-  formatPR, sportWDL, sectionLabel, ProgressSegments, INP, QES_LBL as SHEET_LBL,
+  sportWDL, sectionLabel, ProgressSegments, QES_LBL as SHEET_LBL,
 } from '@/components/play/chrome'
 import BodyweightField from '@/components/play/BodyweightField'
 import { runsSession } from '@/lib/kaiarahi'

@@ -30,7 +30,7 @@ A koha-funded (donation-based) community sport from Ōtautahi, Aotearoa. Players
 
 - Match the surrounding code: naming, comment density (comments here explain *why*), inline styles where the file uses them, and shared tokens/`components/ui.tsx` for new UI.
 - Keep logic that needs testing in pure `lib/` modules with no Supabase or React imports; hooks and components wrap them.
-- Client components use `createClient()` from `@/lib/supabase-browser`. Never use `lib/supabase.ts` (legacy).
+- Client components use `createClient()` from `@/lib/supabase-browser`. (The legacy `lib/supabase.ts` was deleted in Dec 2026.)
 - Dates mean NZ time. Use `lib/dates.ts`; never `new Date('YYYY-MM-DD')` for DATE columns.
 - A read of a table or column that may not exist yet is its own query, handling PGRST205 / 42P01 / 42703 as "not live yet", so one missing object cannot take a whole page down.
 - Do not hand-edit generated output. Event ladders come from `EVENT_DIFFICULTY_REVIEW.md` via `scripts/apply-difficulty-sheet.mjs`; standards from `GRADING_STANDARDS_REVIEW.md` via `scripts/apply-standards-sheet.mjs`. Edit the sheet and re-run the script.
