@@ -18,7 +18,7 @@ Language: te reo Māori is used in display text — *Kaiwhakawā* (judge; the DB
 
 ## 2. Architecture
 
-- **Next.js 16.1.6 App Router + React 19.2.3 + TypeScript.** React Compiler enabled (`babel-plugin-react-compiler`).
+- **Next.js 16.5.1 App Router + React 19.2.3 + TypeScript.** React Compiler enabled (`babel-plugin-react-compiler`).
 - **No separate backend server.** The browser talks to **Supabase** (Postgres + PostgREST + Auth + Realtime) directly, under RLS. Business logic lives in two places:
   1. Pure TypeScript in `lib/` (grading, scoring encode/decode, ranking helpers).
   2. SQL triggers/RPCs/views in `supabase/migrations/` (placements, session close, leaderboard payloads, write guards).
