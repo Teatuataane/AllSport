@@ -2,6 +2,12 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.1] - 2026-12-13
+
+### Security
+- **Next.js 16.1.6 to 16.5.1** (and `eslint-config-next` with it). 16.1.6 was named in about 40 Next.js advisories, among them remote code execution in image optimisation and middleware bypasses. `npm audit fix` also moved `ws`, `nanoid`, `postcss`, `source-map-js` and `baseline-browser-mapping` to patched versions in the lockfile. `npm audit --omit=dev` now reports 0 vulnerabilities.
+- Build, typecheck and all 1,920 tests pass; the public pages and the recheck route (401 signed out) answer as before, with the security headers on.
+
 ## [0.75.0.0] - 2026-12-13
 
 ### Changed
