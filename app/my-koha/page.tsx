@@ -1,5 +1,5 @@
 'use client'
-import { useEffect, useState, useCallback } from 'react'
+import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { createClient, getSessionUser } from '@/lib/supabase-browser'
 import Link from 'next/link'
@@ -27,6 +27,20 @@ function getNextTier(totalDonated: number, qualifiedReferrals: number) {
   return idx < TIERS.length - 1 ? TIERS[idx + 1] : null
 }
 
+// A players_public name, or a row from search_players_by_username.
+type PlayerName = { id?: string; display_name: string | null; username: string | null }
+
+// A referrals row as this page reads it, with the referred player's name
+// joined on for "my referrals".
+type Referral = {
+  id?: string
+  referrer_id?: string
+  referred_id?: string
+  session_count: number
+  qualified_at: string | null
+  player?: PlayerName | null
+}
+
 export default function MyKoha() {
   const router = useRouter()
   const [userId, setUserId] = useState<string | null>(null)
@@ -35,20 +49,19 @@ export default function MyKoha() {
   // Data
   const [totalDonated, setTotalDonated] = useState(0)
   const [qualifiedReferrals, setQualifiedReferrals] = useState(0)
-  const [sessionCount, setSessionCount] = useState(0)
 
   // My referrer
-  const [myReferral, setMyReferral] = useState<any>(null) // the referrals row where I'm the referred
-  const [referrerPlayer, setReferrerPlayer] = useState<any>(null)
+  const [myReferral, setMyReferral] = useState<Referral | null>(null) // the referrals row where I'm the referred
+  const [referrerPlayer, setReferrerPlayer] = useState<PlayerName | null>(null)
 
   // My referrals (where I'm the referrer)
-  const [myReferrals, setMyReferrals] = useState<any[]>([])
+  const [myReferrals, setMyReferrals] = useState<Referral[]>([])
 
   // Search state
   const [searchTerm, setSearchTerm] = useState('')
-  const [searchResults, setSearchResults] = useState<any[]>([])
+  const [searchResults, setSearchResults] = useState<PlayerName[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
-  const [selectedCandidate, setSelectedCandidate] = useState<any>(null)
+  const [selectedCandidate, setSelectedCandidate] = useState<PlayerName | null>(null)
   const [nominating, setNominating] = useState(false)
   const [nominateError, setNominateError] = useState('')
   const [nominateSuccess, setNominateSuccess] = useState(false)
@@ -60,7 +73,7 @@ export default function MyKoha() {
       if (!user) { router.push('/play'); return }
       setUserId(user.id)
 
-      const [donationsRes, referralRowRes, myReferralsRes, sessionRes] = await Promise.all([
+      const [donationsRes, referralRowRes, myReferralsRes] = await Promise.all([
         supabase
           .from('koha_donations')
           .select('amount_nzd')
@@ -75,14 +88,10 @@ export default function MyKoha() {
           .select('id, session_count, qualified_at, referred_id')
           .eq('referrer_id', user.id)
           .order('qualified_at', { ascending: false, nullsFirst: false }),
-        supabase
-          .from('session_player_summary')
-          .select('id')
-          .eq('player_id', user.id),
       ])
 
       // Donations total
-      const donated = (donationsRes.data || []).reduce((sum: number, d: any) => sum + d.amount_nzd, 0)
+      const donated = (donationsRes.data || []).reduce((sum: number, d: { amount_nzd: number }) => sum + d.amount_nzd, 0)
       setTotalDonated(donated)
 
       // My referrer row
@@ -100,23 +109,22 @@ export default function MyKoha() {
       // My referrals — fetch referred player names
       const refs = myReferralsRes.data || []
       if (refs.length > 0) {
-        const ids = refs.map((r: any) => r.referred_id)
+        const ids = refs.map(r => r.referred_id)
         const { data: players } = await supabase
           .from('players_public')
           .select('id, display_name, username')
           .in('id', ids)
-        const playersMap: Record<string, any> = {}
+        const playersMap: Record<string, PlayerName> = {}
         for (const p of players || []) playersMap[p.id] = p
 
-        const withNames = refs.map((r: any) => ({
+        const withNames = refs.map((r): Referral => ({
           ...r,
           player: playersMap[r.referred_id] || null,
         }))
         setMyReferrals(withNames)
-        setQualifiedReferrals(withNames.filter((r: any) => r.qualified_at).length)
+        setQualifiedReferrals(withNames.filter(r => r.qualified_at).length)
       }
 
-      setSessionCount((sessionRes.data || []).length)
       setLoading(false)
     }
     load()
@@ -129,7 +137,7 @@ export default function MyKoha() {
       setSearchLoading(true)
       const { data } = await supabase.rpc('search_players_by_username', { p_query: searchTerm })
       // Filter out self
-      setSearchResults((data || []).filter((p: any) => p.id !== userId))
+      setSearchResults(((data ?? []) as PlayerName[]).filter(p => p.id !== userId))
       setSearchLoading(false)
     }, 300)
     return () => clearTimeout(timer)
@@ -684,7 +692,7 @@ export default function MyKoha() {
   )
 }
 
-function ReferralRow({ referral }: { referral: any }) {
+function ReferralRow({ referral }: { referral: Referral }) {
   const name = referral.player?.display_name || referral.player?.username || 'AllSport Player'
   const sc = referral.session_count ?? 0
   const qualified = !!referral.qualified_at

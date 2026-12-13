@@ -2,7 +2,7 @@
 import { useState, useEffect, Suspense } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
-import type { User } from '@supabase/supabase-js'
+import type { Session, User } from '@supabase/supabase-js'
 import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { ConsentQuestions, EthnicityPicker, type ConsentAnswers } from '@/components/ProfileQuestions'
 import { ethnicityAnswered, type Ethnicity } from '@/lib/privateProfile'
@@ -112,7 +112,7 @@ function RegisterInner() {
     show_location: false,
   })
 
-  const set = (field: string, value: any) =>
+  const set = <K extends keyof typeof form>(field: K, value: (typeof form)[K]) =>
     setForm(prev => ({ ...prev, [field]: value }))
 
   // Juniors are Juniors regardless, so a division resolves without needing
@@ -134,7 +134,7 @@ function RegisterInner() {
     setError('')
     try {
       let userId = existingUserId
-      let newSession: any = null
+      let newSession: Session | null = null
 
       if (!userId) {
         const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -205,8 +205,8 @@ function RegisterInner() {
       } else {
         setNeedsEmailConfirm(true)
       }
-    } catch (e: any) {
-      setError(e.message || 'Something went wrong')
+    } catch (e) {
+      setError((e instanceof Error && e.message) || 'Something went wrong')
     }
     setLoading(false)
   }
@@ -490,14 +490,14 @@ function RegisterInner() {
             <div style={{ fontSize: '12px', color: '#555', marginBottom: '16px' }}>Choose what other players and the public can see about you</div>
 
             {[
-              { field: 'show_username', label: 'Show username / handle', sub: 'Recommended — lets people know who you are without revealing personal details' },
-              { field: 'show_full_name', label: 'Show full name', sub: 'Your legal name will be visible on public leaderboards' },
-              { field: 'show_division', label: 'Show division', sub: 'Shows your division (Men, Women or Junior) next to your name. You are ranked in your division either way' },
+              { field: 'show_username' as const, label: 'Show username / handle', sub: 'Recommended — lets people know who you are without revealing personal details' },
+              { field: 'show_full_name' as const, label: 'Show full name', sub: 'Your legal name will be visible on public leaderboards' },
+              { field: 'show_division' as const, label: 'Show division', sub: 'Shows your division (Men, Women or Junior) next to your name. You are ranked in your division either way' },
             ].map(({ field, label, sub }) => (
               <label key={field} style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: 'pointer', marginBottom: '16px' }}>
                 <input
                   type="checkbox"
-                  checked={form[field as keyof typeof form] as boolean}
+                  checked={form[field]}
                   onChange={e => set(field, e.target.checked)}
                   style={{ width: '18px', height: '18px', accentColor: 'var(--blue)', marginTop: '2px', flexShrink: 0 }}
                 />

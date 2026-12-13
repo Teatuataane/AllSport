@@ -1,6 +1,6 @@
 // ─── Head-to-head matches ────────────────────────────────────────────────────
 // Pure — no React, no Supabase — so it can be unit tested, the same reason
-// lib/percentile.ts and lib/judgeRoster.ts are pure.
+// lib/grading.ts and lib/judgeRoster.ts are pure.
 //
 // Until September 2026 a game was recorded as HALF a match: each player wrote
 // their own result, and the opponent was free text in `results.opponent_name`.

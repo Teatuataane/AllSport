@@ -19,7 +19,7 @@ const supabase = createClient()
 
 export default function JudgePage() {
   const router = useRouter()
-  const [player, setPlayer] = useState<any>(null)
+  const [player, setPlayer] = useState<{ id: string } | null>(null)
   const [loading, setLoading] = useState(true)
   const [level, setLevel] = useState<KaiarahiLevel | null>(null)
 
@@ -50,7 +50,9 @@ export default function JudgePage() {
     load()
   }, [router])
 
-  if (loading) return (
+  // `player` is set in the same step that clears `loading`; the null check only
+  // tells the compiler so.
+  if (loading || !player) return (
     <div style={{ minHeight: '100vh', background: '#0a0a0a', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
       <div style={{ color: '#555', fontFamily: 'var(--font-body)' }}>Loading…</div>
     </div>

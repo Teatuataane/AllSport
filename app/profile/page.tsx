@@ -18,11 +18,31 @@ function isJuniorDob(dob: string) {
   return new Date().getFullYear() - Number(dob.slice(0, 4)) <= 16
 }
 
+// The players columns this page reads (own row via select('*'), children via
+// a column list). Loose on purpose: the client is untyped, and a missing field
+// reads as undefined exactly as before.
+type ProfilePlayer = {
+  id: string
+  full_name: string | null
+  display_name: string | null
+  username: string | null
+  division: string | null
+  date_of_birth: string | null
+  icon: string | null
+  role?: string | null
+  city?: string | null
+  gender?: string | null
+  show_full_name?: boolean
+  show_username?: boolean
+  show_division?: boolean
+  show_location?: boolean
+}
+
 export default function ProfilePage() {
   const router = useRouter()
 
   const [userId, setUserId] = useState<string | null>(null)
-  const [player, setPlayer] = useState<any>(null)
+  const [player, setPlayer] = useState<ProfilePlayer | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -33,7 +53,7 @@ export default function ProfilePage() {
   const { setActivePlayer } = useActivePlayer()
 
   // Family members
-  const [familyMembers, setFamilyMembers] = useState<any[]>([])
+  const [familyMembers, setFamilyMembers] = useState<ProfilePlayer[]>([])
   const [showAddMember, setShowAddMember] = useState(false)
   const [addingMember, setAddingMember] = useState(false)
   const [memberForm, setMemberForm] = useState({
@@ -124,7 +144,7 @@ export default function ProfilePage() {
     if (error) {
       setSaveError(error.message)
     } else {
-      setPlayer((p: any) => ({
+      setPlayer(p => p && ({
         ...p,
         username: form.username.trim(),
         display_name: form.display_name.trim() || form.username.trim(),
@@ -428,9 +448,9 @@ export default function ProfilePage() {
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 {[
-                  { key: 'show_username', label: 'Show username', sub: 'Your handle next to your display name' },
-                  { key: 'show_full_name', label: 'Show full name', sub: 'Off means your legal name is never sent to other players' },
-                  { key: 'show_division', label: 'Show division', sub: 'Hides your division next to your name. You are still ranked in your division' },
+                  { key: 'show_username' as const, label: 'Show username', sub: 'Your handle next to your display name' },
+                  { key: 'show_full_name' as const, label: 'Show full name', sub: 'Off means your legal name is never sent to other players' },
+                  { key: 'show_division' as const, label: 'Show division', sub: 'Hides your division next to your name. You are still ranked in your division' },
                 ].map(({ key, label, sub }) => (
                   <label key={key} style={{
                     display: 'flex', alignItems: 'flex-start', gap: '12px',
@@ -440,7 +460,7 @@ export default function ProfilePage() {
                   }}>
                     <input
                       type="checkbox"
-                      checked={(form as any)[key]}
+                      checked={form[key]}
                       onChange={e => setForm(f => ({ ...f, [key]: e.target.checked }))}
                       style={{ accentColor: '#2371BB', width: '16px', height: '16px', marginTop: '2px', flexShrink: 0 }}
                     />

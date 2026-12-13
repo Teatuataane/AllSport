@@ -142,7 +142,7 @@ export default async function Supporters() {
           </h2>
           <div className="divider" style={{ background: 'var(--green)' }} />
           <p style={{ color: '#888', fontSize: '16px', maxWidth: '560px', marginBottom: '40px', lineHeight: 1.7 }}>
-            Every koha — no matter the amount — is acknowledged here. These are the people and organisations who have chosen to invest in AllSport's mission.
+            Every koha — no matter the amount — is acknowledged here. These are the people and organisations who have chosen to invest in AllSport&rsquo;s mission.
           </p>
 
           {/* Placeholder wall — to be populated when koha supporters table exists */}

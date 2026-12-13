@@ -30,10 +30,12 @@ function BentoCard({ href, children, style = {} }: {
   )
 }
 
-// ── Vote card (bento-styled replacement for VoteBanner) ───────────────────────
+type ActiveVote = { id: string; name: string; event_date: string; voting_closes_at: string; is_active: boolean }
+
+// ── Vote card (bento-styled; replaced VoteBanner, deleted Dec 2026) ──────────
 export default function VoteCard({ userId, isJudge }: { userId: string; isJudge: boolean }) {
-  const [vote, setVote] = useState<any>(null)
-  const [responses, setResponses] = useState<any[]>([])
+  const [vote, setVote] = useState<ActiveVote | null>(null)
+  const [responses, setResponses] = useState<{ domain_number: number; is_final: boolean }[]>([])
   const [loading, setLoading] = useState(true)
   const [now, setNow] = useState(Date.now())
 

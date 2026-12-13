@@ -44,6 +44,14 @@ type PastVote = {
   voter_count: number
 }
 
+// One game in a player's history panel: the summary row, its session, and the
+// colour-score place (lib/loadGamePlace.ts) the player also sees.
+type HistoryRow = {
+  session_id: string
+  sessions: { session_date: string | null; location: string | null } | null
+  place: number | null
+}
+
 type JudgeCardProps = {
   /** A Kaiwhakawā (head staff). Ending and voiding from the panel are theirs. */
   isHead: boolean
@@ -111,7 +119,7 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
   // Standing colour watchlist — who is close to their next colour, so a
   // kaiwhakawā can plan the moment rather than discover it after the fact.
   const [expandedPlayerId, setExpandedPlayerId] = useState<string | null>(null)
-  const [playerHistory, setPlayerHistory] = useState<Record<string, any[]>>({})
+  const [playerHistory, setPlayerHistory] = useState<Record<string, HistoryRow[]>>({})
   const [playerHistoryLoading, setPlayerHistoryLoading] = useState<Record<string, boolean>>({})
 
   // Create vote form state
@@ -515,7 +523,7 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
     ])
     setPlayerHistory(prev => ({
       ...prev,
-      [playerId]: (data || []).map(r => ({ ...r, place: places.get(r.session_id)?.place ?? null })),
+      [playerId]: ((data || []) as unknown as Omit<HistoryRow, 'place'>[]).map(r => ({ ...r, place: places.get(r.session_id)?.place ?? null })),
     }))
     setPlayerHistoryLoading(prev => ({ ...prev, [playerId]: false }))
   }
@@ -773,7 +781,7 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
                   No active sessions
                 </div>
                 <div style={{ color: '#333', fontSize: '12px', marginTop: '4px', fontFamily: 'var(--font-body)' }}>
-                  Tap "Start New Session" above to begin
+                  Tap &ldquo;Start New Session&rdquo; above to begin
                 </div>
               </div>
             )}
@@ -1292,7 +1300,7 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
                             <div style={{ fontSize: '10px', color: '#444', fontFamily: 'var(--font-label)', letterSpacing: '0.1em', marginBottom: '4px' }}>
                               SESSION HISTORY
                             </div>
-                            {history.map((s: any) => {
+                            {history.map(s => {
                               const sess = s.sessions
                               return (
                                 <div key={s.session_id} style={{
