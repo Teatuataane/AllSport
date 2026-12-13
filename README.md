@@ -85,5 +85,5 @@ touching one.
 ## Language
 
 Display text uses te reo Māori where the sport does: *koha* (donation),
-*Kaiārahi* (whoever runs a game), *Kaiwhakawā* (head staff), *hapū* (groups) and
+*Kaiārahi* (whoever runs a game), *Kaiwhakawā* (head staff) and
 the colour names (Mā to Taniwha).

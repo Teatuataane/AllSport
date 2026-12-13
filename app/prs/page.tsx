@@ -18,11 +18,10 @@ import EventIcon from '@/components/EventIcon'
 import { ColourCircle } from '@/components/GradesCard'
 import { loadGradeState, type GradeState } from '@/lib/loadGrades'
 import { shownDomainRungs } from '@/lib/colourDisplay'
-import { gradeForRung, gradeInk, formatExact, GRADING_RULES_VERSION } from '@/lib/grading'
+import { gradeForRung, gradeInk, GRADING_RULES_VERSION } from '@/lib/grading'
 import { readPageCache, writePageCache } from '@/lib/pageCache'
 import { useLoadingBar } from '@/lib/useLoadingBar'
 import { SkeletonBlock } from '@/components/Skeleton'
-import { eventCredit } from '@/lib/playerGrades'
 import { STANDARDS } from '@/lib/standards'
 import { NEUTRAL_ICON_TINT } from '@/lib/scoreColour'
 import { allRows } from '@/lib/allRows'
@@ -131,13 +130,6 @@ function EventColour({ state, event }: { state: GradeState; event: EventData }) 
           textTransform: 'uppercase', color: eg.rung ? gradeInk(g) : '#999',
         }}>
           <ColourCircle rung={eg.rung} size={14} /> {eg.rung ? g.name : 'No colour yet'}
-        </span>
-      )}
-      {/* The exact score (Scoring v2): the colour plus how far toward the
-          next. It counts in the domain average and game totals, never as a colour. */}
-      {!why && eg.gradeable && (
-        <span style={{ fontFamily: 'var(--font-label)', fontSize: '13px', fontWeight: 700, color: '#999' }}>
-          {formatExact(eventCredit(eg))}
         </span>
       )}
     </div>

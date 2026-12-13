@@ -21,7 +21,7 @@ import GameEventList from '@/components/play/GameEventList'
 import { playList, domainsCovered, type PlaySlot, type DomainGroup } from '@/lib/gameSwaps'
 import { liveEventRung, rungSegment, liveGameColourRung } from '@/lib/scoreColour'
 import { gameTotalOf } from '@/lib/leaderboardScores'
-import { boardOrder, type BoardPlace } from '@/lib/gameReport'
+import { boardOrder, gameColourRung, type BoardPlace } from '@/lib/gameReport'
 import { GradeDot } from '@/components/GradeDot'
 import { gradeForRung } from '@/lib/grading'
 import { useGradeProfile } from '@/lib/useGradeProfile'
@@ -1019,29 +1019,31 @@ export default function SessionPage() {
     setJudgeGuestDraft('')
   }
 
-  // ── This player's colour score for the banner ───────────────────────────
+  // ── This player's game colour for the banner ────────────────────────────
   // Their own only: anyone else's needs a bodyweight this screen cannot read. A
   // contest game-day score is added when the game closes, so this can rise then.
-  const myColourScore = useMemo(() => {
+  const myGameRung = useMemo(() => {
     if (!activePlayerId || swapPlayerId !== activePlayerId || !gradeProfile.player) return null
     const mine = results.filter(r => r.player_id === activePlayerId)
     if (mine.length === 0) return null
-    return gameTotalOf(events.reduce((t, ev) => t + liveEventRung(
+    // Shown as the game colour (a tenth of the total, rounded down: the colour
+    // the game report gives), never as the number (Tāne, 14 Dec 2026).
+    return gameColourRung(gameTotalOf(events.reduce((t, ev) => t + liveEventRung(
       getEventByName(ev.event_name), mine.filter(r => r.event_id === ev.id), gradeProfile.player, gradeProfile.bodyweightKg,
-    ), 0))
+    ), 0)))
   }, [activePlayerId, swapPlayerId, gradeProfile.player, gradeProfile.bodyweightKg, results, events])
 
-  // ── DR-10: flash the banner number when a new result lifts the colour score ─
+  // ── DR-10: flash the banner when a new result lifts the game colour ─────────
   // No flash on first paint, on player switch, or on a drop.
   // The previous score is tracked in state and compared during render (React's
   // "storing information from previous renders" pattern), not in an effect.
-  const [scoreSeen, setScoreSeen] = useState<{ pid: string | null; score: number | null }>({ pid: activePlayerId, score: myColourScore })
+  const [scoreSeen, setScoreSeen] = useState<{ pid: string | null; score: number | null }>({ pid: activePlayerId, score: myGameRung })
   const [rankFlash, setRankFlash] = useState<{ from: number; to: number } | null>(null)
-  if (scoreSeen.pid !== activePlayerId || scoreSeen.score !== myColourScore) {
-    setScoreSeen({ pid: activePlayerId, score: myColourScore })
-    const improved = scoreSeen.pid === activePlayerId && scoreSeen.score !== null && myColourScore !== null && myColourScore > scoreSeen.score
+  if (scoreSeen.pid !== activePlayerId || scoreSeen.score !== myGameRung) {
+    setScoreSeen({ pid: activePlayerId, score: myGameRung })
+    const improved = scoreSeen.pid === activePlayerId && scoreSeen.score !== null && myGameRung !== null && myGameRung > scoreSeen.score
     // A switch, a drop or a sideways change clears any flash still up.
-    setRankFlash(improved ? { from: scoreSeen.score!, to: myColourScore! } : null)
+    setRankFlash(improved ? { from: scoreSeen.score!, to: myGameRung! } : null)
   }
   useEffect(() => {
     if (!rankFlash) return
@@ -1276,12 +1278,12 @@ export default function SessionPage() {
         @keyframes rankImprove { 0% { transform: translateY(45%); opacity: 0; } 40% { transform: translateY(0); opacity: 1; } 55% { color: var(--grade-kowhai); } 100% { color: var(--white); } }
       `}</style>
 
-      {/* Top banner — Colour score + Timer */}
+      {/* Top banner: game colour and timer */}
       <GameBanner
         startedAt={(session?.started_at as string | undefined) ?? null}
         isActive={!!session?.is_active}
         ended={sessionEnded}
-        colourScore={myColourScore}
+        colourRung={myGameRung}
         flash={rankFlash}
         onExpired={onClockExpired}
       />

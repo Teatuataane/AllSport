@@ -26,9 +26,8 @@ import { EVENTS, getEventBySlug } from '@/lib/eventData'
 import { STANDARDS } from '@/lib/standards'
 import { RAINBOW_CONIC } from '@/lib/domainColours'
 import {
-  GRADES, MA, gradeForRung, gradeInk, gradeAccent, gradeFill, averageRung, formatExact, GAMES_REQUIRED,
+  GRADES, MA, gradeForRung, gradeInk, gradeAccent, gradeFill, averageRung, GAMES_REQUIRED,
 } from '@/lib/grading'
-import { eventCredit } from '@/lib/playerGrades'
 import { bestScoreLabel, colourBlurb, pastOverallRungs, shownDomainRungs, shownOverallRung, topSlotRungs } from '@/lib/colourDisplay'
 import { NEUTRAL_ICON_TINT } from '@/lib/scoreColour'
 import type { GradeState } from '@/lib/loadGrades'
@@ -77,12 +76,8 @@ export default function GradesCard({ state, bestEvent = null, ghost }: {
         fontFamily: 'var(--font-display)', fontSize: 46, lineHeight: 0.95, letterSpacing: '0.04em',
         color: overall.rung ? gradeInk(overall) : 'var(--white)', marginTop: 2,
       }}>
+        {/* Colour names only, no numbers (Tāne, 14 Dec 2026). */}
         {overall.name.toUpperCase()}
-        {/* The exact overall (Scoring v2): how far toward the next colour,
-            before the games cap, which the amber line below explains. */}
-        <span style={{ fontSize: 22, color: 'var(--grey-light)', marginLeft: 10 }}>
-          {formatExact(Math.max(grades.overall.exact, overall.rung))}
-        </span>
       </div>
 
       {pastYears.length > 0 && (
@@ -129,7 +124,7 @@ export default function GradesCard({ state, bestEvent = null, ghost }: {
                 type="button"
                 onClick={() => toggle(d.domainNumber)}
                 aria-expanded={isOpen}
-                aria-label={`${DOMAIN_NAMES[d.domainNumber - 1]}, ${g.name}${needsBodyweight ? ', needs bodyweight' : slots.length === 0 ? ', nothing to grade' : ''}${ghost?.has(d.domainNumber) ? `, last year ${formatExact(ghost.get(d.domainNumber)!)}` : ''}`}
+                aria-label={`${DOMAIN_NAMES[d.domainNumber - 1]}, ${g.name}${needsBodyweight ? ', needs bodyweight' : slots.length === 0 ? ', nothing to grade' : ''}${ghost?.has(d.domainNumber) ? `, last year ${gradeForRung(Math.floor(ghost.get(d.domainNumber)!)).name}` : ''}`}
                 style={{
                   width: '100%', display: 'flex', alignItems: 'center', gap: 12, padding: '10px 2px',
                   background: 'none', border: 'none', color: 'inherit', textAlign: 'left', cursor: 'pointer',
@@ -155,12 +150,12 @@ export default function GradesCard({ state, bestEvent = null, ghost }: {
                         </div>
                       )}
                       {ghost?.has(d.domainNumber) && (
-                        <span data-testid="ghost-marker" title={`Last year: ${gradeForRung(ghost.get(d.domainNumber)!).name}`}
+                        <span data-testid="ghost-marker" title={`Last year: ${gradeForRung(Math.floor(ghost.get(d.domainNumber)!)).name}`}
                           style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 11.5, color: 'var(--text-muted)', lineHeight: 1 }}>
                           <span style={{ opacity: 0.45, display: 'inline-flex' }}>
                             <ColourCircle rung={Math.floor(ghost.get(d.domainNumber)!)} size={9} />
                           </span>
-                          {(state.year ?? 0) - 1}: {formatExact(ghost.get(d.domainNumber)!)}
+                          {(state.year ?? 0) - 1}: {gradeForRung(Math.floor(ghost.get(d.domainNumber)!)).name}
                         </span>
                       )}
                       {needsBodyweight && (
@@ -177,9 +172,6 @@ export default function GradesCard({ state, bestEvent = null, ghost }: {
                 }}>
                   <ColourCircle rung={shown} size={14} />
                   {g.name}
-                  {/* The exact domain average: the best six's exact scores.
-                      Never below the colour held, which never drops. */}
-                  <span style={{ color: 'var(--grey-light)' }}>{formatExact(Math.max(d.average, shown))}</span>
                 </span>
                 <span aria-hidden style={{
                   color: 'var(--text-muted)', fontSize: 12, flexShrink: 0, width: 12, textAlign: 'center',
@@ -263,7 +255,7 @@ function ColourLadder({ rung }: { rung: number }) {
   const current = gradeForRung(rung)
   const ring = current.rung === 0 ? '#ffffff' : gradeAccent(current)
   return (
-    <div role="img" aria-label={`Colour ${rung + 1} of ${n}: ${current.name}`} style={{ marginTop: 14 }}>
+    <div role="img" aria-label={`Colour: ${current.name}`} style={{ marginTop: 14 }}>
       <div style={{ position: 'relative', height: 28 }}>
         <div style={{
           position: 'absolute', top: '50%', height: 3, transform: 'translateY(-50%)', borderRadius: 3,
@@ -363,7 +355,6 @@ function DomainEvents({ state, domainNumber }: { state: GradeState; domainNumber
             ) : (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, ...label, fontSize: 11, color: eg.rung ? 'var(--white)' : 'var(--text-muted)' }}>
                 <ColourCircle rung={colour.rung} size={10} /> {colour.name}
-                <span style={{ color: 'var(--grey-light)' }}>{formatExact(eventCredit(eg))}</span>
               </span>
             )}
           </Link>

@@ -55,12 +55,12 @@ const pushupDomain = getEventByName('Pushups')!.domainNumber
 const domainName = getEventByName('Pushups')!.domain
 
 describe('GradesCard', () => {
-  it('shows Mā overall, what it means, and the ladder marked at colour 1 of 13', () => {
+  it('shows Mā overall, what it means, and the ladder marked at Mā', () => {
     render(<GradesCard state={state()} />)
     expect(screen.getByText('MĀ')).toBeTruthy()
     expect(screen.getByText(colourBlurb(0).line)).toBeTruthy()
     expect(screen.getByText('12 colours to climb')).toBeTruthy()
-    expect(screen.getByRole('img', { name: 'Colour 1 of 13: Mā' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Colour: Mā' })).toBeTruthy()
     // The old title and explainer are gone.
     expect(screen.queryByText(/Your colours/i)).toBeNull()
     expect(screen.queryByText(/the average of your best/i)).toBeNull()
@@ -74,6 +74,8 @@ describe('GradesCard', () => {
     expect(screen.getByText('Kōwhai earned. The work is showing.')).toBeTruthy()
     expect(screen.getByText('4 colours climbed')).toBeTruthy()
     expect(screen.queryByText(/unlocks at/)).toBeNull()
+    // Colour names only: no exact score beside the overall or a domain (Tāne, 14 Dec 2026).
+    expect(document.body.textContent).not.toMatch(/\d\.\d/)
   })
 
   it('caps the overall by games, and says what the games would unlock', () => {
@@ -157,7 +159,7 @@ describe('GradesCard', () => {
 describe('GradesCard — the ladder and the domain rows', () => {
   /** The thirteen ladder circles, Mā first. */
   const ladderCircles = () => {
-    const ladder = screen.getByRole('img', { name: /^Colour \d+ of 13/ })
+    const ladder = screen.getByRole('img', { name: /^Colour: / })
     return Array.from(ladder.querySelectorAll<HTMLElement>('[data-rung]'))
       .map(c => c.querySelector<HTMLElement>('[data-colour]')!)
   }
@@ -165,7 +167,7 @@ describe('GradesCard — the ladder and the domain rows', () => {
   it('marks the current colour big, reached colours solid and the rest as rings', () => {
     const held = new Map(Array.from({ length: 10 }, (_, i) => [i + 1, 3]))
     render(<GradesCard state={state({ held, games: 100 })} />)
-    expect(screen.getByRole('img', { name: `Colour 4 of 13: ${GRADES[2].name}` })).toBeTruthy()
+    expect(screen.getByRole('img', { name: `Colour: ${GRADES[2].name}` })).toBeTruthy()
     const c = ladderCircles()
     expect(c.length).toBe(13)
     expect(c[3].style.width).toBe('18px')
@@ -184,7 +186,7 @@ describe('GradesCard — the ladder and the domain rows', () => {
   it('draws Uenuku as the rainbow and Taniwha black with a white rim', () => {
     const held = new Map(Array.from({ length: 10 }, (_, i) => [i + 1, 12]))
     render(<GradesCard state={state({ held, games: 100 })} />)
-    expect(screen.getByRole('img', { name: 'Colour 13 of 13: Taniwha' })).toBeTruthy()
+    expect(screen.getByRole('img', { name: 'Colour: Taniwha' })).toBeTruthy()
     expect(screen.getByText('Taniwha. The top of AllSport.')).toBeTruthy()
     expect(screen.getByText('Top 1%')).toBeTruthy()
     const c = ladderCircles()
@@ -300,7 +302,7 @@ describe('GradesCard — the ladder and the domain rows', () => {
 })
 
 describe('GradesCard — the ladder track and the colours ahead', () => {
-  const ladder = () => screen.getByRole('img', { name: /^Colour \d+ of 13/ })
+  const ladder = () => screen.getByRole('img', { name: /^Colour: / })
   const circle = (rung: number) =>
     ladder().querySelector<HTMLElement>(`[data-rung="${rung}"] [data-colour]`)!
 
@@ -346,12 +348,13 @@ describe('the colour rules (How to Play, once /grades)', () => {
 })
 
 describe('GradesCard ghost marker (Scoring v2 step 2)', () => {
-  it('shows last year\'s exact score faintly on a domain row', () => {
+  it('shows last year\'s colour faintly on a domain row, by name', () => {
     render(<GradesCard state={state()} ghost={new Map([[pushupDomain, 5.83]])} />)
     const marks = screen.getAllByTestId('ghost-marker')
     expect(marks).toHaveLength(1)
-    expect(marks[0].textContent).toContain('2026: 5.8')
-    expect(screen.getByRole('button', { name: new RegExp(`^${domainName}.*last year 5\\.8`) })).toBeTruthy()
+    expect(marks[0].textContent).toContain('2026: Kākāriki')
+    expect(marks[0].textContent).not.toMatch(/\d\.\d/)
+    expect(screen.getByRole('button', { name: new RegExp(`^${domainName}.*last year Kākāriki`) })).toBeTruthy()
   })
 
   it('shows nothing without a last year', () => {
