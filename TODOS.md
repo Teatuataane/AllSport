@@ -171,8 +171,8 @@
 Applied 13 Dec 2026 after the merge, from a clean `main`, by `db query --linked` plus the ledger row, after an 11-check rehearsal in a rolled-back transaction. Verified live: `anon` and `authenticated` cannot execute `award_session_points(uuid)`, `referrals` has only `referrals_insert_self` for writes and no UPDATE grant, no definer function in `public` is left without a `search_path`, the three triggers present; as `anon` and `authenticated` (rolled back) the old RPCs and a referral for someone else, pre-qualified or to yourself are refused, your own referrer is accepted and an update is refused; a real signed-out API call to the RPC and to PATCH `referrals` gets 401, while `close_expired_sessions` still answers 200.
 
 ### Janitor follow-ups (13 Dec 2026)
-- ~~**23 React hooks lint errors**~~ DONE v0.75.0.7 (13 Dec 2026): 0 errors. Owed: Tāne's phone check of HOME, My Events, a live game (scoring screen, swaps, bodyweight), a workout, My Koha search and the Kaiārahi panel.
-- **`middleware.ts` is deprecated in Next 16 in favour of `proxy.ts`.** It still works; renaming it must keep `getUser()` and the cookie handling exactly (CLAUDE.md §2).
+- ~~**23 React hooks lint errors**~~ DONE v0.75.0.8 (14 Dec 2026): 0 errors. Owed: Tāne's phone check of HOME, My Events, a live game (scoring screen, swaps, bodyweight), a workout, My Koha search and the Kaiārahi panel.
+- ~~**`middleware.ts` is deprecated in Next 16 in favour of `proxy.ts`.**~~ DONE v0.75.0.7: renamed to `proxy.ts`, code unchanged, now on the Node.js runtime.
 - **The Next.js "agent rules" block** that `next dev` writes into `AGENTS.md`: commit it or leave it uncommitted (owner's call).
 - **Public reads to decide on:** `sessions.session_code` and `results.notes` are readable signed out; `get_vote_details` shows signed-out visitors who voted for what.
 

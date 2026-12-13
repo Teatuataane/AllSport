@@ -15,7 +15,7 @@ export function createClient() {
  * Prefer this over `supabase.auth.getUser()` in client components. `getUser()`
  * makes a network round trip to the auth server on EVERY call, and page effects
  * await it before running their own queries — so it sat at the head of a serial
- * waterfall on every authenticated page, after middleware had already refreshed
+ * waterfall on every authenticated page, after the proxy (`proxy.ts`) had already refreshed
  * the session on the same request.
  *
  * `getSession()` reads the stored session with no network call, and still calls
@@ -28,8 +28,8 @@ export function createClient() {
  * enforcement.
  *
  * It is NOT safe server-side — supabase-js wraps the user in a warning proxy
- * when the storage is a server one — so server components and middleware must
- * keep calling `getUser()`. See `app/scoring/layout.tsx` and `middleware.ts`.
+ * when the storage is a server one — so server components and the proxy must
+ * keep calling `getUser()`. See `app/scoring/layout.tsx` and `proxy.ts`.
  */
 export async function getSessionUser() {
   const { data: { session } } = await createClient().auth.getSession()

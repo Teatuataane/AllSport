@@ -11,7 +11,7 @@ A koha-funded (donation-based) community sport from Ōtautahi, Aotearoa. Players
 - Next.js 16 (App Router), React 19, TypeScript. React Compiler is on.
 - **No separate backend server.** The browser talks to Supabase (Postgres, PostgREST, Auth, Realtime) under row-level security. Logic lives in (a) pure TypeScript in `lib/` and (b) SQL triggers, RPCs and views in `supabase/migrations/`.
 - One server route: `app/api/grades/recheck/route.ts` (confers colours using a service key).
-- `middleware.ts` refreshes the Supabase session on every request; keep it.
+- `proxy.ts` (Next 16's name for `middleware.ts`, renamed in v0.75.0.7) refreshes the Supabase session on every request; keep it.
 - Hosted on Vercel; database on hosted Supabase (pg_cron closes expired games).
 - Key locations: `lib/eventData.ts` (event roster, source of truth), `lib/scoring.ts` (score encoding), `lib/grading.ts` + `lib/standards.ts` (colour rules), `lib/leaderboard*.ts` (season board), `components/play/` (shared scoring UI), `app/scoring/[sessionId]/page.tsx` (live game), `supabase/migrations/` (schema and server logic), `__tests__/` (Vitest).
 

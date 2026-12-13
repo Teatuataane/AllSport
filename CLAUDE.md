@@ -24,7 +24,7 @@ Language: te reo Māori is used in display text — *Kaiwhakawā* (judge; the DB
   2. SQL triggers/RPCs/views in `supabase/migrations/` (placements, session close, leaderboard payloads, write guards).
 - **One server route:** `app/api/grades/recheck/route.ts` (auto-conferral of colours using the service key).
 - Hosted on **Vercel** (production domain `allsport.nz`). DB is hosted Supabase, project ref `pvutdyosuhpwnklrpczu`.
-- `middleware.ts` runs on nearly every request and refreshes the Supabase session with `getUser()`. **Never remove or swap it for `getSession()`.**
+- `proxy.ts` (was `middleware.ts` until v0.75.0.7: Next 16 renamed the convention, file and export) runs on nearly every request and refreshes the Supabase session with `getUser()`. **Never remove or swap it for `getSession()`.** Proxy always runs on the Node.js runtime (the old middleware ran on Edge); never set `runtime` in it, `next build` fails. `__tests__/proxy.test.ts` pins `getUser()`, the time limit, `AUTH_COOKIE_OPTIONS` and the forwarded no-store headers.
 
 ## 3. Frontend structure
 
@@ -55,7 +55,7 @@ Fonts: Bebas Neue (headings), Barlow (body), Barlow Condensed (labels). Use `var
 ## 5. Authentication and authorization
 
 - **Supabase Auth**: email/password and Google via `@supabase/ssr`. Google uses Google's own button and `signInWithIdToken` (`components/GoogleSignInButton.tsx`, since v0.42.1.0) so Google shows allsport.nz, not the Supabase address; every origin that shows it must be an Authorized JavaScript origin on the Google OAuth client. `/auth/callback` still serves magic links and the redirect fallback. Client components use `createClient()` from `@/lib/supabase-browser`. Server components use `lib/supabase-server.ts`.
-- `lib/supabase-cookies.ts` exports `AUTH_COOKIE_OPTIONS`; it must be passed to **every** Supabase client (browser, server, middleware, callback route). `httpOnly` is deliberately off (the browser client reads the session from `document.cookie`).
+- `lib/supabase-cookies.ts` exports `AUTH_COOKIE_OPTIONS`; it must be passed to **every** Supabase client (browser, server, proxy, callback route). `httpOnly` is deliberately off (the browser client reads the session from `document.cookie`).
 - Any new `createServerClient` call site must forward the second `headers` argument of `setAll` (carries `Cache-Control: private, no-store`).
 - `lib/authCookie.ts` (`hasAuthCookie`) is a Supabase-free probe so the shell avoids importing the client; it fails open.
 - **Kaiārahi levels (since v0.61.0.0, `MULTI_LOCATION_PLAN.md`):** the `kaiarahi` row gives a level: `head` (Kaiwhakawā, head staff), `staff` (Kaimahi, paid), `community` (Kaiako, weekend course); Kaiārahi is the general word for whoever runs a game. `public.is_judge()` (SECURITY DEFINER; use it in policies on `players` to avoid recursion) now means a current, unsuspended HEAD and guards everything that is not running a game: players' private details, division and DOB, exemptions, disputes, colour admin, koha, partners, referrals, votes, wellbeing report, sites, weekly games, notices, voiding, deleting a game, granting levels. `public.runs_session(id)` (a head, or the active Kaiārahi who is `sessions.judge_id`, stamped by the server on insert) guards running a game: the session, its events, results, guests, summary, matches, mixed contests, safe opponents, adds at a game; `runs_open_session()` the weigh-in. `players.role` is still pinned by trigger but **grants nothing**: never check `role === 'judge'`; read `self.kaiarahi_level` from `useActivePlayer` or `loadOwnLevel` (`lib/kaiarahiData.ts`), with the pure rules in `lib/kaiarahi.ts` (`__tests__/kaiarahi.test.ts` blocks role checks in the main screens). Heads grant levels in the Kaiārahi section of `/judge` (`app/components/KaiarahiAdmin.tsx`); since v0.63.0.0 every Kaiārahi opens `/judge` and sees only their level's part. Since v0.70.0.0 display text says Kaiārahi for whoever runs a game and Kaiwhakawā only for head staff; keep it that way in new text.
@@ -166,7 +166,7 @@ npx vitest run __tests__/grading.test.ts
 - New UI uses the canonical tokens and `components/ui.tsx` primitives; existing pages still use inline `style={{}}` heavily, so match the surrounding file.
 - Each new Supabase read of a possibly-missing table/column is its **own query** with PGRST205/42P01/42703 handled as "not live yet".
 - Dates: parse DATE columns with `lib/dates.ts` (`parseLocalDate`, `formatNZDate`, `sessionStart`), never `new Date('YYYY-MM-DD')`; all dates mean NZ time.
-- Commit/changelog: `VERSION` (currently `0.75.0.7`) and `CHANGELOG.md` are bumped per shipped change; open work is tracked in `TODOS.md`. Comments in this codebase explain *why* at length; match that density when you touch a risky area.
+- Commit/changelog: `VERSION` (currently `0.75.0.8`) and `CHANGELOG.md` are bumped per shipped change; open work is tracked in `TODOS.md`. Comments in this codebase explain *why* at length; match that density when you touch a risky area.
 - Event/standards/difficulty changes are made by editing the reviewed sheet and re-running the apply script, not by hand-editing generated output.
 
 ## 15. Important files and directories
@@ -198,4 +198,4 @@ npx vitest run __tests__/grading.test.ts
 | `README.md` | Public overview: what AllSport is, setup, checks, where things are |
 | `.claude/` | Claude Code skills and launch config (tooling only) |
 
-*Last updated: 13 December 2026 (v0.75.0.7).*
+*Last updated: 14 December 2026 (v0.75.0.8).*

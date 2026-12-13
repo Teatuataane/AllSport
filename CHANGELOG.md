@@ -2,7 +2,7 @@
 
 All notable changes to AllSport are documented here.
 
-## [0.75.0.7] - 2026-12-13
+## [0.75.0.8] - 2026-12-14
 
 ### Changed
 - **Lint: 0 errors** (was 23, all React hooks rules), with no change to what players see or when anything loads, and no lint suppressions (the React Compiler check still prints nothing).
@@ -12,6 +12,11 @@ All notable changes to AllSport are documented here.
   - Swaps on the live game (`lib/useGameSwaps.ts`) are tagged with the game as well as the player, so a switch hides the last player's swaps from the first render without a clearing setState.
   - The phone menu closes on navigation while drawing, not in an effect. The sign-in screen reads "played on this device before" with `useSyncExternalStore`. Event and domain icons read the shared probe cache directly.
   - The live game's toast ids come from a small module counter instead of a ref; the join code is made by a plain function; the vote results clock is a lazy initial state; Register's form state is declared before the function that uses it.
+
+## [0.75.0.7] - 2026-12-13
+
+### Changed
+- **`middleware.ts` is now `proxy.ts`.** Next 16 renamed the convention (file and export) and warned at every build. The code is the same: it still refreshes the Supabase session with `getUser()` under the 4s limit, passes `AUTH_COOKIE_OPTIONS`, forwards the no-store headers Supabase hands over with a refreshed cookie, and keeps the matcher. One thing the rename changes that code cannot: Proxy always runs on the Node.js runtime (the old middleware ran on Edge). Nothing in it needs Edge. `__tests__/proxy.test.ts` pins all of it.
 
 ## [0.75.0.6] - 2026-12-13
 
