@@ -4240,3 +4240,17 @@ v0.75.0.6 (13 Dec 2026, Tāne after v0.75.0.0 went live): the bar's PLAY NOW but
 ## Middleware renamed to proxy (v0.75.0.7, 13 Dec 2026)
 
 Next 16.5.1 printed "The middleware file convention is deprecated" at every build (logged as a janitor follow-up). `middleware.ts` became `proxy.ts` and its export `middleware` became `proxy`; the body, comments and matcher are unchanged. The one real difference is the runtime: the old build put the middleware on Edge (`.next/server/edge/chunks`), and Proxy always runs on Node.js and refuses a `runtime` setting. On Vercel that means the session refresh runs as a Node function in the project's region rather than at the edge; nothing in the file used an Edge-only API. Checked in the dev server: a signed-in page stays signed in across reloads, and a response that writes a refreshed auth cookie carries `Cache-Control: private, no-store`. `__tests__/proxy.test.ts` pins `getUser()` (never `getSession()`), the 4s limit, `AUTH_COOKIE_OPTIONS`, the forwarded headers, no `runtime`, and the matcher.
+
+## In-game screen: live places, bots, new leaderboard (v0.76.0.0, 14 Dec 2026)
+
+Tāne asked for the game banner to carry the game: colour score, place overall and in the division, bodyweight and time left; for the tab strip to be the players and Leaderboard only; and for the Leaderboard tab to look like the Season board, with bots as goals and the events opening to each player's place.
+
+The blocker was the place. A colour total needs each player's private bodyweight (and a junior's sex), so no phone can rank anyone else, and until now a game had no place before it closed. Three ways were weighed: a server route that works the totals out with the service key and returns totals only (chosen: covers players the Kaiārahi scores, no migration); each phone publishing its own live total (a migration, and misses players without a phone); or ranking on summed event places live. On 26 past games of four or more players (118 player-games) summed event places and colour score gave the same winner 92% of the time, the same podium 91%, the exact place 75%, average gap 0.4 places, worst 3. The stored `results.placement` column read 1 on every row checked, so event places were worked out from raw scores for that comparison.
+
+The route is the second user of the service key and the first to READ with it. It reads only `players.gender` and `player_bodyweights` for the game's players; results and events are read under the caller's own login. It keeps one answer per game for five seconds because every phone asks again after every score.
+
+Bots, as decided: a bot is a colour, not a fake person. Colour totals are already scaled for age and sex, so the "Kōwhai bot" (Kōwhai in all ten events, total 60) means the same for everyone and needs no bodyweight. Each viewer gets three: their overall colour, one up, their best game this year. They never take a place, are never stored and never reach the Season board. Inside an event the two colour bots show the viewer's own target from `standardsLadder`.
+
+The Kaiārahi and Summary tabs only ever showed to whoever runs the game; they are the only way to score for a guest or fix a score, so they moved behind a Run game button under the clock rather than going.
+
+Noticed, not changed: `swapPlayerId` in `app/scoring/[sessionId]/page.tsx` tests `activeTab === 'judge'`, but the tab is `judge-mode`, so the Kaiārahi's scoring view never loads the target's swaps or grade profile (its colour buttons read Mā).

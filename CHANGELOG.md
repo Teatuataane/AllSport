@@ -2,6 +2,17 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.76.0.0] - 2026-12-14
+
+### Added
+- **Live places in a game** (Tāne, 14 Dec 2026). The game screen's banner shows your colour score, your place overall and in your division, your bodyweight and the time left. Places used to wait until the game closed, because a colour score needs each player's private bodyweight. A new server route, `app/api/games/[sessionId]/board`, works everyone's colour total out on the server and sends back totals only (name, division, total), never a bodyweight or a sex. Signed-in only; one answer per game is kept for five seconds. Once a closed game's totals are published, those are sent instead. Your own total is laid over the board as you score, so your place moves at once.
+- **Bots on the game's leaderboard**, as goals: your overall colour ("Kōwhai bot", Kōwhai in all ten events), one colour up, and your best game this year. A bot sits among the players as a dashed row ("Beat it · would be 2nd") and never takes a place. Inside each event, the two colour bots show your own target for that event on your own list. Drawn in the browser only: never stored, never on the Season board. Rules in `lib/liveGameBoard.ts`.
+
+### Changed
+- **The game's Leaderboard tab is rebuilt** like the Season board: division chips (All-Divisions first), a podium of 1st, 2nd and 3rd on colour score, the rest of the field with the bots, then the game's events laid out like the scoring screen. Tap an event to see everyone's place in it (raw scores, in the chosen division). The event dropdown is gone (`components/play/GameLeaderboard.tsx`).
+- **The tab strip is the players (and children) and Leaderboard only.** The Kaiārahi and Summary tabs moved behind a Run game button under the clock, shown only to whoever runs the game, with a Score for anyone / Check scores switch.
+- **Bodyweight moved into the banner.** Tap it to change it; the editor opens under the banner. The event list starts straight away.
+
 ## [0.75.0.8] - 2026-12-14
 
 ### Changed
