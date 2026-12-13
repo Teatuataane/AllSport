@@ -2,6 +2,17 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.8] - 2026-12-14
+
+### Changed
+- **Lint: 0 errors** (was 23, all React hooks rules), with no change to what players see or when anything loads, and no lint suppressions (the React Compiler check still prints nothing).
+  - HOME and My Events: this phone's saved copies (games won, events won, colours, weekly games, household, logged bests) are read while drawing, once per player, instead of being copied into state by each effect, so they show in the first frame for that player. The effects only fetch. A failed read still falls back to the saved copy.
+  - HOME: the training-session card and the weekly-games error are tagged with the player they belong to rather than cleared by an effect; the QR auto-join lookup lives inside its effect.
+  - New-colour cards (`lib/useNewColours.ts`) are worked out from the seen watermark and what was dismissed, rather than set by an effect.
+  - Swaps on the live game (`lib/useGameSwaps.ts`) are tagged with the game as well as the player, so a switch hides the last player's swaps from the first render without a clearing setState.
+  - The phone menu closes on navigation while drawing, not in an effect. The sign-in screen reads "played on this device before" with `useSyncExternalStore`. Event and domain icons read the shared probe cache directly.
+  - The live game's toast ids come from a small module counter instead of a ref; the join code is made by a plain function; the vote results clock is a lazy initial state; Register's form state is declared before the function that uses it.
+
 ## [0.75.0.7] - 2026-12-13
 
 ### Changed

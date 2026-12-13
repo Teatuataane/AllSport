@@ -189,8 +189,9 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
     setLoading(false)
   }
 
-  const fetchVotes = async () => {
-    setVoteLoading(true)
+  // The read itself. On mount voteLoading already starts true, so the mount
+  // effect calls this directly rather than setting it true again synchronously.
+  const loadVotes = async () => {
     const nowIso = new Date().toISOString()
 
     // Active vote: is_active=true AND closes in future
@@ -243,9 +244,16 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
     setVoteLoading(false)
   }
 
+  const fetchVotes = async () => {
+    setVoteLoading(true)
+    await loadVotes()
+  }
+
+  // Both reads start at once, exactly as before; they are called from an async
+  // loader so the lint rule can see no state is set before the first await.
   useEffect(() => {
-    fetchSessions()
-    fetchVotes()
+    const load = async () => { await Promise.all([fetchSessions(), loadVotes()]) }
+    load()
   }, [])
 
   // Keep the score count live during an active game. A broadcast ping (see

@@ -2,7 +2,7 @@
 
 import PRBoardView from '@/components/play/PRBoardView'
 import EventStandards from '@/components/play/EventStandards'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { createClient } from '@/lib/supabase-browser'
@@ -149,6 +149,7 @@ function EventColour({ state, event }: { state: GradeState; event: EventData }) 
 // reads replace each part as it lands. Per player. The version carries
 // GRADING_RULES_VERSION because the colour on each event is graded.
 const SAVED_VERSION = `prs-1|${GRADING_RULES_VERSION}`
+type SavedLogged = { rows: PRResult[]; training: ReturnType<typeof trainingDistanceRows> }
 const readSaved = <T,>(part: string, id: string) => readPageCache<T>(`prs-${part}:${id}`, SAVED_VERSION)
 const writeSaved = (part: string, id: string, data: unknown) => writePageCache(`prs-${part}:${id}`, SAVED_VERSION, data)
 
@@ -290,9 +291,8 @@ export default function PRsPage() {
   useEffect(() => {
     if (!activePlayerId) return
     let cancelled = false
-    type SavedLogged = { rows: PRResult[]; training: ReturnType<typeof trainingDistanceRows> }
+    // The saved copy is drawn from savedLogged below, not copied in here.
     const savedLogged = readSaved<SavedLogged>('logged', activePlayerId)
-    if (savedLogged) setLogged(l => (l && l.id === activePlayerId ? l : { id: activePlayerId, ...savedLogged }))
     // Paged like the results read: PostgREST stops at 1000 rows whatever
     // `.range()` asks for, and the short training efforts (raw_score null) sort
     // last, so a single capped read would cut exactly the distance records this
@@ -328,8 +328,8 @@ export default function PRsPage() {
   useEffect(() => {
     if (!activePlayerId) return
     let cancelled = false
+    // The saved copy is drawn from savedGrades below, not copied in here.
     const savedGrades = readSaved<GradeState>('grades', activePlayerId)
-    if (savedGrades) setGrades(g => (g && g.id === activePlayerId ? g : { id: activePlayerId, state: savedGrades }))
     loadGradeState(supabase, activePlayerId)
       .then(st => {
         if (cancelled) return
@@ -349,8 +349,16 @@ export default function PRsPage() {
   const gameFailed = !!gameLoaded && gameLoaded.id === activePlayerId && gameLoaded.failed
   const wins = winsLoaded && winsLoaded.id === activePlayerId ? winsLoaded.counts : {}
   const winsReady = !!winsLoaded && winsLoaded.id === activePlayerId
-  const loggedRows = logged && logged.id === activePlayerId ? logged.rows : []
-  const trainingRows = logged && logged.id === activePlayerId ? logged.training : []
+  // This phone's saved copies, read while drawing once per player, so they show
+  // in the first frame for that player until the fresh reads land. No player is
+  // known on the server or in the hydrating render, so nothing is read there.
+  const savedLogged = useMemo(
+    () => (activePlayerId ? readSaved<SavedLogged>('logged', activePlayerId) : null),
+    [activePlayerId],
+  )
+  const shownLogged = logged && logged.id === activePlayerId ? logged : savedLogged
+  const loggedRows = shownLogged ? shownLogged.rows : []
+  const trainingRows = shownLogged ? shownLogged.training : []
   const allResults = [...gameRows, ...loggedRows]
   const visibleResults = tab === 'season'
     ? allResults.filter(r => sessionYear(r.session_date) === CURRENT_YEAR)
@@ -402,7 +410,11 @@ export default function PRsPage() {
     })
   }
 
-  const gradeState = grades && grades.id === activePlayerId ? grades.state : null
+  const savedGrades = useMemo(
+    () => (activePlayerId ? readSaved<GradeState>('grades', activePlayerId) : null),
+    [activePlayerId],
+  )
+  const gradeState = grades && grades.id === activePlayerId ? grades.state : savedGrades
   // The colour SHOWN per domain, by HOME's own rule (conferred once grading
   // is live), so the two pages can never disagree.
   const domainRungs = gradeState ? shownDomainRungs(gradeState) : null

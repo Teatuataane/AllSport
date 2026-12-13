@@ -66,13 +66,18 @@ export default function EventIcon({
   //
   // Starting true also matches what the server prerenders, so there is no
   // hydration mismatch.
-  const [hasIcon, setHasIcon] = useState<boolean>(iconStatus[slug] !== false)
+  // The probe's answer is kept with the slug it was for, so a tile that changes
+  // slug never shows the old icon's answer, and a known answer is read straight
+  // from the shared cache instead of being copied into state by the effect.
+  const [probe, setProbe] = useState<{ slug: string; ok: boolean } | null>(null)
+  const known = iconStatus[slug]
+  const hasIcon = known !== undefined ? known : probe?.slug === slug ? probe.ok : true
 
   useEffect(() => {
-    if (iconStatus[slug] !== undefined) { setHasIcon(iconStatus[slug]); return }
+    if (iconStatus[slug] !== undefined) return
     const img = new Image()
-    img.onload = () => { iconStatus[slug] = true; setHasIcon(true) }
-    img.onerror = () => { iconStatus[slug] = false; setHasIcon(false) }
+    img.onload = () => { iconStatus[slug] = true; setProbe({ slug, ok: true }) }
+    img.onerror = () => { iconStatus[slug] = false; setProbe({ slug, ok: false }) }
     img.src = `/event-icons/${slug}.png?v=${ICON_VERSION}`
   }, [slug])
 

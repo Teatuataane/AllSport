@@ -60,26 +60,6 @@ function RegisterInner() {
   const searchParams = useSearchParams()
   const supabase = createClient()
 
-  const pendingCode = searchParams.get('code')
-  const next = searchParams.get('next')
-  const destination = afterSignIn(pendingCode, next)
-
-  const adoptSession = (u: User) => {
-    setExistingUserId(u.id)
-    setForm(prev => ({
-      ...prev,
-      email: u.email ?? prev.email,
-      full_name: u.user_metadata?.full_name ?? u.user_metadata?.name ?? prev.full_name,
-    }))
-    setStep(2)
-  }
-
-  useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session?.user) adoptSession(session.user)
-    })
-  }, [])
-
   // Who plays, for funders (multi-location step 9, Tāne 24 Nov 2026). Saved to
   // the private profile after the account exists, never to players. Ethnicity
   // is required ("Prefer not to say" is an answer); a junior's parent answers
@@ -111,6 +91,26 @@ function RegisterInner() {
     show_division: true,
     show_location: false,
   })
+
+  const pendingCode = searchParams.get('code')
+  const next = searchParams.get('next')
+  const destination = afterSignIn(pendingCode, next)
+
+  const adoptSession = (u: User) => {
+    setExistingUserId(u.id)
+    setForm(prev => ({
+      ...prev,
+      email: u.email ?? prev.email,
+      full_name: u.user_metadata?.full_name ?? u.user_metadata?.name ?? prev.full_name,
+    }))
+    setStep(2)
+  }
+
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      if (session?.user) adoptSession(session.user)
+    })
+  }, [])
 
   const set = <K extends keyof typeof form>(field: K, value: (typeof form)[K]) =>
     setForm(prev => ({ ...prev, [field]: value }))

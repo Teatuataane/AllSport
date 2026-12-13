@@ -56,13 +56,18 @@ export default function DomainIcon({
   // Optimistic, mirroring EventIcon: an unprobed icon renders its mask straight
   // away rather than showing the domain-number fallback and swapping after
   // hydration. All ten domain PNGs exist; the probe is the error path.
-  const [hasIcon, setHasIcon] = useState<boolean>(iconStatus[slug] !== false)
+  // The probe's answer is kept with the slug it was for, so a tile that changes
+  // slug never shows the old icon's answer, and a known answer is read straight
+  // from the shared cache instead of being copied into state by the effect.
+  const [probe, setProbe] = useState<{ slug: string; ok: boolean } | null>(null)
+  const known = iconStatus[slug]
+  const hasIcon = known !== undefined ? known : probe?.slug === slug ? probe.ok : true
 
   useEffect(() => {
-    if (iconStatus[slug] !== undefined) { setHasIcon(iconStatus[slug]); return }
+    if (iconStatus[slug] !== undefined) return
     const img = new Image()
-    img.onload = () => { iconStatus[slug] = true; setHasIcon(true) }
-    img.onerror = () => { iconStatus[slug] = false; setHasIcon(false) }
+    img.onload = () => { iconStatus[slug] = true; setProbe({ slug, ok: true }) }
+    img.onerror = () => { iconStatus[slug] = false; setProbe({ slug, ok: false }) }
     img.src = `/domain-icons/${slug}.png?v=${ICON_VERSION}`
   }, [slug])
 

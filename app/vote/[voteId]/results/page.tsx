@@ -71,7 +71,8 @@ export default function VoteResultsPage() {
   const [details, setDetails] = useState<VoteDetail[]>([])
   const [myResponses, setMyResponses] = useState<MyResponse[]>([])
   const [totalVoters, setTotalVoters] = useState(0)
-  const [now, setNow] = useState(Date.now())
+  // Lazy, so the clock is read once on mount and not on every redraw.
+  const [now, setNow] = useState(() => Date.now())
   const [expandedDetails, setExpandedDetails] = useState<Record<number, boolean>>({})
 
   useEffect(() => {

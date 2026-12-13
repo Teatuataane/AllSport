@@ -30,6 +30,8 @@ export type SwapEntry = EntryRow & { event_slug: string | null }
 type Loaded = {
   /** Who these belong to: the hook clears when the judge switches player. */
   playerId: string
+  /** And which game: the hook is reused across games on the same screen. */
+  sessionId: string
   workoutId: string | null
   chosen: string[]
   entries: SwapEntry[]
@@ -71,7 +73,8 @@ export function useGameSwaps(args: {
   const [available, setAvailable] = useState(true)
 
   const load = useCallback(async () => {
-    if (!playerId) { setLoaded(null); return }
+    // No player (a guest): `state` below is null, as there is nothing to own.
+    if (!playerId) return
     const { data, error } = await supabase
       .from('workouts')
       .select(`id, planned_events, workout_entries(${ENTRY_COLS})`)
@@ -81,12 +84,13 @@ export function useGameSwaps(args: {
     if (error) {
       // 42703: no session_id column. PGRST205: no workouts table at all.
       if (error.code === '42703' || error.code === 'PGRST205') setAvailable(false)
-      setLoaded({ playerId, workoutId: null, chosen: [], entries: [] })
+      setLoaded({ playerId, sessionId, workoutId: null, chosen: [], entries: [] })
       return
     }
     const row = data as { id: string; planned_events: string[] | null; workout_entries: SwapEntry[] } | null
     setLoaded({
       playerId,
+      sessionId,
       workoutId: row?.id ?? null,
       chosen: row?.planned_events ?? [],
       entries: (row?.workout_entries ?? []).map(e => ({
@@ -97,12 +101,19 @@ export function useGameSwaps(args: {
     })
   }, [sessionId, playerId])
 
-  // Clearing FIRST matters on the kaiwhakawā tab: without it the previous
-  // player's swaps show as this one's until the load returns. The judge PR
-  // loader had exactly this bug before the July 2026 rebuild.
-  useEffect(() => { setLoaded(null); load() }, [load])
+  // The previous player's swaps must never show as this one's while the load
+  // is in flight (the judge PR loader had exactly that bug before the July 2026
+  // rebuild). `state` ignores anything loaded for another player or game, which
+  // hides it from the first render after a switch, so the effect only loads.
+  // Every setState in `load` follows its first await; it is awaited from an
+  // async function here because the hooks lint cannot follow the await inside
+  // a function declared outside the effect.
+  useEffect(() => {
+    const run = async () => { await load() }
+    void run()
+  }, [load])
 
-  const state = loaded && loaded.playerId === playerId ? loaded : null
+  const state = loaded && loaded.playerId === playerId && loaded.sessionId === sessionId ? loaded : null
 
   /** The workout that holds this player's swaps, created on first use. Plain
       functions, not useCallback: the React Compiler memoises this hook itself,
