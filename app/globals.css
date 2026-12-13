@@ -290,11 +290,6 @@ button, a, input, select, textarea, [role="button"] { touch-action: manipulation
 @media (max-width: 768px) {
   .brand-word { display: none; }
 }
-/* Logged out, the bar carries SIGN IN and PLAY NOW; under 420px the wordmark
-   steps aside for them and the mark stands alone. */
-@media (max-width: 420px) {
-  .brand-word-narrow { display: none; }
-}
 
 /* Keyboard focus, everywhere. Most controls in the app are inline-styled
    <button>s and links, and an inline style cannot express :focus-visible, so

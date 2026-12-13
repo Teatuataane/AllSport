@@ -132,9 +132,9 @@ export default function AuthEntry({ page }: { page: 'play' | 'login' }) {
     textDecoration: 'underline', textUnderlineOffset: 3,
   }
 
-  const heading = page === 'play'
-    ? <>PLAY <RainbowText>NOW</RainbowText></>
-    : <>SIGN <RainbowText>IN</RainbowText></>
+  // SIGN IN on both, to match the bar's one button (Tāne, 13 Dec 2026). The
+  // two answers below still carry newcomers to the sign-up.
+  const heading = <>SIGN <RainbowText>IN</RainbowText></>
 
   return (
     <main style={{

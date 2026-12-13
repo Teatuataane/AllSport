@@ -2,6 +2,11 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.6] - 2026-12-13
+
+### Changed
+- **One SIGN IN button, one SIGN IN heading** (Tāne, 13 Dec 2026). The logged-out bar's PLAY NOW button now says SIGN IN, and the separate SIGN IN link added in v0.75.0.0 is gone. The front door at /play is headed SIGN IN too (it said PLAY NOW). It still asks "I'm new" or "I've played before". The wordmark is back on narrow phones.
+
 ## [0.75.0.5] - 2026-12-13
 
 ### Changed

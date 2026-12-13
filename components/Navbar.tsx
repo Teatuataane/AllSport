@@ -3,10 +3,10 @@
 // ─── Top bar ─────────────────────────────────────────────────────────────────
 // Two quite different bars behind one component.
 //
-// LOGGED OUT — brand, the five public links on desktop, SIGN IN, PLAY NOW, and
-// a hamburger on phones. SIGN IN was added 13 Dec 2026: before it the only way
-// in was PLAY NOW, and returning players kept asking how to log in. On narrow
-// phones the wordmark gives way so both fit (`brand-word-narrow`).
+// LOGGED OUT — brand, the five public links on desktop, SIGN IN, and a
+// hamburger on phones. The one button says SIGN IN (Tāne, 13 Dec 2026): it was
+// PLAY NOW, and players kept asking how to log in. It still opens /play, the
+// front door that asks "I'm new" or "I've played before".
 //
 // LOGGED IN — 48px, and the ONLY bar (Tāne, 30 Sept 2026: a fixed bottom tab
 // bar used to sit over the scoring sheet's Submit button). On phones the five
@@ -152,7 +152,7 @@ export default function Navbar() {
       <img src="/logo-mark.webp" alt="AllSport" width={50} height={30}
            style={{ height: 30, width: 'auto' }} />
       {/* Signed in on a phone the tabs need the room, so the mark stands alone. */}
-      <span className={isLoggedIn ? 'brand-word' : 'brand-word-narrow'} style={{
+      <span className={isLoggedIn ? 'brand-word' : undefined} style={{
         fontFamily: 'var(--font-display)', fontSize: 20,
         color: 'var(--white)', letterSpacing: '0.09em', lineHeight: 1,
       }}>
@@ -271,15 +271,6 @@ export default function Navbar() {
               ))}
             </div>
 
-            <Link href="/login" style={{
-              fontFamily: 'var(--font-label)', fontSize: 14, fontWeight: 600,
-              letterSpacing: '0.1em', lineHeight: 1, whiteSpace: 'nowrap',
-              color: pathname === '/login' ? 'var(--white)' : 'var(--grey-light)',
-              padding: '9px 4px',
-            }}>
-              SIGN IN
-            </Link>
-
             <Link href="/play" style={{
               whiteSpace: 'nowrap',
               background: 'var(--red)', color: 'var(--white)',
@@ -288,7 +279,7 @@ export default function Navbar() {
               fontSize: 14, fontWeight: 600, letterSpacing: '0.1em',
               lineHeight: 1, boxShadow: 'var(--glow-red)',
             }}>
-              PLAY NOW
+              SIGN IN
             </Link>
 
             <button

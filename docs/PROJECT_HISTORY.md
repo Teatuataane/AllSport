@@ -4235,3 +4235,4 @@ Now /play and /login are one screen, `components/AuthEntry.tsx` (rules in `lib/a
 
 Not checked with a real sign-in: the dev server talks to production Supabase, so no password, Google or email-link sign-in was tried from the build session. Checked in the browser pane at 375px and desktop: both modes, the empty-email message, the expired-link message, the sign-up's sign-in link and the bar.
 
+v0.75.0.6 (13 Dec 2026, Tāne after v0.75.0.0 went live): the bar's PLAY NOW button now says SIGN IN and the separate SIGN IN link is gone, so the logged-out bar has one button; it still goes to /play, now headed SIGN IN as well. The wordmark is back on narrow phones (`brand-word-narrow` removed).
