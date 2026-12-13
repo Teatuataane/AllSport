@@ -76,13 +76,16 @@ const nextConfig: NextConfig = {
         destination: 'https://allsport.nz/:path*',
         permanent: true,
       },
-      // Groups were renamed hapū on 15 Oct 2026, the day they shipped; an
-      // early link to /groups still lands.
-      { source: '/groups', destination: '/hapu', permanent: true },
+      // Hapū (groups) were taken out of the app for 2027 (Tāne, 14 Dec 2026).
+      // Old links land on HOME. Temporary, so a browser does not cache them if
+      // hapū come back; the tables and functions are still in the database.
+      { source: '/hapu', destination: '/dashboard', permanent: false },
+      { source: '/hapu/:id', destination: '/dashboard', permanent: false },
+      { source: '/groups', destination: '/dashboard', permanent: false },
       // The colours guide folded into How to Play (v0.52.0.0). Temporary, not
       // permanent, so a browser does not cache it if the page ever comes back.
       { source: '/grades', destination: '/how-to-play#colours', permanent: false },
-      { source: '/groups/:id', destination: '/hapu/:id', permanent: true },
+      { source: '/groups/:id', destination: '/dashboard', permanent: false },
     ]
   },
   async headers() {

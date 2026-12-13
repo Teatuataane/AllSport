@@ -1,5 +1,5 @@
 // ─── The live game's banner ──────────────────────────────────────────────────
-// The game at a glance (Tāne, 14 Dec 2026): colour score, place overall and in
+// The game at a glance (Tāne, 14 Dec 2026): game colour (a name, never a number), place overall and in
 // the division, bodyweight of the day and time left. The bodyweight moved up
 // here from the top of the event list so the events are the page.
 //
@@ -15,6 +15,8 @@ import type { ReactNode } from 'react'
 import { ordinal, type Place, type Pool } from '@/lib/liveGameBoard'
 
 const POOL_NAME: Record<Pool, string> = { men: "Men's", women: "Women's", juniors: 'Juniors' }
+import { gradeForRung } from '@/lib/grading'
+import { ColourCircle } from '@/components/GradesCard'
 
 const GAME_MINUTES = 100
 
@@ -43,16 +45,32 @@ export type BannerBodyweight = {
   onToggle: () => void
 }
 
-export default function GameBanner({ startedAt, isActive, ended, colourScore, flash, places, bodyweight, runGame, children, onExpired }: {
+/** A game colour as the banner draws it: a circle and the name, never a number. */
+function GameColour({ rung, size }: { rung: number; size: number }) {
+  return (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: size >= 28 ? 8 : 6 }}>
+      {/* A light rim, or Kahurangi's blue vanishes into the banner's. */}
+      <span style={{ display: 'inline-flex', borderRadius: '50%', boxShadow: '0 0 0 1.5px rgba(255,255,255,0.85)' }}>
+        <ColourCircle rung={rung} size={Math.round(size * 0.6)} />
+      </span>
+      {gradeForRung(rung).name.toUpperCase()}
+    </span>
+  )
+}
+
+export default function GameBanner({ startedAt, isActive, ended, colourRung, flash, places, bodyweight, runGame, children, onExpired }: {
   /** sessions.started_at; null until the session has loaded. */
   startedAt: string | null
   /** sessions.is_active as loaded. A game already closed never fires onExpired. */
   isActive: boolean
   /** The page's own "this game is over". */
   ended: boolean
-  /** This player's colour score so far, or null. */
-  colourScore: number | null
-  /** The banner number's rise, while it animates. */
+  /**
+   * This player's game colour so far (gameColourRung of the colour total), or
+   * null. Shown as a colour name only, no number (Tāne, 14 Dec 2026).
+   */
+  colourRung: number | null
+  /** The game colour's rise, while it animates. */
   flash: { from: number; to: number } | null
   /** Place in the whole game and in the division, from lib/liveGameBoard.ts. */
   places: { overall: Place | null; division: (Place & { pool: Pool }) | null }
@@ -112,15 +130,15 @@ export default function GameBanner({ startedAt, isActive, ended, colourScore, fl
   return (
     <div ref={bar} style={{ position: 'sticky', top: 'var(--site-bar-h, 0px)', zIndex: 10 }}>
       <div style={{ background: 'var(--blue)', padding: '10px 12px 12px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 1fr 0.9fr 1fr', gap: '6px', alignItems: 'end' }}>
-          <Cell label="Colour score">
+        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.9fr 0.85fr 0.95fr', gap: '6px', alignItems: 'end' }}>
+          <Cell label="Game colour">
             {flash ? (
               <span style={{ display: 'inline-block', animation: 'rankImprove 1.4s cubic-bezier(0.16,1,0.3,1)' }}>
-                <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: '18px' }}>{flash.from}</span>
-                <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: '18px', margin: '0 4px' }}>→</span>
-                {flash.to}
+                <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: '16px' }}><GameColour rung={flash.from} size={16} /></span>
+                <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: '16px', margin: '0 4px' }}>→</span>
+                <span style={{ fontSize: '20px' }}><GameColour rung={flash.to} size={22} /></span>
               </span>
-            ) : (colourScore ?? '—')}
+            ) : colourRung === null ? '—' : <span style={{ fontSize: '19px' }}><GameColour rung={colourRung} size={20} /></span>}
           </Cell>
           <Cell label="Place" sub={division ? `${ordinal(division.place)} ${POOL_NAME[division.pool]}` : undefined}>
             {overall ? <>{ordinal(overall.place)}<span style={SMALL}>/{overall.of}</span></> : '—'}

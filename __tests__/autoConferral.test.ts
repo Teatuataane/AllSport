@@ -42,7 +42,7 @@ describe('the service key cannot reach a browser', () => {
       // Any quoted mention, not just `from '…'`: a dynamic import() or a
       // require() in a client file ships the key just the same.
       .filter(f => /supabase-admin['"]/.test(readFileSync(f, 'utf8')))
-    // The live game board (v0.76.0.0) reads two private things with it and
+    // The live game board (v0.77.0.0) reads two private things with it and
     // returns totals only: __tests__/liveGameBoard.test.ts pins that.
     expect(importers.sort()).toEqual(['app/api/games/[sessionId]/board/route.ts', 'app/api/grades/recheck/route.ts'])
   })

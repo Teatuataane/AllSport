@@ -1,5 +1,5 @@
 // ─── GET /api/games/[sessionId]/board ────────────────────────────────────────
-// Everyone's colour total in one game, live (v0.76.0.0, Tāne 14 Dec 2026).
+// Everyone's colour total in one game, live (v0.77.0.0, Tāne 14 Dec 2026).
 //
 // A game's place is its colour-total place, and a colour total needs the
 // player's bodyweight of the day (a lift is graded as a multiple of it) and, for

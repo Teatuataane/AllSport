@@ -1,6 +1,6 @@
 'use client'
 
-// ─── The live game's leaderboard tab (v0.76.0.0) ─────────────────────────────
+// ─── The live game's leaderboard tab (v0.77.0.0) ─────────────────────────────
 // Tāne, 14 Dec 2026: like the Season board. Division chips, then the podium
 // (1st, 2nd and 3rd on colour score, all divisions first), then the rest of the
 // field with the viewer's bots slotted in as goals, then the game's events laid
@@ -109,7 +109,7 @@ export default function GameLeaderboard({
 
       {!closed && ranked.length > 0 && (
         <p style={{ color: 'var(--grey)', fontSize: 12.5, margin: '-12px 0 20px', lineHeight: 1.45 }}>
-          Live colour scores, scaled for age and sex. A game against someone counts at its win, draw or loss until the game closes.
+          Live game colours, scaled for age and sex. A game against someone counts at its win, draw or loss until the game closes.
         </p>
       )}
 
@@ -230,7 +230,6 @@ function PodiumCard({ entry, mine, showDivision }: { entry: LiveEntry & { place:
         {entry.name}
       </div>
       <div style={{ marginTop: 8 }}><ColourOf total={entry.total} /></div>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 22, color: 'var(--white)', marginTop: 4 }}>{entry.total}</div>
       {showDivision && entry.division && (
         <div style={{ fontFamily: 'var(--font-label)', fontSize: 12, color: 'var(--grey)', textTransform: 'uppercase', letterSpacing: '0.1em', marginTop: 2 }}>
           {SHORT[entry.division] ?? entry.division}
@@ -255,14 +254,13 @@ function FieldRow({ entry, mine, showDivision }: { entry: LiveEntry & { place: n
         </div>
         <ColourOf total={entry.total} />
       </div>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, color: 'var(--white)' }}>{entry.total}</div>
     </li>
   )
 }
 
 function BotRow({ bot }: { bot: Bot & { wouldPlace: number } }) {
   return (
-    <li aria-label={`${bot.label}, ${bot.total}, would be ${ordinal(bot.wouldPlace)}`} style={{
+    <li aria-label={`${bot.label}, would be ${ordinal(bot.wouldPlace)}`} style={{
       display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 'var(--radius-md)',
       border: '1px dashed var(--border-strong)', color: 'var(--grey)',
     }}>
@@ -273,7 +271,6 @@ function BotRow({ bot }: { bot: Bot & { wouldPlace: number } }) {
           Beat it · would be {ordinal(bot.wouldPlace)}
         </div>
       </div>
-      <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, color: 'var(--grey-light)' }}>{bot.total}</div>
     </li>
   )
 }

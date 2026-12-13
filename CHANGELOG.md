@@ -2,16 +2,29 @@
 
 All notable changes to AllSport are documented here.
 
-## [0.76.0.0] - 2026-12-14
+## [0.77.0.0] - 2026-12-14
 
 ### Added
-- **Live places in a game** (Tāne, 14 Dec 2026). The game screen's banner shows your colour score, your place overall and in your division, your bodyweight and the time left. Places used to wait until the game closed, because a colour score needs each player's private bodyweight. A new server route, `app/api/games/[sessionId]/board`, works everyone's colour total out on the server and sends back totals only (name, division, total), never a bodyweight or a sex. Signed-in only; one answer per game is kept for five seconds. Once a closed game's totals are published, those are sent instead. Your own total is laid over the board as you score, so your place moves at once.
-- **Bots on the game's leaderboard**, as goals: your overall colour ("Kōwhai bot", Kōwhai in all ten events), one colour up, and your best game this year. A bot sits among the players as a dashed row ("Beat it · would be 2nd") and never takes a place. Inside each event, the two colour bots show your own target for that event on your own list. Drawn in the browser only: never stored, never on the Season board. Rules in `lib/liveGameBoard.ts`.
+- **Live places in a game** (Tāne, 14 Dec 2026). The game screen's banner shows your game colour (its name), your place overall and in your division, your bodyweight and the time left. Places used to wait until the game closed, because a colour score needs each player's private bodyweight. A new server route, `app/api/games/[sessionId]/board`, works everyone's colour total out on the server and sends back totals only (name, division, total), never a bodyweight or a sex; the screen shows them as colours. Signed-in only; one answer per game is kept for five seconds. Once a closed game's totals are published, those are sent instead. Your own total is laid over the board as you score, so your place moves at once.
+- **Bots on the game's leaderboard**, as goals: your overall colour ("Kōwhai bot", Kōwhai in all ten events), one colour up, and your best game this year. A bot shows its colour, never a number, and sits among the players as a dashed row ("Beat it · would be 2nd") and never takes a place. Inside each event, the two colour bots show your own target for that event on your own list. Drawn in the browser only: never stored, never on the Season board. Rules in `lib/liveGameBoard.ts`.
 
 ### Changed
-- **The game's Leaderboard tab is rebuilt** like the Season board: division chips (All-Divisions first), a podium of 1st, 2nd and 3rd on colour score, the rest of the field with the bots, then the game's events laid out like the scoring screen. Tap an event to see everyone's place in it (raw scores, in the chosen division). The event dropdown is gone (`components/play/GameLeaderboard.tsx`).
+- **The game's Leaderboard tab is rebuilt** like the Season board: division chips (All-Divisions first), a podium of 1st, 2nd and 3rd on colour total, each card showing the game colour and never the number, the rest of the field with the bots, then the game's events laid out like the scoring screen. Tap an event to see everyone's place in it (raw scores, in the chosen division). The event dropdown is gone (`components/play/GameLeaderboard.tsx`).
 - **The tab strip is the players (and children) and Leaderboard only.** The Kaiārahi and Summary tabs moved behind a Run game button under the clock, shown only to whoever runs the game, with a Score for anyone / Check scores switch.
 - **Bodyweight moved into the banner.** Tap it to change it; the editor opens under the banner. The event list starts straight away.
+
+## [0.76.0.0] - 2026-12-14
+
+### Changed
+- **Colours are names only, never numbers** (Tāne, 14 Dec 2026). The scores stay underneath for ranking and tie-breaks; players only see the colour names.
+  - HOME: no exact score beside the overall colour (was "Poroporo 7.8"), a domain (was "Kōura 10.0") or an event. Last year's marker names the colour ("2025: Kākāriki", was "2025: 5.8").
+  - My Events: no exact score beside an event's colour.
+  - Live game banner: GAME COLOUR and the colour name (the game report's colour, a tenth of the total rounded down) instead of COLOUR SCORE and the total. It flashes old colour → new colour when the colour rises.
+  - Game report: "Played at Poroporo" with no "74 / 120"; "Better than your usual game", "About your usual game" or "Below your usual game" instead of "+8 on your average"; the place without "+98 season points"; no exact score beside each event's colour.
+  - How to Play's colour rules: the worked examples are in colour names (no "38 ÷ 10 = 3.8"), and the head-to-head paragraph names colours instead of rating points.
+
+### Removed
+- **Hapū** (Tāne, 14 Dec 2026: not used this year). The /hapu pages, their HOME link and menu entry are gone; /hapu and /groups land on HOME (temporary redirects). The `groups` tables and functions stay in the database, untouched.
 
 ## [0.75.0.8] - 2026-12-14
 

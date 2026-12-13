@@ -4241,7 +4241,13 @@ v0.75.0.6 (13 Dec 2026, Tāne after v0.75.0.0 went live): the bar's PLAY NOW but
 
 Next 16.5.1 printed "The middleware file convention is deprecated" at every build (logged as a janitor follow-up). `middleware.ts` became `proxy.ts` and its export `middleware` became `proxy`; the body, comments and matcher are unchanged. The one real difference is the runtime: the old build put the middleware on Edge (`.next/server/edge/chunks`), and Proxy always runs on Node.js and refuses a `runtime` setting. On Vercel that means the session refresh runs as a Node function in the project's region rather than at the edge; nothing in the file used an Edge-only API. Checked in the dev server: a signed-in page stays signed in across reloads, and a response that writes a refreshed auth cookie carries `Cache-Control: private, no-store`. `__tests__/proxy.test.ts` pins `getUser()` (never `getSession()`), the 4s limit, `AUTH_COOKIE_OPTIONS`, the forwarded headers, no `runtime`, and the matcher.
 
-## In-game screen: live places, bots, new leaderboard (v0.76.0.0, 14 Dec 2026)
+## Colour names only, and hapū taken out (v0.76.0.0, 14 Dec 2026)
+
+Tāne, from a HOME screenshot: the exact scores beside every colour ("Poroporo 7.8", "Kōura 10.0") made the colours harder to read. AllSport's grades are the colour names, so every number standing for a colour came off the player's screens: HOME's overall, domain and event rows and last year's marker, My Events, the game report (the total out of 120, "+N on your average", "+N season points", each event's exact score) and the live banner, which now says GAME COLOUR and the name (a tenth of the total, rounded down, as the report gives). Tāne's answers: the banner shows the game colour and flashes on a colour change; the report says "Better than / About / Below your usual game" (a band of 2 points either side, `versusUsual`); How to Play's worked examples and the head-to-head paragraph are written in names too. The exact scores, totals and ratings still rank games and break ties underneath; nothing in grading changed, so `GRADING_RULES_VERSION` was not bumped. Not checked signed in (the dev server talks to production); `__tests__/gradesCard.test.tsx`, `gameReportParts.test.tsx` and the new `gameBanner.test.tsx` pin the screens.
+
+Asked at the same time whether hapū's "+1.4 colours" should change, Tāne removed hapū for 2027 instead: not used this year. The pages, `components/GroupParts.tsx`, `lib/groupBoard.ts`, their tests, the HOME link and menu entry are deleted; /hapu, /hapu/:id, /groups and /groups/:id redirect to HOME, temporarily. The database (`groups`, `group_members`, `group_board`, `group_detail`) is untouched, and the code is in git history if hapū return.
+
+## In-game screen: live places, bots, new leaderboard (v0.77.0.0, 14 Dec 2026)
 
 Tāne asked for the game banner to carry the game: colour score, place overall and in the division, bodyweight and time left; for the tab strip to be the players and Leaderboard only; and for the Leaderboard tab to look like the Season board, with bots as goals and the events opening to each player's place.
 
@@ -4254,3 +4260,5 @@ Bots, as decided: a bot is a colour, not a fake person. Colour totals are alread
 The Kaiārahi and Summary tabs only ever showed to whoever runs the game; they are the only way to score for a guest or fix a score, so they moved behind a Run game button under the clock rather than going.
 
 Noticed, not changed: `swapPlayerId` in `app/scoring/[sessionId]/page.tsx` tests `activeTab === 'judge'`, but the tab is `judge-mode`, so the Kaiārahi's scoring view never loads the target's swaps or grade profile (its colour buttons read Mā).
+
+Built alongside v0.76.0.0 (colour names only), which merged first under the same version number; this work became v0.77.0.0. Following that rule, the banner shows the game colour by name rather than the total, and the leaderboard's podium, field and bots show colours and places with no totals; the totals still order the board underneath.

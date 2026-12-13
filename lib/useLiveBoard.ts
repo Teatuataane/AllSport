@@ -8,7 +8,7 @@
 // because the server keeps one answer per game for five seconds.
 //
 // Null until the first answer, or when the route refuses (no service key, not
-// signed in): the screen then shows no places, as before v0.76.0.0.
+// signed in): the screen then shows no places, as before v0.77.0.0.
 
 import { useEffect, useState } from 'react'
 import type { LiveEntry } from './liveGameBoard'

@@ -6,7 +6,7 @@
 
 import { describe, it, expect, afterEach } from 'vitest'
 import { fireEvent, render, cleanup, screen } from '@testing-library/react'
-import { ColourScore, NextTime, ReportEventRow, ScoreTrend, EarnedColours, PlacementHeader } from '@/components/GameReportParts'
+import { ColourScore, NextTime, ReportEventRow, ScoreTrend, EarnedColours, PlacementHeader, versusUsual } from '@/components/GameReportParts'
 import { GameBoardList } from '@/components/GameBoardList'
 import { gradeForRung } from '@/lib/grading'
 import { gameColourRung } from '@/lib/gameReport'
@@ -14,13 +14,19 @@ import { gameColourRung } from '@/lib/gameReport'
 afterEach(cleanup)
 
 describe('ColourScore', () => {
-  it('shows the score out of 120 and the colour it plays at', () => {
+  it('shows the colour it plays at and how it compares, with no number (Tāne, 14 Dec 2026)', () => {
     render(<ColourScore points={74} average={66} />)
     const el = screen.getByTestId('colour-score')
-    expect(el.textContent).toContain('74')
-    expect(el.textContent).toContain('/ 120')
     expect(el.textContent).toContain('Played at Poroporo')
-    expect(el.textContent).toContain('+8 on your average')
+    expect(el.textContent).toContain('Better than your usual game')
+    expect(el.textContent).not.toMatch(/\d/)
+  })
+
+  it('says about, better or below your usual game in words', () => {
+    expect(versusUsual(74, 66)).toBe('Better than your usual game')
+    expect(versusUsual(66, 66.4)).toBe('About your usual game')
+    expect(versusUsual(67.9, 66)).toBe('About your usual game')
+    expect(versusUsual(60, 66)).toBe('Below your usual game')
   })
 
   it('counts the PRs set today, and says nothing with none', () => {
@@ -41,10 +47,11 @@ describe('ColourScore', () => {
 })
 
 describe('ReportEventRow', () => {
-  it('shows the exact score beside the colour (Scoring v2)', () => {
+  it('names the colour with no exact score beside it', () => {
     render(<ReportEventRow line={{ eventName: 'Deadlift', scoreLabel: '100kg', rung: 7.28 }} />)
     const el = screen.getByTestId('report-event')
-    expect(el.textContent).toContain('Poroporo 7.2')
+    expect(el.textContent).toContain('Poroporo')
+    expect(el.textContent).not.toContain('7.2')
     expect(el.textContent).not.toContain('½')
   })
 
@@ -88,11 +95,13 @@ describe('the rest', () => {
 })
 
 describe('PlacementHeader', () => {
-  it('leads with the whole-game place and its points, and no division place', () => {
+  it('leads with the whole-game place, no season points and no division place', () => {
     render(<PlacementHeader game={{ place: 3, of: 14, points: 98 }} />)
     const el = screen.getByTestId('placement')
     expect(el.textContent).toContain('3rd')
-    expect(el.textContent).toContain('of 14 in the game · +98 season points')
+    expect(el.textContent).toContain('of 14 in the game')
+    expect(el.textContent).not.toContain('season points')
+    expect(el.textContent).not.toContain('98')
     expect(el.textContent).not.toContain("Men's")
   })
 

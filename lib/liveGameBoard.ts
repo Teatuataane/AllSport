@@ -1,5 +1,5 @@
 // ─── The live game board: places and bots ────────────────────────────────────
-// A game's place is its colour-total place (v0.47.0.0). Until v0.76.0.0 there
+// A game's place is its colour-total place (v0.47.0.0). Until v0.77.0.0 there
 // was no place until the game closed, because a colour total needs each
 // player's private bodyweight. Now the server works the totals out
 // (app/api/games/[sessionId]/board/route.ts) and sends back totals only; this
@@ -110,7 +110,9 @@ export function botsFor(overallRung: number, bestGame: number | null): Bot[] {
     out.push({ key: 'next', label: `${gradeForRung(next).name} bot`, total: colourBotTotal(next), rung: next })
   }
   if (bestGame != null && bestGame > 0) {
-    out.push({ key: 'best', label: 'Your best game', total: bestGame, rung: Math.floor(bestGame / 10 + 1e-9) })
+    // Named by its colour, never its total (Tāne, 14 Dec 2026: colours are names only).
+    const rung = Math.min(TOP_RUNG, Math.floor(bestGame / 10 + 1e-9))
+    out.push({ key: 'best', label: `Your best game, ${gradeForRung(rung).name}`, total: bestGame, rung })
   }
   return out.filter((b, i) => out.findIndex(o => o.total === b.total) === i)
 }

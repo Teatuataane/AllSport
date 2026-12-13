@@ -167,7 +167,7 @@
 
 ## P1 — Do Next
 
-### Check the v0.76.0.0 game screen in a real game
+### Check the v0.77.0.0 game screen in a real game
 Live places in the banner, the podium and bots on the Leaderboard tab, bodyweight in the banner, Run game under the clock. Not seen signed in: checked with made-up data only. Watch Vercel function time for `/api/games/[id]/board` in a full game. Also: the Kaiārahi's scoring view tests `activeTab === 'judge'` (the tab is `judge-mode`), so it never loads the target's swaps or colours.
 
 ### ~~Apply `20261212235248_close_legacy_definer_holes.sql`~~ DONE 2026-12-13
