@@ -2,6 +2,19 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.76.0.0] - 2026-12-14
+
+### Changed
+- **Colours are names only, never numbers** (Tāne, 14 Dec 2026). The scores stay underneath for ranking and tie-breaks; players only see the colour names.
+  - HOME: no exact score beside the overall colour (was "Poroporo 7.8"), a domain (was "Kōura 10.0") or an event. Last year's marker names the colour ("2025: Kākāriki", was "2025: 5.8").
+  - My Events: no exact score beside an event's colour.
+  - Live game banner: GAME COLOUR and the colour name (the game report's colour, a tenth of the total rounded down) instead of COLOUR SCORE and the total. It flashes old colour → new colour when the colour rises.
+  - Game report: "Played at Poroporo" with no "74 / 120"; "Better than your usual game", "About your usual game" or "Below your usual game" instead of "+8 on your average"; the place without "+98 season points"; no exact score beside each event's colour.
+  - How to Play's colour rules: the worked examples are in colour names (no "38 ÷ 10 = 3.8"), and the head-to-head paragraph names colours instead of rating points.
+
+### Removed
+- **Hapū** (Tāne, 14 Dec 2026: not used this year). The /hapu pages, their HOME link and menu entry are gone; /hapu and /groups land on HOME (temporary redirects). The `groups` tables and functions stay in the database, untouched.
+
 ## [0.75.0.8] - 2026-12-14
 
 ### Changed

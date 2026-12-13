@@ -12,8 +12,8 @@
 import Link from 'next/link'
 import {
   GRADES, MA, GAMES_REQUIRED, DOMAIN_TOP_EVENTS,
-  DRILL_CAP, RATING_FLOOR, RATING_STEP, RATING_START, gradeForRung, gradeInk, overallRung, averageRung,
-  domainGrade, TOP_RUNG, ratingRung, ratingForRung,
+  DRILL_CAP, RATING_START, gradeForRung, gradeInk, overallRung, averageRung,
+  domainGrade, TOP_RUNG, ratingRung,
 } from '@/lib/grading'
 import { PROVISIONAL_GAMES } from '@/lib/headToHead'
 import { GradeDot } from '@/components/GradeDot'
@@ -81,7 +81,6 @@ function P({ children }: { children: React.ReactNode }) {
 
 export default function ColourRules() {
   const exampleRungs = [5, 5, 5, 5, 5, 5, 5, 2, 2, 2]
-  const exampleSum = exampleRungs.reduce((a, b) => a + b, 0)
   // The overall example, capped: its average needs more games than this.
   const exampleGames = GAMES_REQUIRED[averageRung(exampleRungs)] - 1
   const exampleCapped = gradeForRung(overallRung(exampleRungs, exampleGames))
@@ -96,6 +95,7 @@ export default function ColourRules() {
     rungByEvent: new Map(domainExample.map((r, i) => [domainSlugs[i], r])),
   })
   const domainSum = domainExample.reduce((a, b) => a + b, 0)
+  // Colour names only in these examples, no sums (Tāne, 14 Dec 2026).
 
   return (
     <div style={{ color: 'var(--white)' }}>
@@ -150,7 +150,7 @@ export default function ColourRules() {
           </div>
           <div style={{ fontSize: 14, color: 'var(--grey-light)', lineHeight: 1.55 }}>
             {domainExample.map(r => gradeForRung(r).name).join(', ')}, and {DOMAIN_TOP_EVENTS - domainExample.length} events
-            not played yet: {domainSum} ÷ {DOMAIN_TOP_EVENTS} = {(domainSum / DOMAIN_TOP_EVENTS).toFixed(1)}, so{' '}
+            not played yet, which count as {MA.name}. Their average, rounded down, is{' '}
             <span style={{ color: gradeInk(gradeForRung(domainResult.rung)), fontWeight: 600 }}>
               {gradeForRung(domainResult.rung).name}
             </span>. Two more events at {gradeForRung(domainExample[domainExample.length - 1]).name} would lift it
@@ -180,8 +180,8 @@ export default function ColourRules() {
             {exampleRungs.map((r, i) => <GradeDot key={i} grade={gradeForRung(r)} size={16} />)}
           </div>
           <div style={{ fontSize: 14, color: 'var(--grey-light)', lineHeight: 1.55 }}>
-            Seven domains at {gradeForRung(5).name} (colour 5) and three at {gradeForRung(2).name} (colour 2):
-            {' '}{exampleSum} ÷ 10 = {(exampleSum / 10).toFixed(1)}, so{' '}
+            Seven domains at {gradeForRung(5).name} and three at {gradeForRung(2).name} average out, rounded
+            down, to{' '}
             <span style={{ color: gradeInk(exampleUncapped), fontWeight: 600 }}>{exampleUncapped.name}</span>,
             once you have played {GAMES_REQUIRED[exampleUncapped.rung]} games. With {exampleGames} games it is{' '}
             <span style={{ color: gradeInk(exampleCapped), fontWeight: 600 }}>{exampleCapped.name}</span>.
@@ -249,11 +249,10 @@ export default function ColourRules() {
         <P>
           On events that end in a real game, the drills take you as far as {gradeForRung(DRILL_CAP).name}.
           A head-to-head rating gives a colour too, from your first game that both players recorded, and
-          your colour is the higher of the two. Everyone starts at {RATING_START.toLocaleString()} ({gradeForRung(ratingRung(RATING_START, 1)).name});
-          every {RATING_STEP} points is one colour, from {gradeForRung(1).name} at {RATING_FLOOR.toLocaleString()} to{' '}
-          {gradeForRung(TOP_RUNG).name} at {ratingForRung(TOP_RUNG).toLocaleString()}, and above{' '}
-          {gradeForRung(DRILL_CAP).name} only the rating takes you. Beat someone rated above you in one of your
-          first {PROVISIONAL_GAMES} games and you take their rating.
+          your colour is the higher of the two. Everyone starts at {gradeForRung(ratingRung(RATING_START, 1)).name}.
+          Wins lift you, as high as {gradeForRung(TOP_RUNG).name}, and above{' '}
+          {gradeForRung(DRILL_CAP).name} only the rating takes you. Beat someone above you in one of your
+          first {PROVISIONAL_GAMES} games and you take their colour.
         </P>
         <P>
           A loss never lowers the rating you see, so there is no reason to stay out of a game. Age and sex

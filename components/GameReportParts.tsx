@@ -10,7 +10,7 @@
 import type { ReactNode } from 'react'
 import EventIcon from '@/components/EventIcon'
 import { GradeDot } from '@/components/GradeDot'
-import { gradeForRung, gradeInk, gradeAccent, formatExact } from '@/lib/grading'
+import { gradeForRung, gradeInk, gradeAccent } from '@/lib/grading'
 import { DOMAIN_ORDER, getEventByName } from '@/lib/eventData'
 import { NEUTRAL_ICON_TINT } from '@/lib/scoreColour'
 import { MAX_GAME_COLOUR_TOTAL } from '@/lib/leaderboardScores'
@@ -27,14 +27,25 @@ export function ReportLabel({ children, colour = '#777' }: { children: ReactNode
   )
 }
 
+/** How close to the player's average a game must be to read as "about your usual": a fifth of a colour. */
+const USUAL_BAND = 2
+
+/** A game against the player's average, in words: no number (Tāne, 14 Dec 2026). */
+export function versusUsual(points: number, average: number): string {
+  const delta = points - average
+  if (delta >= USUAL_BAND) return 'Better than your usual game'
+  if (delta <= -USUAL_BAND) return 'Below your usual game'
+  return 'About your usual game'
+}
+
 /**
- * The game's colour score: out of 120, the colour it plays at, and how it
- * compares with the player's average. `average` null (a first game) says nothing.
+ * The game's colour: the colour it played at and how it compares with the
+ * player's average, in words. Colour names only, never the total out of 120
+ * (Tāne, 14 Dec 2026). `average` null (a first game) says nothing.
  * `prs` is the PRs set in this game (lib/prCounts.ts); none says nothing.
  */
 export function ColourScore({ points, average, prs = 0 }: { points: number; average: number | null; prs?: number }) {
   const g = gradeForRung(gameColourRung(points))
-  const delta = average == null ? null : Math.round(points - average)
   return (
     <div data-testid="colour-score" style={{
       display: 'flex', alignItems: 'center', gap: 14, background: '#161616',
@@ -43,14 +54,14 @@ export function ColourScore({ points, average, prs = 0 }: { points: number; aver
       <GradeDot grade={g} size={30} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontFamily: 'var(--font-label)', fontSize: 11, color: '#777', textTransform: 'uppercase', letterSpacing: '0.14em' }}>
-          Colour score
+          Game colour
         </div>
-        <div style={{ fontSize: 14, color: gradeInk(g), marginTop: 2 }}>
+        <div style={{ fontSize: 16, fontWeight: 600, color: gradeInk(g), marginTop: 2 }}>
           Played at {g.name}
         </div>
-        {delta != null && (
+        {average != null && (
           <div style={{ fontSize: 12.5, color: '#888', marginTop: 2 }}>
-            {delta === 0 ? 'Level with your average' : `${delta > 0 ? '+' : '−'}${Math.abs(delta)} on your average`}
+            {versusUsual(points, average)}
           </div>
         )}
         {prs > 0 && (
@@ -58,10 +69,6 @@ export function ColourScore({ points, average, prs = 0 }: { points: number; aver
             {prs} {prs === 1 ? 'PR' : 'PRs'} today
           </div>
         )}
-      </div>
-      <div style={{ textAlign: 'right' }}>
-        <span style={{ fontFamily: 'var(--font-display)', fontSize: 38, lineHeight: 1, color: '#fff' }}>{points}</span>
-        <span style={{ fontFamily: 'var(--font-label)', fontSize: 13, color: '#666' }}> / {MAX_GAME_COLOUR_TOTAL}</span>
       </div>
     </div>
   )
@@ -159,7 +166,7 @@ export function ReportEventRow({ line }: { line: ReportEventLine }) {
         <div style={{ display: 'flex', alignItems: 'center', gap: 6, justifyContent: 'flex-end' }}>
           <GradeDot grade={g} size={12} />
           <span style={{ fontSize: 13, color: gradeInk(g) }}>
-            {g.name}{played && line.rung > 0 && <span style={{ color: '#888' }}> {formatExact(line.rung)}</span>}
+            {g.name}
           </span>
         </div>
       </div>
@@ -203,8 +210,9 @@ export function ScoreTrend({ points }: { points: number[] }) {
 }
 
 /**
- * The place that leads the report: out of everyone in the game, on colour score,
- * and the season points it paid. Without one (not published yet): no place.
+ * The place that leads the report: out of everyone in the game, on colour score.
+ * No season points: colour names only (Tāne, 14 Dec 2026). Without one (not
+ * published yet): no place.
  */
 export function PlacementHeader({ game }: { game: GamePlace | null }) {
   return (
@@ -213,7 +221,7 @@ export function PlacementHeader({ game }: { game: GamePlace | null }) {
         {game ? ord(game.place) : '—'}
       </div>
       <div style={{ fontFamily: 'var(--font-label)', fontSize: 13, color: '#888', textTransform: 'uppercase', letterSpacing: '0.14em', marginTop: 6 }}>
-        {game ? `of ${game.of} in the game · +${game.points} season points` : 'This game'}
+        {game ? `of ${game.of} in the game` : 'This game'}
       </div>
     </div>
   )
