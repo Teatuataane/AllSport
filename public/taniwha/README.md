@@ -83,4 +83,4 @@ The preview shows the taniwha assembling one piece at a time, masked and tinted
 exactly as the app does it. A piece that jumps or changes scale between frames
 means the export was cropped per-piece.
 
-Full method, briefs and implement table: `TANIWHA_ART_PROMPT.md`.
+Full method, briefs and implement table: `docs/archive/TANIWHA_ART_PROMPT.md`.

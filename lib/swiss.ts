@@ -1,5 +1,5 @@
 // ─── One-on-one contests: Swiss pairing and the game-day score ──────────────
-// Scoring v2 step 5 (Tāne, 15 Oct 2026; SCORING_V2_PLAN.md decisions 4, 13,
+// Scoring v2 step 5 (Tāne, 15 Oct 2026; docs/archive/SCORING_V2_PLAN.md decisions 4, 13,
 // 14 and 16).
 //
 //   PAIRING (redesigned 18 Oct 2026: no Ready button, no queue) — players

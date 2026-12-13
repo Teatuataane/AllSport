@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// ── The finish pass, phase 4 of SCORING_UX_BUILD_PLAN.md (v0.50.0.0) ─────────
+// ── The finish pass, phase 4 of docs/archive/SCORING_UX_BUILD_PLAN.md (v0.50.0.0) ─────────
 // What this pins:
 //   1. The game list has ONE "Tap to score": the first unscored event. The
 //      other unscored rows wear a quiet ring, still named for a screen reader.

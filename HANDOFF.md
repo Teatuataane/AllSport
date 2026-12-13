@@ -45,7 +45,7 @@ Players earn colours: a domain colour is the average of their best six events in
 - **No typecheck script.** Use `npx tsc --noEmit`.
 - **The build throws without `NEXT_PUBLIC_SUPABASE_URL`**, because the CSP `connect-src` is derived from it (`next.config.ts`).
 - **Many tests are structural.** They read migration files and assert rules are present. Redefining a SQL function in a new migration will fail them if any earlier rule is dropped; that is their purpose.
-- **`README.md` is still the unmodified `create-next-app` boilerplate.** `TODO.md` and `TODOS.md` both exist; `TODOS.md` is the maintained one.
+- **`README.md` is a real project README since Dec 2026,** and the stale `TODO.md` is gone: `TODOS.md` is the one list of open work. Finished plans and drafts moved to `docs/archive/`.
 - **`docs/designs/` is referenced throughout the history but is gitignored**, so it does not exist in a fresh clone.
 - **`.claude/skills/` (about 33 gstack skills) is Claude-specific tooling.** The previous `CLAUDE.md` contained a "skill routing" section that was not carried into the new one.
 - **The previous root `CLAUDE.md` told agents to update it after every significant piece of work.** The new one asks for updates to both it and `docs/PROJECT_HISTORY.md`; confirm that is the process the owner wants.

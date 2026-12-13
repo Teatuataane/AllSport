@@ -1052,7 +1052,7 @@ export default function SessionPage() {
       // or authUser.id (known now), and none of them needs another one's answer.
       // They used to run as five sequential awaits, so the screen a player opens
       // standing in the gym cost five serial round trips before it rendered
-      // anything — ~250ms each warm, and PERF_AGGREGATION_PLAN.md measured
+      // anything — ~250ms each warm, and docs/archive/PERF_AGGREGATION_PLAN.md measured
       // 1–2.8s each when the backend is cold or requests contend. One wave now.
       //
       // supabase-js resolves to { data, error } instead of rejecting, so one

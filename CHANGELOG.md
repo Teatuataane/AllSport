@@ -2,6 +2,11 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.5] - 2026-12-13
+
+### Changed
+- **Docs tidy.** `README.md` is a real overview of AllSport and how to run and check it (it was the `create-next-app` boilerplate, in a public repo). The May `TODO.md` is deleted; `TODOS.md` is the one list. Nine finished plans and drafts moved to `docs/archive/`, with every reference in code comments and docs repointed. `CLAUDE.md`, `HANDOFF.md`, `TODOS.md` and `docs/PROJECT_HISTORY.md` record the janitor pass and what it left open.
+
 ## [0.75.0.4] - 2026-12-13
 
 ### Changed

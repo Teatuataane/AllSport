@@ -658,7 +658,7 @@ export function halfStepCredit(mode: string, score: number, thresholds: readonly
 //
 // Floored to hundredths, and never 1 or more past the colour, so it can never
 // read as the colour above. At the top of a ladder it is the colour itself.
-// SCORING_V2_PLAN.md has the decisions.
+// docs/archive/SCORING_V2_PLAN.md has the decisions.
 
 /**
  * An exact score as players read it: one decimal, rounded DOWN so 4.99 never

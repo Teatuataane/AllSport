@@ -4,7 +4,7 @@ import { divisionPool } from '@/lib/rating'
 // The Elo engine this file used to cover (computeRatings / eloTo100 /
 // domainRatings / topEvent / topDomain) was deleted in the August 2026
 // performance pass — it had zero call sites once percentiles replaced the
-// player-facing skill score. See PERF_AGGREGATION_PLAN.md.
+// player-facing skill score. See docs/archive/PERF_AGGREGATION_PLAN.md.
 
 describe('divisionPool', () => {
   it('has three pools, one per division', () => {
