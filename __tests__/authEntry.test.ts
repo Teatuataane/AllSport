@@ -38,9 +38,10 @@ describe('the front door', () => {
     expect(isExistingAccountSignUp(null)).toBe(false)
   })
 
-  it('/play and /login are one screen, and the bar has a SIGN IN link', () => {
+  it('/play and /login are one screen, and the one bar button says SIGN IN', () => {
     expect(readFileSync('app/play/page.tsx', 'utf8')).toMatch(/<AuthEntry page="play"/)
     expect(readFileSync('app/login/page.tsx', 'utf8')).toMatch(/<AuthEntry page="login"/)
-    expect(readFileSync('components/Navbar.tsx', 'utf8')).toMatch(/href="\/login"[\s\S]{0,400}SIGN IN/)
+    expect(readFileSync('components/Navbar.tsx', 'utf8')).toMatch(/href="\/play"[\s\S]{0,400}SIGN IN/)
+    expect(readFileSync('components/Navbar.tsx', 'utf8')).not.toMatch(/PLAY NOW\s*<\/Link>/)
   })
 })
