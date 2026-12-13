@@ -2,6 +2,15 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.0] - 2026-12-13
+
+### Changed
+- **PLAY NOW is a front door, not a sign-in form.** New players kept asking how to log in (Tāne, 13 Dec 2026). /play opened on a bare email and password form with no heading, a password box whose placeholder looked already filled, and "Register" as a grey tab. It now says PLAY NOW, offers Google first ("works whether you are new or have played before"), then asks one question with two big answers: **I'm new** (one button to make an account) or **I've played before** (email and password, with Show, and "Email me a sign-in link" for a forgotten or never-set password).
+- **/play and /login are one screen** (`components/AuthEntry.tsx`, rules in `lib/authEntry.ts`); /login opens on "I've played before", and /play does too on a device that has signed in before. Both keep the join code and a safe `next`, and a sign-in with no profile yet goes on to finish the sign-up instead of an empty HOME.
+- **SIGN IN in the logged-out bar**, beside PLAY NOW, on phones too (the wordmark steps aside under 420px).
+- **Sign-up:** "Already have an account? Sign in" at the top; an email that already has an account is told so with a link to sign in (it used to wait for an email that never came); the confirm-email screen lost its note to staff about Supabase settings; the confirmation link now signs the player in through /auth/callback.
+- Supabase's sign-in errors are in plain words with what to do next. `safeNext` moved to `lib/safeNext.ts` so the screens and /auth/callback share it.
+
 ## [0.74.0.0] - 2026-11-26
 
 ### Changed

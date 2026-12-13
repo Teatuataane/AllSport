@@ -3,20 +3,10 @@ import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
 import { AUTH_COOKIE_OPTIONS } from '@/lib/supabase-cookies'
 
-/**
- * Only allow redirecting to a path on this site.
- *
- * `${origin}${next}` looks safe but is not: `next=@evil.com` builds
- * "https://allsport.nz@evil.com", where "allsport.nz" is parsed as userinfo and
- * the real host is evil.com. `next=//evil.com` is the protocol-relative variant.
- */
-export function safeNext(next: string | null): string {
-  if (!next) return '/dashboard'
-  if (!next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) {
-    return '/dashboard'
-  }
-  return next
-}
+import { safeNext } from '@/lib/safeNext'
+
+// Re-exported so the existing open-redirect tests keep their import path.
+export { safeNext }
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)

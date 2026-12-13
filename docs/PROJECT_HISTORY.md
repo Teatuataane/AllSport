@@ -4210,3 +4210,12 @@ Multi-location games step 8. Tāne chose to build it in the app now, and send it
 Rehearsed in a rolled-back transaction, 15 checks passing.
 
 **Applied 24 Nov 2026** from a clean `main` checkout after allsport.nz served v0.67.0.0, by `db query --linked` plus the ledger row; the check block passed. Verified live: RLS on; `authenticated` cannot INSERT into `game_bookings` or `weekly_game_absences`; `anon` is refused `booking_counts` (42501); as `authenticated` a plain player gets counts for the three HQ games and a direct insert is refused (42501).
+
+## Front door: PLAY NOW asks "new or played before?" (v0.75.0.0, 13 Dec 2026)
+
+Tāne: every new player asked how to log in, so PLAY NOW was not doing its job. Walked as a new visitor on a phone: PLAY NOW opened /play, a bare sign-in form under the logo with no heading, a password box whose "••••••••" placeholder read as already filled, and "Register" as a grey tab that led to a second button. The logged-out bar had no "Sign in" at all, /login was a different form (email link, no join code), and the homepage's "Play your first game" went to /register while PLAY NOW went to sign-in.
+
+Now /play and /login are one screen, `components/AuthEntry.tsx` (rules in `lib/authEntry.ts`, tested in `__tests__/authEntry.test.ts`): a heading, Google first with a line saying it works for new and returning players, then "I'm new" / "I've played before". New goes to /register with the join code; returning signs in by password with "Email me a sign-in link" beside it (`shouldCreateUser: false`, so a typo never makes an empty account). A device that has signed in before (flag `allsport_signed_in_before` in localStorage, no email or id) opens on "I've played before". A password sign-in with no players row goes to /register to finish, which fixes email sign-ups whose profile save waited on the confirmation email. The bar has SIGN IN beside PLAY NOW. Sign-up gained "Already have an account? Sign in", detects an already-registered email (Supabase returns a user with no identities and sends nothing), sends its confirmation link through /auth/callback, and lost the staff tip about turning confirmation off. `safeNext` moved to `lib/safeNext.ts`, re-exported from the callback route.
+
+Not checked with a real sign-in: the dev server talks to production Supabase, so no password, Google or email-link sign-in was tried from the build session. Checked in the browser pane at 375px and desktop: both modes, the empty-email message, the expired-link message, the sign-up's sign-in link and the bar.
+

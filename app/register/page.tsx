@@ -7,6 +7,12 @@ import GoogleSignInButton from '@/components/GoogleSignInButton'
 import { ConsentQuestions, EthnicityPicker, type ConsentAnswers } from '@/components/ProfileQuestions'
 import { ethnicityAnswered, type Ethnicity } from '@/lib/privateProfile'
 import { saveEthnicity, saveJuniorConsent } from '@/lib/privateProfileData'
+import Link from 'next/link'
+import { afterSignIn, friendlyAuthError, isExistingAccountSignUp, signInHref, SIGNED_IN_BEFORE_KEY } from '@/lib/authEntry'
+
+function rememberSignedIn() {
+  try { localStorage.setItem(SIGNED_IN_BEFORE_KEY, '1') } catch {}
+}
 
 function calculateAge(dob: string): number {
   const today = new Date()
@@ -49,11 +55,14 @@ function RegisterInner() {
   const [error, setError] = useState('')
   const [needsEmailConfirm, setNeedsEmailConfirm] = useState(false)
   const [existingUserId, setExistingUserId] = useState<string | null>(null)
+  const [alreadyRegistered, setAlreadyRegistered] = useState(false)
   const router = useRouter()
   const searchParams = useSearchParams()
   const supabase = createClient()
 
   const pendingCode = searchParams.get('code')
+  const next = searchParams.get('next')
+  const destination = afterSignIn(pendingCode, next)
 
   const adoptSession = (u: User) => {
     setExistingUserId(u.id)
@@ -129,10 +138,17 @@ function RegisterInner() {
 
       if (!userId) {
         const { data: authData, error: authError } = await supabase.auth.signUp({
-          email: form.email,
+          email: form.email.trim(),
           password: form.password,
+          // The confirmation link (when confirmation is on) signs them in and
+          // /auth/callback sends a player with no profile back here to finish.
+          options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
         })
-        if (authError) throw authError
+        if (authError) throw new Error(friendlyAuthError(authError.message))
+        if (isExistingAccountSignUp(authData.user)) {
+          setAlreadyRegistered(true)
+          throw new Error('That email already has an account. Sign in instead.')
+        }
         userId = authData.user?.id ?? null
         newSession = authData.session
         if (!userId) throw new Error('Registration failed — please try again')
@@ -183,8 +199,9 @@ function RegisterInner() {
         }
       }
 
+      rememberSignedIn()
       if (existingUserId || newSession) {
-        router.push(pendingCode ? `/dashboard?code=${pendingCode}` : '/dashboard')
+        router.push(destination)
       } else {
         setNeedsEmailConfirm(true)
       }
@@ -237,11 +254,10 @@ function RegisterInner() {
         <div style={{ width: 48, height: 4, borderRadius: 3, background: 'var(--rainbow)', margin: '0 auto 20px' }} />
         <h2 style={{ color: 'var(--amber)', fontSize: '30px', marginBottom: '12px' }}>Check your email</h2>
         <p style={{ color: 'var(--grey)', marginBottom: '8px' }}>We sent a confirmation link to <strong style={{ color: 'var(--white)' }}>{form.email}</strong>.</p>
-        <p style={{ color: 'var(--grey)', marginBottom: '24px' }}>Click that link, then come back to log in and join the session.</p>
-        <a href="/login" className="btn btn-blue" style={{ fontSize: '15px' }}>Go to Login</a>
-        <div style={{ marginTop: '16px', fontSize: '12px', color: '#444' }}>
-          Tip: ask the Kaiwhakawā to disable email confirmation in Supabase to skip this step.
-        </div>
+        <p style={{ color: 'var(--grey)', marginBottom: '24px', lineHeight: 1.6 }}>
+          Open it and tap the link to confirm. That signs you in. Not there after a minute? Check your spam folder.
+        </p>
+        <Link href={signInHref(pendingCode, next)} className="btn btn-blue" style={{ fontSize: '15px' }}>Already confirmed? Sign in</Link>
       </div>
     </div>
   )
@@ -316,6 +332,14 @@ function RegisterInner() {
         <div style={{ fontSize: '12px', color: '#555', marginTop: '8px', fontFamily: 'var(--font-label)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
           Step {step} of 3 — {STEP_NAMES[step - 1]}
         </div>
+        {/* People who already have an account land here from "Play your first
+            game" and the like; one line sends them the right way. */}
+        {!existingUserId && (
+          <p style={{ color: 'var(--grey-light)', fontSize: '14px', marginTop: '12px', marginBottom: 0 }}>
+            Already have an account?{' '}
+            <Link href={signInHref(pendingCode, next)} style={{ color: 'var(--blue)', textDecoration: 'underline' }}>Sign in</Link>
+          </p>
+        )}
       </div>
 
       {/* Step 1 — Account */}
@@ -325,7 +349,8 @@ function RegisterInner() {
           <GoogleSignInButton
             context="signup"
             onSignedIn={({ hasProfile }) => {
-              if (hasProfile) { router.push('/dashboard'); return }
+              rememberSignedIn()
+              if (hasProfile) { router.push(destination); return }
               // New Google player: same as arriving here signed in (the
               // effect above), straight on to step 2 with name and email filled.
               supabase.auth.getSession().then(({ data: { session } }) => {
@@ -489,7 +514,14 @@ function RegisterInner() {
             {form.show_division && division && <span style={{ color: 'var(--grey)' }}> · {division}</span>}
           </div>
 
-          {error && <p style={{ color: 'var(--red)', fontSize: '13px', margin: 0 }}>{error}</p>}
+          {error && (
+            <p role="alert" style={{ color: 'var(--red)', fontSize: '14px', margin: 0, lineHeight: 1.5 }}>
+              {error}
+              {alreadyRegistered && (
+                <> <Link href={signInHref(pendingCode, next)} style={{ color: 'var(--blue)', textDecoration: 'underline' }}>Go to sign in</Link></>
+              )}
+            </p>
+          )}
 
           <p style={{ fontSize: '12px', color: '#666', lineHeight: 1.7, margin: 0 }}>
             Your scores and display name are public on leaderboards. Your email, phone and date of birth
