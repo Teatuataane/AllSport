@@ -4,7 +4,7 @@
 // and the Elo was kept "for sessionWins" — but sessionWins is a plain
 // `placement = 1` count that never touched a rating, so computeRatings/eloTo100/
 // domainRatings had zero call sites and were deleted in the August 2026
-// performance pass. See PERF_AGGREGATION_PLAN.md.
+// performance pass. See docs/archive/PERF_AGGREGATION_PLAN.md.
 //
 // Colours are now the only player-facing progression (CLAUDE.md §8), and
 // lib/percentile.ts was deleted in the 13 Dec 2026 janitor pass once nothing

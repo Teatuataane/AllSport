@@ -167,6 +167,15 @@
 
 ## P1 — Do Next
 
+### Apply `20261212235248_close_legacy_definer_holes.sql` (v0.75.0.2, janitor audit)
+No code depends on it, so it can go any time after merge, from `main`, by `db query --linked` plus the ledger row (rehearse in a rolled-back transaction first). Verify as `anon`: `select award_session_points('<any session id>')` is refused (42501); as `authenticated` (rolled back): a referral insert naming someone else as `referred_id` is refused, your own is accepted, and an UPDATE on `referrals` changes 0 rows.
+
+### Janitor follow-ups (13 Dec 2026)
+- **23 React hooks lint errors** on the live screens (setState in an effect, impure render, a ref read in render in `app/scoring/[sessionId]/page.tsx`, two "used before declared" in `app/dashboard/page.tsx` and `app/register/page.tsx`). Each needs a phone test of the screen it touches.
+- **`middleware.ts` is deprecated in Next 16 in favour of `proxy.ts`.** It still works; renaming it must keep `getUser()` and the cookie handling exactly (CLAUDE.md §2).
+- **The Next.js "agent rules" block** that `next dev` writes into `AGENTS.md`: commit it or leave it uncommitted (owner's call).
+- **Public reads to decide on:** `sessions.session_code` and `results.notes` are readable signed out; `get_vote_details` shows signed-out visitors who voted for what.
+
 ### ~~Apply `20261124223426_timesheets.sql` after v0.71.0.0 deploys~~ DONE 2026-11-26
 **Done:** applied from a clean `main` checkout by `db query --linked` plus the ledger row once allsport.nz served v0.71.0.0; the check block passed. Verified live: RLS on, no INSERT or UPDATE for `authenticated` on `timesheet_lines`, the trigger `session_timesheet_lines` present, `anon` refused `timesheet_period`, a plain player reads no lines. Rehearsed 25 Nov 2026, 23 checks.
 
@@ -556,13 +565,13 @@ from `main` and this is a review branch.
 **Where:** `app/leaderboard/page.tsx`, the `Promise.all` in the main load effect
 **Noticed:** design review, 2026-08-28
 
-### Move the ranking maths into SQL (PERF_AGGREGATION_PLAN.md Stage 2)
+### Move the ranking maths into SQL (docs/archive/PERF_AGGREGATION_PLAN.md Stage 2)
 **What:** `/leaderboard` and `/dashboard` still ship the full result history to the browser and compute percentiles and wins there. Stage 1 collapsed the request fan-out into one RPC, which fixed the latency; Stage 2 would aggregate server-side and return ~20 rows instead of ~1500.
 **Why it is deliberately deferred:** payload is ~40 KB gzipped today, which does not justify the risk. The maths maps cleanly onto window functions (`rank() - 1` is exactly the "ties never count as beaten" rule).
 **The stated blocker is now gone.** This item used to be held up by domain rollup needing event name → domain, which lived only in `lib/eventData.ts`. v0.6.0.0 seeds exactly that table — `event_domains`, 120 rows, in `20260824222612` — because the crown condition needs the server to know an event's domain without trusting the client. Two tests read the migration file and fail if it disagrees with `EVENTS`. So Stage 2 is now a smaller job than this entry assumes.
 **Do not ship it without the parity gate:** diff the TypeScript and SQL implementations player-by-player on real data first. Watch the `'Youth'` legacy division mapping, orphan event names, the `max(1, …)` floor, and shared-top counting as `isLeader`. This can silently change what players see.
 **Trigger:** revisit when `results` grows perhaps 5–10× from today, or if the `events` reference table becomes worth having on its own merits.
-**Where:** full plan with measurements in `PERF_AGGREGATION_PLAN.md`
+**Where:** full plan with measurements in `docs/archive/PERF_AGGREGATION_PLAN.md`
 **Noticed:** performance audit, 2026-08-22
 **Effort:** L (2–3 days with the reference table and the parity gate)
 

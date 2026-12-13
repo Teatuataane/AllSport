@@ -7,7 +7,7 @@ import { gameTotalOf } from '@/lib/leaderboardScores'
 import { getEventBySlug } from '@/lib/eventData'
 import { STANDARDS } from '@/lib/standards'
 
-// Scoring v2 (Tāne, 15 Oct 2026, SCORING_V2_PLAN.md): an exact score is the
+// Scoring v2 (Tāne, 15 Oct 2026, docs/archive/SCORING_V2_PLAN.md): an exact score is the
 // colour plus how far toward the next line, on the same 0–12 scale.
 
 describe('exact score of a one-number score', () => {

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 //
-// ── The entry sheet, phase 2 of SCORING_UX_BUILD_PLAN.md (v0.49.0.0) ─────────
+// ── The entry sheet, phase 2 of docs/archive/SCORING_UX_BUILD_PLAN.md (v0.49.0.0) ─────────
 // What this pins:
 //   1. A game sheet that opens filled in cannot be submitted until something
 //      changes; a training sheet (natural) can, because the same set twice is

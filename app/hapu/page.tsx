@@ -1,7 +1,7 @@
 'use client'
 
 // ─── Hapū ──────────────────────────────────────────────────────────────────
-// Scoring v2 step 4 (Tāne, 15 Oct 2026; SCORING_V2_PLAN.md decisions 10 to 12).
+// Scoring v2 step 4 (Tāne, 15 Oct 2026; docs/archive/SCORING_V2_PLAN.md decisions 10 to 12).
 // Public: the hapū board, ranked by average improvement per active member,
 // groups only, never a name (group_board()). Signed in: the active player's
 // hapū, invitations to answer, hapū they lead, and finding or starting one.

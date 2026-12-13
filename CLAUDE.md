@@ -128,7 +128,7 @@ npm run test:watch
 npx vitest run __tests__/grading.test.ts
 ```
 
-- ~70 test files in `__tests__/`. Vitest runs in `node` by default, pinned to `TZ=Pacific/Auckland`; component tests opt into jsdom with a `@vitest-environment jsdom` docblock. `@` aliases the repo root.
+- ~135 test files in `__tests__/`. Vitest runs in `node` by default, pinned to `TZ=Pacific/Auckland`; component tests opt into jsdom with a `@vitest-environment jsdom` docblock. `@` aliases the repo root.
 - Many tests are **structural**: they read migration files and assert rules are present (e.g. `trainingSessions`, `workoutSchema`, `autoConferral`, `sqlMirrors`, `estimatedOneRm`, `securityHeaders`). Redefining a SQL function whole in a new migration will fail these if any earlier rule is dropped — that is their purpose.
 - There are no database-level (pgTAP) tests and no CI configuration (`.github/` does not exist). Run lint, typecheck, tests and build yourself before pushing.
 - Pages behind a login are not covered by browser tests; component tests exist only for extracted parts.
@@ -193,7 +193,9 @@ npx vitest run __tests__/grading.test.ts
 | `TODOS.md`, `CHANGELOG.md`, `VERSION` | Open work, release notes, version |
 | `docs/PROJECT_HISTORY.md` | Full prior project record (the previous CLAUDE.md, unabridged) |
 | `AGENTS.md`, `HANDOFF.md` | Agent-neutral operating manual, and the handoff note for the next agent |
-| `*_PLAN.md`, `EVENT_*.md`, `design-canvas/` | Older design records and mockups; historical |
+| `MULTI_LOCATION_PLAN.md` | The multi-location plan (push and email still open) |
+| `docs/archive/`, `EVENT_DEFINITIONS.md`, `EVENT_DIFFICULTY_NOTES.md`, `design-canvas/` | Finished plans, drafts and mockups; historical (moved to `docs/archive/` Dec 2026) |
+| `README.md` | Public overview: what AllSport is, setup, checks, where things are |
 | `.claude/` | Claude Code skills and launch config (tooling only) |
 
-*Last updated: 13 December 2026 (v0.75.0.0).*
+*Last updated: 13 December 2026 (v0.75.0.5, janitor pass).*
