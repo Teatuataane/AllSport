@@ -24,7 +24,7 @@ All notable changes to AllSport are documented here.
 ## [0.75.0.2] - 2026-12-13
 
 ### Security
-- **Database hardening from a read-only audit of the live catalog** (janitor duty, 13 Dec 2026). Migration `20261212235248_close_legacy_definer_holes.sql` (NOT YET APPLIED; no code depends on it, apply from `main` any time after merge):
+- **Database hardening from a read-only audit of the live catalog** (janitor duty, 13 Dec 2026). Migration `20261212235248_close_legacy_definer_holes.sql` (applied and verified 13 Dec 2026):
   - the points-era RPC `award_session_points(uuid)` could be called by anyone, signed out included. Called on a live game it stamped the game as awarded, so the close trigger skipped its placements and summary. It and six other points-era functions with no app caller are no longer executable by `anon` or `authenticated` (revoked, not dropped);
   - `referrals` allowed anyone to insert or update any row (so to mark a referral qualified). Now a signed-in player may only name their own referrer, unqualified; nobody updates a referral from a browser (the session count is kept by its definer trigger);
   - nine definer functions get a pinned `search_path`; the migration ends by asserting none is left unpinned.

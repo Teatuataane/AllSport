@@ -167,8 +167,8 @@
 
 ## P1 — Do Next
 
-### Apply `20261212235248_close_legacy_definer_holes.sql` (v0.75.0.2, janitor audit)
-No code depends on it, so it can go any time after merge, from `main`, by `db query --linked` plus the ledger row (rehearse in a rolled-back transaction first). Verify as `anon`: `select award_session_points('<any session id>')` is refused (42501); as `authenticated` (rolled back): a referral insert naming someone else as `referred_id` is refused, your own is accepted, and an UPDATE on `referrals` changes 0 rows.
+### ~~Apply `20261212235248_close_legacy_definer_holes.sql`~~ DONE 2026-12-13
+Applied 13 Dec 2026 after the merge, from a clean `main`, by `db query --linked` plus the ledger row, after an 11-check rehearsal in a rolled-back transaction. Verified live: `anon` and `authenticated` cannot execute `award_session_points(uuid)`, `referrals` has only `referrals_insert_self` for writes and no UPDATE grant, no definer function in `public` is left without a `search_path`, the three triggers present; as `anon` and `authenticated` (rolled back) the old RPCs and a referral for someone else, pre-qualified or to yourself are refused, your own referrer is accepted and an update is refused; a real signed-out API call to the RPC and to PATCH `referrals` gets 401, while `close_expired_sessions` still answers 200.
 
 ### Janitor follow-ups (13 Dec 2026)
 - **23 React hooks lint errors** on the live screens (setState in an effect, impure render, a ref read in render in `app/scoring/[sessionId]/page.tsx`, two "used before declared" in `app/dashboard/page.tsx` and `app/register/page.tsx`). Each needs a phone test of the screen it touches.
