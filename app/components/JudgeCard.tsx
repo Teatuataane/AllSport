@@ -17,6 +17,7 @@ import { nzYear } from '@/lib/seasonYear'
 import { loadMyGamePlaces } from '@/lib/loadGamePlace'
 import { GradeDot } from '@/components/GradeDot'
 import TrainingTab from '@/app/components/TrainingTab'
+import Countdown from '@/components/Countdown'
 
 type Session = {
   id: string
@@ -72,19 +73,6 @@ const DOMAINS = [
   { number: 10, name: 'Aim' },
 ]
 
-function formatCountdown(ms: number): string {
-  if (ms <= 0) return 'Closed'
-  const totalSeconds = Math.floor(ms / 1000)
-  const days = Math.floor(totalSeconds / 86400)
-  const hours = Math.floor((totalSeconds % 86400) / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = totalSeconds % 60
-
-  if (days > 0) return `${days}d ${hours}h ${minutes}m`
-  if (hours > 0) return `${hours}h ${minutes}m ${seconds}s`
-  return `${minutes}m ${seconds}s`
-}
-
 export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
   const router = useRouter()
   const supabase = createClient()
@@ -110,7 +98,6 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
   const [closeVoteConfirm, setCloseVoteConfirm] = useState(false)
   const [closingVote, setClosingVote] = useState(false)
   const [voteError, setVoteError] = useState('')
-  const [now, setNow] = useState(Date.now())
 
   // Tab + Players state
   const [judgeTab, setJudgeTab] = useState<'sessions' | 'votes' | 'players' | 'grades' | 'training'>('sessions')
@@ -259,12 +246,6 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
   useEffect(() => {
     fetchSessions()
     fetchVotes()
-  }, [])
-
-  // Countdown tick
-  useEffect(() => {
-    const interval = setInterval(() => setNow(Date.now()), 1000)
-    return () => clearInterval(interval)
   }, [])
 
   // Keep the score count live during an active game. A broadcast ping (see
@@ -868,7 +849,7 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
                 Event date: {new Date(activeVote.event_date).toLocaleDateString('en-NZ', { day: 'numeric', month: 'long', year: 'numeric' })}
               </div>
               <div style={{ fontSize: '12px', color: '#F9B051', fontFamily: 'var(--font-label)', fontWeight: 700, letterSpacing: '0.05em', marginBottom: '10px' }}>
-                CLOSES IN: {formatCountdown(new Date(activeVote.voting_closes_at).getTime() - now)}
+                <Countdown until={new Date(activeVote.voting_closes_at).getTime()} prefix="CLOSES IN: " />
               </div>
               <div style={{ fontSize: '13px', color: '#888', fontFamily: 'var(--font-body)', marginBottom: '14px' }}>
                 {activeVoterCount} player{activeVoterCount !== 1 ? 's' : ''} voted so far
