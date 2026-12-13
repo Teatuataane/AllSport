@@ -13,7 +13,7 @@
 // sign-up; returning players get email + password with the email link offered
 // right there for a forgotten password. Rules in lib/authEntry.ts.
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase-browser'
@@ -28,6 +28,13 @@ function rememberSignedIn() {
   try { localStorage.setItem(SIGNED_IN_BEFORE_KEY, '1') } catch {}
 }
 
+// The flag only changes when this page itself signs someone in, and the page
+// leaves straight after, so there is nothing to subscribe to.
+const noSubscribe = () => () => {}
+function readSignedInBefore(): boolean {
+  try { return localStorage.getItem(SIGNED_IN_BEFORE_KEY) === '1' } catch { return false }
+}
+
 export default function AuthEntry({ page }: { page: 'play' | 'login' }) {
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -40,7 +47,9 @@ export default function AuthEntry({ page }: { page: 'play' | 'login' }) {
   // null until the visitor picks, so the device's memory can choose the
   // default after mount without overriding a tap.
   const [picked, setPicked] = useState<EntryMode | null>(null)
-  const [signedInBefore, setSignedInBefore] = useState(false)
+  // Read from this device's memory. False on the server and in the hydrating
+  // render, so the markup matches; the real answer follows straight after.
+  const signedInBefore = useSyncExternalStore(noSubscribe, readSignedInBefore, () => false)
   const mode = picked ?? defaultMode(page, signedInBefore)
 
   const [email, setEmail] = useState('')
@@ -55,7 +64,6 @@ export default function AuthEntry({ page }: { page: 'play' | 'login' }) {
   const [linkSentTo, setLinkSentTo] = useState<string | null>(null)
 
   useEffect(() => {
-    try { setSignedInBefore(localStorage.getItem(SIGNED_IN_BEFORE_KEY) === '1') } catch {}
     // Already signed in: straight on, keeping any join code.
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) router.replace(destination)

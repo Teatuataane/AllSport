@@ -101,8 +101,13 @@ describe('colours taken back', () => {
     // One watermark, one "Got it".
     const src = readFileSync('lib/useNewColours.ts', 'utf8')
     const dismiss = src.slice(src.indexOf('const dismiss'))
-    expect(dismiss).toMatch(/setUnseen\(\[\]\)/)
-    expect(dismiss).toMatch(/setWithdrawn\(\[\]\)/)
+    // The dismissal moves the one watermark past everything shown, withdrawals
+    // included, and both lists are worked out from that watermark (v0.75.0.7:
+    // derived while drawing rather than cleared by setState).
+    expect(dismiss).toMatch(/withdrawn\.map\(w => w\.withdrawn_at\)/)
+    expect(dismiss).toMatch(/setDismissed\(\{ playerId, mark: latest \}\)/)
+    expect(src).toMatch(/unseenAwards\(state\.awards, mark\)/)
+    expect(src).toMatch(/unseenWithdrawals\(withdrawals\.rows, mark\)/)
   })
 
   it('treats a missing withdrawals table as nothing withdrawn', () => {

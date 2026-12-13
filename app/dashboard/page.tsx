@@ -84,7 +84,9 @@ function DashboardInner() {
     loading: playerLoading, userId, self, familyMembers, activePlayerId, activePlayer,
   } = useActivePlayer()
 
-  const [household, setHousehold] = useState<HouseholdBundle | null>(null)
+  // The fresh bundle. What the page draws (`household`, below) falls back to
+  // this phone's saved copy until it lands.
+  const [householdFresh, setHousehold] = useState<HouseholdBundle | null>(null)
   // Tagged with the player it belongs to, so for the one render between a
   // family switch and the effect clearing it, the new player's name never
   // sits in the previous player's colour.
@@ -96,7 +98,7 @@ function DashboardInner() {
     /** PRs set this NZ year (lib/prCounts.ts). */
     seasonPRs?: number
   } | null>(null)
-  const [eventsWon, setEventsWon] = useState<number | null>(null)
+  const [eventsWonFresh, setEventsWon] = useState<{ id: string; count: number } | null>(null)
   // Every live game (several can run at once since v0.64.0.0). Null until read.
   const [liveGames, setLiveGames] = useState<LiveGameRow[] | null>(null)
   // Only the QR link's ?code= joins by code now; nobody types one.
@@ -119,12 +121,22 @@ function DashboardInner() {
     [userId, familyMembers],
   )
 
+  // The saved copies (lib/pageCache.ts) are read while drawing, once per
+  // player, rather than copied into state by each effect: the page draws them
+  // in its first frame for that player, and the effects only fetch. Reading
+  // during render is safe here: on the server and in the hydrating render no
+  // player is known yet (useActivePlayer), so nothing is read there.
+  const householdKey = householdIds.join(',')
+  const savedHousehold = useMemo(
+    () => (householdKey ? readSaved<HouseholdBundle>('household', householdKey) : null),
+    [householdKey],
+  )
+  const household = householdFresh ?? savedHousehold
+
   useEffect(() => {
     if (householdIds.length === 0) return
     let cancelled = false
     const key = householdIds.join(',')
-    const saved = readSaved<HouseholdBundle>('household', key)
-    if (saved) setHousehold(h => h ?? saved)
     const load = async () => {
       const { data, error } = await supabase.rpc('player_dashboard', { p_player_ids: householdIds })
       if (cancelled) return
@@ -144,8 +156,6 @@ function DashboardInner() {
   useEffect(() => {
     if (!activePlayerId) return
     let cancelled = false
-    const saved = readSaved<number>('games-won', activePlayerId)
-    if (saved != null) setGamesWon(g => (g && g.id === activePlayerId ? g : { id: activePlayerId, count: saved }))
     loadMyGamePlaces(supabase, activePlayerId).then(places => {
       if (cancelled) return
       const count = [...places.values()].filter(p => p.place === 1).length
@@ -154,6 +164,11 @@ function DashboardInner() {
     })
     return () => { cancelled = true }
   }, [activePlayerId])
+  const savedGamesWon = useMemo(
+    () => (activePlayerId ? readSaved<number>('games-won', activePlayerId) : null),
+    [activePlayerId],
+  )
+  const gamesWonCount = gamesWon?.id === activePlayerId ? gamesWon.count : savedGamesWon ?? undefined
 
   // No percentile read: "best event" breaks a tie on the exact score instead
   // (bestEventByColour). The old read was stats_bundle, every result in the
@@ -172,10 +187,14 @@ function DashboardInner() {
   useEffect(() => {
     if (!activePlayerId) return
     let cancelled = false
-    // Keep what is on screen for this player (a recheck reload), else draw the
-    // saved copy, else the outline.
+    // What is on screen for this player stays (a recheck reload); before the
+    // first fresh read the page draws the saved copy (savedGradesEntry below),
+    // else the outline. A failed read falls back to that copy.
     const saved = readSaved<SavedGrades>('grades', activePlayerId)
-    setGradesEntry(e => (e && e.id === activePlayerId ? e : saved ? { id: activePlayerId, ...saved } : null))
+    const keep = (e: typeof gradesEntry) =>
+      e && e.id === activePlayerId && e.state ? e
+        : saved ? { id: activePlayerId, ...saved }
+          : { id: activePlayerId, state: null }
     // A failed load settles as null, which hides the card rather than leaving
     // it on "Loading…" for good.
     // One read of the evidence; this year's colours, last year's ghost marker
@@ -185,7 +204,7 @@ function DashboardInner() {
         if (cancelled) return
         setGradesFreshFor(activePlayerId)
         // A failed read keeps a saved copy on screen rather than hiding the card.
-        if (!inputs) { setGradesEntry(e => (e && e.id === activePlayerId && e.state ? e : { id: activePlayerId, state: null })); return }
+        if (!inputs) { setGradesEntry(keep); return }
         const state = gradeStateFrom(activePlayerId, inputs)
         const year = state.year ?? nzYear()
         const fresh: SavedGrades = {
@@ -201,15 +220,20 @@ function DashboardInner() {
       .catch(() => {
         if (cancelled) return
         setGradesFreshFor(activePlayerId)
-        setGradesEntry(e => (e && e.id === activePlayerId && e.state ? e : { id: activePlayerId, state: null }))
+        setGradesEntry(keep)
       })
     return () => { cancelled = true }
   }, [activePlayerId, gradesNonce])
 
-  const gradesSettled = gradesEntry !== null && gradesEntry.id === activePlayerId
-  const grades = gradesSettled ? gradesEntry.state : null
-  const ghost = gradesSettled ? gradesEntry.ghost : undefined
-  const seasonPRs = gradesSettled ? gradesEntry.seasonPRs : undefined
+  const savedGradesEntry = useMemo(() => {
+    const saved = activePlayerId ? readSaved<SavedGrades>('grades', activePlayerId) : null
+    return activePlayerId && saved ? { id: activePlayerId, ...saved } : null
+  }, [activePlayerId])
+  const shownGrades = gradesEntry && gradesEntry.id === activePlayerId ? gradesEntry : savedGradesEntry
+  const gradesSettled = shownGrades !== null
+  const grades = shownGrades ? shownGrades.state : null
+  const ghost = shownGrades ? shownGrades.ghost : undefined
+  const seasonPRs = shownGrades ? shownGrades.seasonPRs : undefined
   const newColours = useNewColours(activePlayerId, grades, reloadGrades)
 
   // ── Events won: the player_event_wins view, which /prs reads too. ──────────
@@ -218,16 +242,20 @@ function DashboardInner() {
   useEffect(() => {
     if (!activePlayerId) return
     let cancelled = false
-    setEventsWon(readSaved<number>('events-won', activePlayerId))
     supabase.from('player_event_wins').select('event_name, wins').eq('player_id', activePlayerId)
       .then(({ data, error }) => {
         if (cancelled || error) return
         const won = (data ?? []).filter((w: { wins: number }) => Number(w.wins) > 0).length
-        setEventsWon(won)
+        setEventsWon({ id: activePlayerId, count: won })
         writeSaved('events-won', activePlayerId, won)
       })
     return () => { cancelled = true }
   }, [activePlayerId])
+  const savedEventsWon = useMemo(
+    () => (activePlayerId ? readSaved<number>('events-won', activePlayerId) : null),
+    [activePlayerId],
+  )
+  const eventsWon = eventsWonFresh?.id === activePlayerId ? eventsWonFresh.count : savedEventsWon
 
   // ── Is a game running right now? ────────────────────────────────────────────
   useEffect(() => {
@@ -262,15 +290,17 @@ function DashboardInner() {
   // ── A training session your kaiwhakawā has opened for the viewed player ─────
   // Polled like the game check: a client who opened HOME before the session was
   // started must see it appear. A failed read keeps the last answer.
-  const [training, setTraining] = useState<{ id: string; events: number } | null>(null)
+  // Tagged with the player it was read for, so switching player hides the last
+  // one's session at once, without a clearing setState in the effect.
+  const [trainingFor, setTraining] = useState<{ playerId: string; session: { id: string; events: number } | null } | null>(null)
+  const training = trainingFor && trainingFor.playerId === activePlayerId ? trainingFor.session : null
   useEffect(() => {
     if (!activePlayerId) return
     let cancelled = false
-    setTraining(null)
     const check = () => loadOpenTraining(supabase, [activePlayerId]).then(rows => {
       if (cancelled) return
       const w = rows[0]
-      setTraining(w ? { id: w.id, events: w.planned_events?.length ?? 0 } : null)
+      setTraining({ playerId: activePlayerId, session: w ? { id: w.id, events: w.planned_events?.length ?? 0 } : null })
     }).catch(() => {})
     const stop = pollWhileVisible(check, HOME_POLL_MS)
     return () => { cancelled = true; stop() }
@@ -284,15 +314,15 @@ function DashboardInner() {
   // The children's ids as one string, so a new array of the same ids does not reload.
   const familyKey = familyMembers.map(m => m.id).join(',')
   const [weeklyBusy, setWeeklyBusy] = useState<string | null>(null)
-  const [weeklyError, setWeeklyError] = useState('')
+  // An error belongs to the player, parent and children it was shown for, so a
+  // change of any of them clears it, as the reload used to.
+  const weeklyScope = `${activePlayerId}|${userId}|${familyKey}`
+  const [weeklyErrorFor, setWeeklyErrorFor] = useState<{ scope: string; msg: string } | null>(null)
+  const weeklyError = weeklyErrorFor && weeklyErrorFor.scope === weeklyScope ? weeklyErrorFor.msg : ''
+  const setWeeklyError = (msg: string) => setWeeklyErrorFor({ scope: weeklyScope, msg })
   useEffect(() => {
     if (!activePlayerId) return
     let cancelled = false
-    setWeeklyError('')
-    // The saved card draws at once so HOME does not jump when it lands. A rain
-    // call made since is at most one read away, and the fresh board replaces it.
-    const saved = readSaved<WeeklyBoard>('weekly', activePlayerId)
-    if (saved) setWeekly(w => (w && w.id === activePlayerId ? w : { id: activePlayerId, board: saved }))
     // On their own HOME a parent answers "Coming?" for each child too.
     const familyIds = activePlayerId === userId && familyKey ? familyKey.split(',') : []
     loadWeeklyBoard(supabase, activePlayerId, new Date(), familyIds)
@@ -304,7 +334,13 @@ function DashboardInner() {
       .catch(() => { if (!cancelled) setWeekly({ id: activePlayerId, board: null }) })
     return () => { cancelled = true }
   }, [activePlayerId, userId, familyKey])
-  const weeklyBoard = weekly && weekly.id === activePlayerId ? weekly.board : null
+  // The saved card draws at once so HOME does not jump when it lands. A rain
+  // call made since is at most one read away, and the fresh board replaces it.
+  const savedWeekly = useMemo(
+    () => (activePlayerId ? readSaved<WeeklyBoard>('weekly', activePlayerId) : null),
+    [activePlayerId],
+  )
+  const weeklyBoard = weekly && weekly.id === activePlayerId ? weekly.board : savedWeekly
   // A saved copy from before step 8 has no answers or family; draw it without.
   const weeklyFamily: FamilyEntry[] = weeklyBoard?.family
     ? familyMembers.filter(m => weeklyBoard.family.has(m.id))
@@ -360,26 +396,28 @@ function DashboardInner() {
 
   // Silent auto-join from the QR code. The typed code box is gone (home
   // colours rework, 24 September 2026): a running game gets one JOIN button.
+  // The lookup lives inside the effect, its only caller. No clearing of
+  // joinError first: every outcome sets a new message or leaves the page.
   useEffect(() => {
-    const code = searchParams.get('code')
-    if (code && userId) handleJoinByCode(code.toUpperCase())
+    const raw = searchParams.get('code')
+    if (!raw || !userId) return
+    const code = raw.toUpperCase()
+    const join = async () => {
+      const { data: sess, error } = await supabase
+        .from('sessions')
+        .select('id, session_code, is_active, location')
+        // .eq, not .ilike — ILIKE treats the code as a PATTERN, so `?code=%`
+        // matched every session that ever had one.
+        .eq('session_code', code)
+        .maybeSingle()
+      if (error) { setJoinError(`Session lookup failed: ${error.message}`); return }
+      if (!sess) { setJoinError(`No session found with code "${code}". Ask the Kaiārahi to confirm it.`); return }
+      if (!sess.is_active) { setJoinError(`Session "${code}" has ended.`); return }
+      window.location.href = `/scoring/${sess.id}`
+    }
+    join()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams, userId])
-
-  const handleJoinByCode = async (code: string) => {
-    setJoinError('')
-    const { data: sess, error } = await supabase
-      .from('sessions')
-      .select('id, session_code, is_active, location')
-      // .eq, not .ilike — ILIKE treats the code as a PATTERN, so `?code=%`
-      // matched every session that ever had one.
-      .eq('session_code', code)
-      .maybeSingle()
-    if (error) { setJoinError(`Session lookup failed: ${error.message}`); return }
-    if (!sess) { setJoinError(`No session found with code "${code}". Ask the Kaiārahi to confirm it.`); return }
-    if (!sess.is_active) { setJoinError(`Session "${code}" has ended.`); return }
-    window.location.href = `/scoring/${sess.id}`
-  }
 
   // ── Derived ─────────────────────────────────────────────────────────────────
   const counts = household?.counts.find(c => c.player_id === activePlayerId) ?? null
@@ -477,7 +515,7 @@ function DashboardInner() {
               }}>
                 <Stat value={counts?.games} label="games" />
                 <Stat value={eventsWon} label="events won" dot />
-                <Stat value={gamesWon?.id === activePlayerId ? gamesWon.count : undefined} label="games won" dot />
+                <Stat value={gamesWonCount} label="games won" dot />
                 {/* This year's, worked out from the scores (lib/prCounts.ts).
                     The old lifetime count read results.is_pr, frozen since
                     lifts moved to estimated 1RM. */}

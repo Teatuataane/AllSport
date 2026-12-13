@@ -9,7 +9,7 @@
 // and for the same reason: a module that calls localStorage at the wrong moment
 // is not testable, and the cold-start rule here is worth testing.
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   coloursSeenKey, latestConferredAt, unseenAwards, unseenWithdrawals,
   type AwardLike, type WithdrawalLike,
@@ -24,6 +24,13 @@ const read = (k: string): string | null => { try { return localStorage.getItem(k
 const write = (k: string, v: string) => { try { localStorage.setItem(k, v) } catch { /* nothing to do */ } }
 
 const supabase = createClient()
+
+/** The later of two watermarks, either of which may be missing. */
+function laterOf(a: string | null, b: string | null): string | null {
+  if (!a) return b
+  if (!b) return a
+  return Date.parse(b) > Date.parse(a) ? b : a
+}
 
 /**
  * Withdrawals newer than the watermark. Its own query, and any failure —
@@ -43,11 +50,30 @@ export function useNewColours(
   state: GradeState | null,
   reload: () => void,
 ) {
-  const [unseen, setUnseen] = useState<AwardLike[]>([])
-  const [withdrawn, setWithdrawn] = useState<WithdrawalLike[]>([])
+  // What has been seen is this device's watermark (localStorage), read while
+  // drawing once per grade state, plus what was dismissed on this page since.
+  // The cards are worked out from those, not copied into state by an effect, so
+  // they appear in the same frame as the colours they are about.
+  const [dismissed, setDismissed] = useState<{ playerId: string; mark: string } | null>(null)
+  const [withdrawals, setWithdrawals] = useState<{ playerId: string; rows: WithdrawalLike[] } | null>(null)
   // Once per player per mount. Without this the recheck fires again on every
   // reload it causes, which is a loop.
   const asked = useRef<string | null>(null)
+
+  // Null on the server and in the hydrating render: no grade state yet.
+  const stored = useMemo(
+    () => (playerId && state ? read(coloursSeenKey(playerId)) : null),
+    [playerId, state],
+  )
+  const mark = laterOf(stored, dismissed && dismissed.playerId === playerId ? dismissed.mark : null)
+  const unseen = useMemo<AwardLike[]>(
+    () => (state ? unseenAwards(state.awards, mark) : []),
+    [state, mark],
+  )
+  const withdrawn = useMemo<WithdrawalLike[]>(
+    () => (withdrawals && withdrawals.playerId === playerId ? unseenWithdrawals(withdrawals.rows, mark) : []),
+    [withdrawals, playerId, mark],
+  )
 
   useEffect(() => {
     if (!playerId || !state) return
@@ -55,15 +81,13 @@ export function useNewColours(
     if (!seen) {
       // Cold start: mark everything already conferred as seen, so the history
       // replay does not open the app on a stack of cards for old news. Epoch
-      // when they hold nothing yet, so their FIRST colour is still news.
+      // when they hold nothing yet, so their FIRST colour is still news. With
+      // no watermark when drawing, nothing showed (unseenAwards of null).
       write(coloursSeenKey(playerId), latestConferredAt(state.allAwards) ?? new Date(0).toISOString())
-      setUnseen([])
-      setWithdrawn([])
       return
     }
-    setUnseen(unseenAwards(state.awards, seen))
     let cancelled = false
-    void loadWithdrawals(playerId, seen).then(rows => { if (!cancelled) setWithdrawn(unseenWithdrawals(rows, seen)) })
+    void loadWithdrawals(playerId, seen).then(rows => { if (!cancelled) setWithdrawals({ playerId, rows }) })
     return () => { cancelled = true }
   }, [playerId, state])
 
@@ -89,9 +113,11 @@ export function useNewColours(
     // a clock running ahead would hide a colour conferred just after dismissing.
     const shown = [...unseen.map(a => a.conferred_at), ...withdrawn.map(w => w.withdrawn_at)]
     const latest = shown.reduce<string | null>((m, t) => (!m || Date.parse(t) > Date.parse(m) ? t : m), null)
-    if (latest) write(coloursSeenKey(playerId), latest)
-    setUnseen([])
-    setWithdrawn([])
+    // With nothing shown there is nothing to hide; otherwise the new watermark
+    // is past everything shown, so both lists empty at once.
+    if (!latest) return
+    write(coloursSeenKey(playerId), latest)
+    setDismissed({ playerId, mark: latest })
   }, [playerId, unseen, withdrawn])
 
   return { unseen, withdrawn, dismiss }

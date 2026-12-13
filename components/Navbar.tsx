@@ -124,7 +124,15 @@ export default function Navbar() {
   // Unmount only — the subscription above must survive navigation.
   useEffect(() => () => { auth.current.unsub?.() }, [])
 
-  useEffect(() => { setMenuOpen(false); setMoreOpen(false) }, [pathname])
+  // Close both menus on navigation. Done while drawing, on the first render
+  // for a new path (React's "adjust state when a prop changes"), rather than
+  // in an effect that would draw the open menu once more first.
+  const [menusPath, setMenusPath] = useState(pathname)
+  if (menusPath !== pathname) {
+    setMenusPath(pathname)
+    setMenuOpen(false)
+    setMoreOpen(false)
+  }
 
   const publicLinks = [
     { href: '/', label: 'HOME' },

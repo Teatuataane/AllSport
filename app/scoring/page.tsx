@@ -26,6 +26,13 @@ import GamePicker, { choiceReady, type GameChoice } from '@/components/play/Game
 import type { Pin } from '@/lib/sites'
 import { LIVE_GAME_COLUMNS, gameAlreadyLive, liveOnly, type LiveGameRow } from '@/lib/liveGames'
 
+// Six random characters for the join code. A plain function outside the
+// component: called only from the Start handler, but the hooks lint reads a
+// Math.random in a component body as a call during render.
+function newSessionCode(): string {
+  return Math.random().toString(36).substring(2, 8).toUpperCase()
+}
+
 export default function ScoringSetup() {
   const router = useRouter()
   const [location, setLocation] = useState('AllSport HQ')
@@ -146,7 +153,7 @@ export default function ScoringSetup() {
       // stamped every NZ morning game with the previous day. See sessionStart.
       const { startedAt: started, sessionDate: today } = sessionStart(startTime)
 
-      const sessionCode = Math.random().toString(36).substring(2, 8).toUpperCase()
+      const sessionCode = newSessionCode()
 
       // Which game. A pop-up makes its site (if new) and a one-off community
       // game for today first; the database stamps created_by on both, and

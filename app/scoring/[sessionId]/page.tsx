@@ -88,6 +88,16 @@ function storedActivePlayerId(): string | null {
   }
 }
 
+// Toast ids, so a toast's timer only ever closes that toast. A module counter
+// behind a function rather than a ref: a ref read inside showToast, which is
+// handed to the sheets as a prop, reads to the hooks lint as a ref read during
+// render. Only uniqueness matters, so one counter for the page is the same.
+let toastCount = 0
+function nextToastId(): number {
+  toastCount += 1
+  return toastCount
+}
+
 function ordinal(n: number): string {
   const s = ['th', 'st', 'nd', 'rd']
   const v = n % 100
@@ -869,11 +879,10 @@ export default function SessionPage() {
     next?: { id: string; name: string } | null
   }
   const [toast, setToast] = useState<(Toast & { id: number }) | null>(null)
-  const toastSeq = useRef(0)
   // Each toast clears only itself, so an earlier one's timer never cuts a
   // later one short. One with a Next button stays long enough to tap it.
   const showToast = (t: Toast) => {
-    const id = ++toastSeq.current
+    const id = nextToastId()
     setToast({ ...t, id })
     const ms = t.next ? 6000 : t.isPR || t.isNewEvent ? 4000 : 3000
     setTimeout(() => setToast(cur => (cur?.id === id ? null : cur)), ms)

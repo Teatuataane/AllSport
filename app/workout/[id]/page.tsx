@@ -123,7 +123,13 @@ export default function PersonalGamePage() {
     setEntries((w.workout_entries ?? []).map(asEntry))
   }, [id])
 
-  useEffect(() => { load() }, [load])
+  // Every setState in `load` follows its first await; it is awaited from an
+  // async function here because the hooks lint cannot follow the await inside
+  // a function declared outside the effect.
+  useEffect(() => {
+    const run = async () => { await load() }
+    void run()
+  }, [load])
 
   const plan = workout?.planned_events ?? []
   const events = useMemo(() => playEvents(plan), [plan])

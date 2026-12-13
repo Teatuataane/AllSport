@@ -132,7 +132,10 @@ export default function MyKoha() {
 
   // ── Debounced player search ──────────────────────────────────────────────────
   useEffect(() => {
-    if (searchTerm.length < 2) { setSearchResults([]); return }
+    // Clearing the list for a short term happens where the term changes (the
+    // input's onChange and after a nomination), not here: a setState at the top
+    // of an effect costs a second render.
+    if (searchTerm.length < 2) return
     const timer = setTimeout(async () => {
       setSearchLoading(true)
       const { data } = await supabase.rpc('search_players_by_username', { p_query: searchTerm })
@@ -165,6 +168,7 @@ export default function MyKoha() {
     setReferrerPlayer(selectedCandidate)
     setSelectedCandidate(null)
     setSearchTerm('')
+    setSearchResults([])
     setNominating(false)
   }
 
@@ -510,7 +514,7 @@ export default function MyKoha() {
                   <input
                     className="my-koha-input"
                     value={searchTerm}
-                    onChange={e => setSearchTerm(e.target.value)}
+                    onChange={e => { const v = e.target.value; setSearchTerm(v); if (v.length < 2) setSearchResults([]) }}
                     placeholder="Start typing a username..."
                   />
                   {searchLoading && (

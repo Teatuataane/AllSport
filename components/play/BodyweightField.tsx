@@ -16,7 +16,7 @@
 // on, and a PostgREST upsert would need the UPDATE privilege that pin depends
 // on being absent.
 
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
 import { STANDARDS } from '@/lib/standards'
 
@@ -56,27 +56,30 @@ export default function BodyweightField({ playerId, eventSlugs, day, locked, for
 
   const relevant = needsBodyweight(eventSlugs)
 
-  const load = useCallback(async () => {
-    if (!playerId || !relevant) return
-    const supabase = createClient()
-    const { data, error } = await supabase
-      .from('player_bodyweights')
-      .select('measured_on, kg')
-      .eq('player_id', playerId)
-      .lte('measured_on', day)
-      .order('measured_on', { ascending: false })
-      .limit(1)
-    if (error) {
-      if (error.code === 'PGRST205' || error.code === '42P01') setLive(false)
-      return
+  // The read lives inside the effect: called from a component-level function,
+  // the hooks lint cannot see that every setState here follows an await.
+  useEffect(() => {
+    const load = async () => {
+      if (!playerId || !relevant) return
+      const supabase = createClient()
+      const { data, error } = await supabase
+        .from('player_bodyweights')
+        .select('measured_on, kg')
+        .eq('player_id', playerId)
+        .lte('measured_on', day)
+        .order('measured_on', { ascending: false })
+        .limit(1)
+      if (error) {
+        if (error.code === 'PGRST205' || error.code === '42P01') setLive(false)
+        return
+      }
+      const row = data?.[0] as { measured_on: string; kg: number } | undefined
+      if (!row) return
+      if (row.measured_on === day) { setSaved(Number(row.kg)); setKg(String(Number(row.kg))) }
+      else { setCarried({ kg: Number(row.kg), on: row.measured_on }); setKg(String(Number(row.kg))) }
     }
-    const row = data?.[0] as { measured_on: string; kg: number } | undefined
-    if (!row) return
-    if (row.measured_on === day) { setSaved(Number(row.kg)); setKg(String(Number(row.kg))) }
-    else { setCarried({ kg: Number(row.kg), on: row.measured_on }); setKg(String(Number(row.kg))) }
+    void load()
   }, [playerId, relevant, day])
-
-  useEffect(() => { void load() }, [load])
 
   if (!playerId || !relevant || !live) return null
 
