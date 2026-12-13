@@ -168,7 +168,7 @@
 ## P1 — Do Next
 
 ### Check the v0.77.0.0 game screen in a real game
-Live places in the banner, the podium and bots on the Leaderboard tab, bodyweight in the banner, Run game under the clock. Not seen signed in: checked with made-up data only. Watch Vercel function time for `/api/games/[id]/board` in a full game. Also: the Kaiārahi's scoring view tests `activeTab === 'judge'` (the tab is `judge-mode`), so it never loads the target's swaps or colours.
+Live places in the banner, the podium and bots on the Leaderboard tab, bodyweight in the banner, Run game under the clock. Not seen signed in: checked with made-up data only. Watch Vercel function time for `/api/games/[id]/board` in a full game. The Kaiārahi's Score for anyone view (fixed v0.77.0.1) needs a look too: pick a player, check their added events and colours show.
 
 ### ~~Apply `20261212235248_close_legacy_definer_holes.sql`~~ DONE 2026-12-13
 Applied 13 Dec 2026 after the merge, from a clean `main`, by `db query --linked` plus the ledger row, after an 11-check rehearsal in a rolled-back transaction. Verified live: `anon` and `authenticated` cannot execute `award_session_points(uuid)`, `referrals` has only `referrals_insert_self` for writes and no UPDATE grant, no definer function in `public` is left without a `search_path`, the three triggers present; as `anon` and `authenticated` (rolled back) the old RPCs and a referral for someone else, pre-qualified or to yourself are refused, your own referrer is accepted and an update is refused; a real signed-out API call to the RPC and to PATCH `referrals` gets 401, while `close_expired_sessions` still answers 200.

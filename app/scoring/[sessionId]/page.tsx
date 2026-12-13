@@ -46,6 +46,7 @@ import { ContestCard, ContestJudgeCard, type ContestName } from '@/components/pl
 import { loadGamePlace } from '@/lib/loadGamePlace'
 import type { GamePlace } from '@/lib/gameReport'
 import { useGameSwaps } from '@/lib/useGameSwaps'
+import { viewedPlayerId } from '@/lib/scoringTarget'
 import {
   sportWDL, sectionLabel, ProgressSegments, QES_LBL as SHEET_LBL,
 } from '@/components/play/chrome'
@@ -750,7 +751,6 @@ export default function SessionPage() {
   const [sessionPlayers, setSessionPlayers] = useState<{ id: string; name: string }[]>([])
 
   const allPlayers = player ? [player, ...familyMembers] : []
-  const activePlayer = allPlayers.find(p => p.id === activePlayerId) ?? player
 
   // ── Kaiwhakawā roster ──────────────────────────────────────────────────────
   const judgeRoster = useMemo(
@@ -768,10 +768,9 @@ export default function SessionPage() {
   // rather than one per tab: the player tabs are rendered inside a map, where a
   // hook cannot go. A guest has no id and so cannot swap — their scores are the
   // kaiwhakawā's record, and a workout needs an owner.
-  const swapPlayerId = activeTab.startsWith('player-')
-    ? activeTab.slice('player-'.length)
-    : activeTab === 'judge' ? (judgeTarget?.id ?? null)
-    : null
+  // The Kaiārahi's chosen player on Score for anyone (lib/scoringTarget.ts;
+  // the tab check named a tab that no longer existed until v0.77.0.1).
+  const swapPlayerId = viewedPlayerId(activeTab, judgeTarget?.id)
   const swaps = useGameSwaps({
     sessionId: sessionId as string,
     playerId: swapPlayerId,

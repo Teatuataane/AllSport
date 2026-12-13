@@ -2,6 +2,14 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.77.0.1] - 2026-12-14
+
+### Fixed
+- **The Kaiārahi's Score for anyone view now loads the chosen player.** It checked for a tab called `judge`, which the screen stopped using when it became `judge-mode`, so it loaded nobody: the chosen player's added and swapped events did not show, and the colour on each event read Mā. It now loads their added events, contest card and sport ratings. For a head Kaiwhakawā it loads their colours too. A Kaimahi or Kaiako still cannot read another player's bodyweight or sex (private by design), so events graded on bodyweight show no colour for them. The rule is `viewedPlayerId` in `lib/scoringTarget.ts`, with a test that fails if a tab is renamed again.
+
+### Changed
+- Two unused variables removed (the scoring page and the quick-entry sheet).
+
 ## [0.77.0.0] - 2026-12-14
 
 ### Added

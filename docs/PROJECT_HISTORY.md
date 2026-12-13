@@ -4262,3 +4262,8 @@ The Kaiārahi and Summary tabs only ever showed to whoever runs the game; they a
 Noticed, not changed: `swapPlayerId` in `app/scoring/[sessionId]/page.tsx` tests `activeTab === 'judge'`, but the tab is `judge-mode`, so the Kaiārahi's scoring view never loads the target's swaps or grade profile (its colour buttons read Mā).
 
 Built alongside v0.76.0.0 (colour names only), which merged first under the same version number; this work became v0.77.0.0. Following that rule, the banner shows the game colour by name rather than the total, and the leaderboard's podium, field and bots show colours and places with no totals; the totals still order the board underneath.
+
+## Kaiārahi scoring view loads the chosen player (v0.77.0.1, 14 Dec 2026)
+
+Noticed while building v0.77.0.0: the page worked out whose swaps, colour profile, contest card and sport ratings to load from `activeTab === 'judge'`, but the Kaiārahi's tab had been `judge-mode` since the Swiss contest work, so it loaded nobody. The chosen player's added events never showed on Score for anyone and every colour read Mā. The rule moved into `lib/scoringTarget.ts` (`viewedPlayerId`) with the tab names as constants, and `__tests__/scoringTarget.test.ts` fails if the page checks a tab the rule does not know. A head reads bodyweight and sex under `is_judge()`, so their view is now complete. A Kaimahi or Kaiako still cannot read either (`player_bodyweights_select_own`), so bodyweight-graded events show no colour for them. That was left as it is, because opening those reads would expose private data to every Kaiārahi.
+

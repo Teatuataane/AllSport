@@ -336,7 +336,6 @@ export default function QuickEntrySheet({
   const enteredMetres = entryMetres(v)
   // Golf and Disc Golf keep their stroke count on the Game rung.
   const showStrokes = mode === 'score' || (gameRung && rung?.records === 'strokes')
-  const domainC = domainColor(se.domain_number)
   const contentMissing = !eventData || eventData.howToPerform === 'Content coming soon.'
   const myResultsSorted = [...myResults].sort((a, b) => b.raw_score - a.raw_score)
 
