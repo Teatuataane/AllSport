@@ -3,7 +3,7 @@ import type { CookieOptions } from '@supabase/ssr'
 /**
  * Shared options for the Supabase auth cookies.
  *
- * Must be passed to EVERY client (browser, server, middleware, route handlers).
+ * Must be passed to EVERY client (browser, server, proxy.ts, route handlers).
  * @supabase/ssr's own defaults are `{ path: '/', sameSite: 'lax', httpOnly: false }`
  * with no `secure` flag, so without this the session token is sent over plain
  * HTTP if a request ever downgrades.

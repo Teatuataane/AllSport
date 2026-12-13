@@ -172,7 +172,7 @@ Applied 13 Dec 2026 after the merge, from a clean `main`, by `db query --linked`
 
 ### Janitor follow-ups (13 Dec 2026)
 - **23 React hooks lint errors** on the live screens (setState in an effect, impure render, a ref read in render in `app/scoring/[sessionId]/page.tsx`, two "used before declared" in `app/dashboard/page.tsx` and `app/register/page.tsx`). Each needs a phone test of the screen it touches.
-- **`middleware.ts` is deprecated in Next 16 in favour of `proxy.ts`.** It still works; renaming it must keep `getUser()` and the cookie handling exactly (CLAUDE.md §2).
+- ~~**`middleware.ts` is deprecated in Next 16 in favour of `proxy.ts`.**~~ DONE v0.75.0.7: renamed to `proxy.ts`, code unchanged, now on the Node.js runtime.
 - **The Next.js "agent rules" block** that `next dev` writes into `AGENTS.md`: commit it or leave it uncommitted (owner's call).
 - **Public reads to decide on:** `sessions.session_code` and `results.notes` are readable signed out; `get_vote_details` shows signed-out visitors who voted for what.
 

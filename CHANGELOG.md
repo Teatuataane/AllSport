@@ -2,6 +2,11 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.75.0.7] - 2026-12-13
+
+### Changed
+- **`middleware.ts` is now `proxy.ts`.** Next 16 renamed the convention (file and export) and warned at every build. The code is the same: it still refreshes the Supabase session with `getUser()` under the 4s limit, passes `AUTH_COOKIE_OPTIONS`, forwards the no-store headers Supabase hands over with a refreshed cookie, and keeps the matcher. One thing the rename changes that code cannot: Proxy always runs on the Node.js runtime (the old middleware ran on Edge). Nothing in it needs Edge. `__tests__/proxy.test.ts` pins all of it.
+
 ## [0.75.0.6] - 2026-12-13
 
 ### Changed
