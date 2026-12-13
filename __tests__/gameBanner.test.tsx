@@ -7,14 +7,14 @@ import GameBanner from '@/components/play/GameBanner'
 
 afterEach(cleanup)
 
-const base = { startedAt: null, isActive: true, ended: false, onExpired: () => {} }
+const base = { startedAt: null, isActive: true, ended: false, onExpired: () => {}, places: { overall: null, division: null }, bodyweight: null }
 
 describe('GameBanner', () => {
   it('names the game colour, with no score', () => {
     render(<GameBanner {...base} colourRung={7} flash={null} />)
-    expect(screen.getByText('GAME COLOUR')).toBeTruthy()
+    expect(screen.getByText('Game colour')).toBeTruthy()
     expect(screen.getByText('POROPORO')).toBeTruthy()
-    expect(screen.queryByText('COLOUR SCORE')).toBeNull()
+    expect(screen.queryByText('Colour score')).toBeNull()
   })
 
   it('shows a rise as one colour name to the next', () => {
@@ -24,8 +24,17 @@ describe('GameBanner', () => {
     expect(container.textContent).not.toMatch(/[67]/)
   })
 
-  it('says live session before any score', () => {
-    render(<GameBanner {...base} colourRung={null} flash={null} />)
-    expect(screen.getByText('LIVE SESSION')).toBeTruthy()
+  it('shows a dash before any score', () => {
+    const { container } = render(<GameBanner {...base} colourRung={null} flash={null} />)
+    expect(screen.getByText('Game colour')).toBeTruthy()
+    expect(container.textContent).toContain('—')
+  })
+
+  it('shows places as places, the colour as a name', () => {
+    const { container } = render(<GameBanner {...base} colourRung={5}
+      places={{ overall: { place: 3, of: 9 }, division: { place: 2, of: 4, pool: 'men' } }} flash={null} />)
+    expect(container.textContent).toContain('KĀKĀRIKI')
+    expect(container.textContent).toContain('3rd')
+    expect(container.textContent).toContain("2nd Men's")
   })
 })

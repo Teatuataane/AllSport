@@ -21,7 +21,7 @@ import GameEventList from '@/components/play/GameEventList'
 import { playList, domainsCovered, type PlaySlot, type DomainGroup } from '@/lib/gameSwaps'
 import { liveEventRung, rungSegment, liveGameColourRung } from '@/lib/scoreColour'
 import { gameTotalOf } from '@/lib/leaderboardScores'
-import { boardOrder, gameColourRung, type BoardPlace } from '@/lib/gameReport'
+import { gameColourRung } from '@/lib/gameReport'
 import { GradeDot } from '@/components/GradeDot'
 import { gradeForRung } from '@/lib/grading'
 import { useGradeProfile } from '@/lib/useGradeProfile'
@@ -43,14 +43,17 @@ import { prMoments, prsAtGame } from '@/lib/prCounts'
 import { isSwissContest, suggestNext, unbeaten } from '@/lib/swiss'
 import { useContest } from '@/lib/useContest'
 import { ContestCard, ContestJudgeCard, type ContestName } from '@/components/play/ContestCard'
-import { loadGameBoard, loadGamePlace } from '@/lib/loadGamePlace'
-import { GameBoardList } from '@/components/GameBoardList'
+import { loadGamePlace } from '@/lib/loadGamePlace'
 import type { GamePlace } from '@/lib/gameReport'
 import { useGameSwaps } from '@/lib/useGameSwaps'
 import {
   sportWDL, sectionLabel, ProgressSegments, QES_LBL as SHEET_LBL,
 } from '@/components/play/chrome'
-import BodyweightField from '@/components/play/BodyweightField'
+import BodyweightField, { needsBodyweight } from '@/components/play/BodyweightField'
+import GameLeaderboard from '@/components/play/GameLeaderboard'
+import { useLiveBoard } from '@/lib/useLiveBoard'
+import { botsFor, placesOf, withMine } from '@/lib/liveGameBoard'
+import { shownOverallRung } from '@/lib/colourDisplay'
 import { runsSession } from '@/lib/kaiarahi'
 import { loadOwnLevel } from '@/lib/kaiarahiData'
 const supabase = createClient()
@@ -265,10 +268,6 @@ function JudgeRosterRow({ name, isGuest, scoredIds, events, onOpen }: {
 const MENS_DIVS = ["Men's"]
 const WOMENS_DIVS = ["Women's"]
 
-function medalBg(rank: number): string {
-  return rank === 1 ? 'var(--medal-gold)' : rank === 2 ? 'var(--medal-silver)' : rank === 3 ? 'var(--medal-bronze)' : 'var(--border-strong)'
-}
-function medalColor(rank: number): string { return rank <= 3 ? 'var(--black)' : 'var(--grey-light)' }
 
 // ─── JudgeSummaryTab ──────────────────────────────────────────────────────────
 
@@ -433,7 +432,7 @@ function JudgeSummaryTab({
                                 <div style={{ fontSize: '13px', color: 'var(--grey)', marginBottom: '10px' }}>No score submitted yet</div>
                               )}
                               <div style={{ fontSize: '12px', color: 'var(--grey)', fontFamily: 'var(--font-label)' }}>
-                                To add or update a score, use the Kaiārahi tab and select {entry.playerName}.
+                                To add or update a score, use Score for anyone and select {entry.playerName}.
                               </div>
                             </div>
                           )}
@@ -462,184 +461,23 @@ function JudgeSummaryTab({
   )
 }
 
-// ─── LeaderboardTab ───────────────────────────────────────────────────────────
-// The whole game is one list on colour score, from the totals published when it
-// closes (Tāne, 3 Nov 2026). There is no overall place during a game: a colour
-// score needs the player's bodyweight, which is private, so only the server can
-// work out anyone else's. Pick an event to see its scores, best first; that list
-// is what was done, by division, not a place in the game.
+// ─── Run game: the Kaiārahi's two tools ───────────────────────────────────────
+// Off the tab strip since v0.77.0.0 (Tāne, 14 Dec 2026: the strip is the
+// players and the Leaderboard). The banner's Run game button opens them.
 
-function LeaderboardTab({
-  sessionId, closed, events, results, playerInfoMap, currentPlayerId,
-}: {
-  sessionId: string
-  closed: boolean
-  events: SessionEvent[]
-  results: Result[]
-  playerInfoMap: Record<string, PlayerInfo>
-  currentPlayerId: string | null
-}) {
-  const [juniorAge, setJuniorAge] = useState<number | null>(null)
-  const [eventFilterId, setEventFilterId] = useState<string | null>(null)
-  const [board, setBoard] = useState<BoardPlace[] | null>(null)
-
-  useEffect(() => {
-    if (!closed) return
-    let cancelled = false
-    loadGameBoard(supabase, sessionId).then(rows => { if (!cancelled) setBoard(rows) })
-    return () => { cancelled = true }
-  }, [sessionId, closed])
-
-  const everyone = useMemo(() => {
-    const names = new Map<string, string>()
-    for (const r of results) if (r.player_id) names.set(r.player_id, r.player_name)
-    return boardOrder([...names].map(([key, name]) => ({ key, name })), closed ? board : null)
-  }, [results, board, closed])
-
-  const juniorAges = useMemo(() => {
-    const ages = new Set<number>()
-    results.forEach(r => {
-      if (!r.player_id) return
-      const info = playerInfoMap[r.player_id]
-      if (!info || info.division !== 'Juniors') return
-      if (info.age_years != null) ages.add(info.age_years)
-    })
-    return [...ages].sort((a, b) => a - b)
-  }, [results, playerInfoMap])
-
-  function getPoolResults(pool: 'mens' | 'womens' | 'juniors', ageFilter: number | null) {
-    return results.filter(r => {
-      if (!r.player_id) return false
-      const info = playerInfoMap[r.player_id]
-      if (!info) return false
-      if (pool === 'mens') return MENS_DIVS.includes(info.division)
-      if (pool === 'womens') return WOMENS_DIVS.includes(info.division)
-      if (info.division !== 'Juniors') return false
-      if (ageFilter !== null) return info.age_years != null ? info.age_years === ageFilter : true
-      return true
-    })
-  }
-
-  function computeEventRows(eventId: string, pool: 'mens' | 'womens' | 'juniors', ageFilter: number | null) {
-    const poolResults = getPoolResults(pool, ageFilter).filter(r => r.event_id === eventId)
-    const best: Record<string, { name: string; rawScore: number; label: string; playerId: string | null }> = {}
-    poolResults.forEach(r => {
-      const key = String(r.player_id ?? r.player_name)
-      const ex = best[key]
-      if (!ex || r.raw_score > ex.rawScore) best[key] = { name: r.player_name, rawScore: r.raw_score, label: r.score_label, playerId: r.player_id }
-    })
-    const rows = Object.entries(best).map(([key, val]) => ({ playerKey: key, playerName: val.name, playerId: val.playerId, rawScore: val.rawScore, label: val.label }))
-    rows.sort((a, b) => b.rawScore - a.rawScore)
-    return rows.map((r, _, arr) => ({ ...r, rank: 1 + arr.filter(o => o.rawScore > r.rawScore).length }))
-  }
-
-  function chipStyle(active: boolean): React.CSSProperties {
-    return {
-      padding: '0 14px', minHeight: '44px', borderRadius: 'var(--radius-pill)', border: `1px solid ${active ? 'var(--blue)' : 'var(--border)'}`,
-      display: 'inline-flex', alignItems: 'center',
-      fontSize: '12px', fontWeight: active ? 700 : 400, cursor: 'pointer',
-      background: active ? 'var(--blue-tint)' : 'var(--surface)', color: active ? 'var(--blue-light)' : 'var(--grey)',
-      fontFamily: 'var(--font-label)', flexShrink: 0,
-    }
-  }
-
-  function renderEventSection(eventId: string, pool: 'mens' | 'womens' | 'juniors', ageFilter: number | null) {
-    const evRows = computeEventRows(eventId, pool, ageFilter)
-    if (evRows.length === 0) return null
-    return (
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-        {evRows.map(entry => (
-          <div key={entry.playerKey} style={{
-            display: 'flex', alignItems: 'center', gap: '10px', padding: '10px 14px',
-            background: 'var(--surface)', borderRadius: 'var(--radius-md)', border: '1px solid var(--border)',
-          }}>
-            <div style={{
-              width: '26px', height: '26px', borderRadius: '50%', flexShrink: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '12px', fontWeight: 700, background: medalBg(entry.rank), color: medalColor(entry.rank),
-            }}>{entry.rank}</div>
-            <div style={{ flex: 1, fontSize: '14px', color: entry.playerId === currentPlayerId ? 'var(--blue-light)' : 'var(--grey-light)' }}>
-              {entry.playerName}
-              {entry.playerId === currentPlayerId && <span style={{ fontSize: '12px', color: 'var(--grey)', marginLeft: '6px', fontFamily: 'var(--font-label)' }}>YOU</span>}
-            </div>
-            <div style={{ fontSize: '14px', fontWeight: 700, color: 'var(--green)', fontFamily: 'var(--font-display)' }}>
-              {entry.label}
-            </div>
-          </div>
-        ))}
-      </div>
-    )
-  }
-
-  const selectedEvent = eventFilterId ? events.find(e => e.id === eventFilterId) : null
-  const titleStyle: React.CSSProperties = { fontSize: '15px', fontWeight: 700, color: 'var(--white)', fontFamily: 'var(--font-display)', letterSpacing: '0.08em', marginBottom: '10px' }
-  const noScores = <div style={{ color: 'var(--grey)', fontSize: '13px', padding: '12px 0', fontFamily: 'var(--font-label)' }}>No scores yet</div>
-
+function RunGameSwitch({ on, onChange }: { on: 'score' | 'check'; onChange: (tab: string) => void }) {
+  const btn = (key: 'score' | 'check', label: string, tab: string) => (
+    <button type="button" className="press" aria-pressed={on === key} onClick={() => onChange(tab)} style={{
+      flex: 1, minHeight: 44, borderRadius: 'var(--radius-pill)', cursor: 'pointer',
+      fontFamily: 'var(--font-label)', fontSize: '13px', fontWeight: 600, letterSpacing: '0.08em', textTransform: 'uppercase',
+      background: on === key ? 'var(--red)' : 'transparent', color: on === key ? 'var(--white)' : 'var(--grey-light)',
+      border: `1px solid ${on === key ? 'var(--red)' : 'var(--border-strong)'}`,
+    }}>{label}</button>
+  )
   return (
-    <div style={{ padding: '12px 16px' }}>
-
-      {/* Event filter */}
-      <div style={{ marginBottom: '16px' }}>
-        <select
-          value={eventFilterId ?? ''}
-          onChange={e => setEventFilterId(e.target.value || null)}
-          style={{
-            width: '100%', background: eventFilterId ? 'var(--blue-tint)' : 'var(--surface)',
-            border: `1px solid ${eventFilterId ? 'var(--blue)' : 'var(--border)'}`,
-            borderRadius: 'var(--radius-md)', padding: '10px 14px',
-            color: eventFilterId ? 'var(--blue-light)' : 'var(--grey)',
-            fontSize: '14px', fontFamily: 'var(--font-body)',
-          }}
-        >
-          <option value="">Whole game</option>
-          {events.map(ev => <option key={ev.id} value={ev.id}>{ev.event_name}</option>)}
-        </select>
-        {selectedEvent && (
-          <div style={{ fontSize: '12px', color: 'var(--grey)', marginTop: '6px', fontFamily: 'var(--font-label)', letterSpacing: '0.06em' }}>
-            SCORES FOR: {selectedEvent.event_name.toUpperCase()}, NOT A PLACE IN THE GAME
-          </div>
-        )}
-      </div>
-
-      {!eventFilterId && (
-        <>
-          <div style={{ color: 'var(--grey)', fontSize: '13px', lineHeight: 1.5, marginBottom: '14px' }}>
-            {closed
-              ? 'One list for the whole game, ranked on colour score, which is scaled for age and sex.'
-              : 'Places come from colour scores when the game closes. Pick an event above to see its scores.'}
-          </div>
-          {everyone.length === 0 ? noScores : closed && (
-            <GameBoardList entries={everyone.map(p => ({ key: p.key, name: p.name, place: p.place, isMe: p.key === currentPlayerId }))} />
-          )}
-        </>
-      )}
-
-      {eventFilterId && (
-        <>
-          <div style={{ marginBottom: '24px' }}>
-            <div style={titleStyle}>Men&apos;s</div>
-            {renderEventSection(eventFilterId, 'mens', null) ?? noScores}
-          </div>
-          <div style={{ marginBottom: '24px' }}>
-            <div style={titleStyle}>Women&apos;s</div>
-            {renderEventSection(eventFilterId, 'womens', null) ?? noScores}
-          </div>
-          <div style={{ marginBottom: '24px' }}>
-            <div style={titleStyle}>{juniorAge !== null ? `Juniors, age ${juniorAge}` : 'Juniors'}</div>
-            {juniorAges.length > 0 && (
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
-                <button className="press" onClick={() => setJuniorAge(null)} style={chipStyle(juniorAge === null)}>All</button>
-                {juniorAges.map(age => (
-                  <button className="press" key={age} onClick={() => setJuniorAge(age === juniorAge ? null : age)} style={chipStyle(juniorAge === age)}>
-                    Age {age}
-                  </button>
-                ))}
-              </div>
-            )}
-            {renderEventSection(eventFilterId, 'juniors', juniorAge) ?? noScores}
-          </div>
-        </>
-      )}
+    <div role="group" aria-label="Run game" style={{ display: 'flex', gap: '8px', marginBottom: '14px' }}>
+      {btn('score', 'Score for anyone', 'judge-mode')}
+      {btn('check', 'Check scores', 'judge-summary')}
     </div>
   )
 }
@@ -996,7 +834,10 @@ export default function SessionPage() {
 
   // What colouring a score needs for whoever's tab is open: division, age and
   // the day's bodyweight. Same player as the swaps store, so a guest gets none.
-  const gradeProfile = useGradeProfile(swapPlayerId, sessionDay)
+  // On the Leaderboard tab it is the player the banner is about, for their
+  // score, their bodyweight and their bots' targets (v0.77.0.0).
+  const profileId = activeTab === 'leaderboard' ? activePlayerId : swapPlayerId
+  const gradeProfile = useGradeProfile(profileId, sessionDay)
   // The rating in each sport, for the win/draw/loss buttons. Null until loaded or if the read fails.
   const sportRatings = useSportRatings(swapPlayerId)
   const gameLineOf = (ev: ReturnType<typeof getEventBySlug>) => {
@@ -1022,16 +863,18 @@ export default function SessionPage() {
   // ── This player's game colour for the banner ────────────────────────────
   // Their own only: anyone else's needs a bodyweight this screen cannot read. A
   // contest game-day score is added when the game closes, so this can rise then.
-  const myGameRung = useMemo(() => {
-    if (!activePlayerId || swapPlayerId !== activePlayerId || !gradeProfile.player) return null
+  const myColourScore = useMemo(() => {
+    if (!activePlayerId || profileId !== activePlayerId || !gradeProfile.player) return null
     const mine = results.filter(r => r.player_id === activePlayerId)
     if (mine.length === 0) return null
-    // Shown as the game colour (a tenth of the total, rounded down: the colour
-    // the game report gives), never as the number (Tāne, 14 Dec 2026).
-    return gameColourRung(gameTotalOf(events.reduce((t, ev) => t + liveEventRung(
+    // The exact total, for the live board's order. Players only ever see its
+    // colour (myGameRung below), never the number (Tāne, 14 Dec 2026).
+    return gameTotalOf(events.reduce((t, ev) => t + liveEventRung(
       getEventByName(ev.event_name), mine.filter(r => r.event_id === ev.id), gradeProfile.player, gradeProfile.bodyweightKg,
-    ), 0)))
-  }, [activePlayerId, swapPlayerId, gradeProfile.player, gradeProfile.bodyweightKg, results, events])
+    ), 0))
+  }, [activePlayerId, profileId, gradeProfile.player, gradeProfile.bodyweightKg, results, events])
+
+  const myGameRung = myColourScore == null ? null : gameColourRung(myColourScore)
 
   // ── DR-10: flash the banner when a new result lifts the game colour ─────────
   // No flash on first paint, on player switch, or on a drop.
@@ -1050,6 +893,48 @@ export default function SessionPage() {
     const t = setTimeout(() => setRankFlash(null), 2600)
     return () => clearTimeout(t)
   }, [rankFlash])
+
+  // ── The live board (v0.77.0.0) ────────────────────────────────────────────
+  // Everyone's colour total, worked out on the server from the private
+  // bodyweights and sent back as totals only (app/api/games/[sessionId]/board).
+  // Read again whenever a confirmed score changes. The viewer's own total is
+  // laid over it while the game is open, so their place moves the moment they
+  // score; once the published totals are in, they are the word.
+  const scoresKey = confirmedResults.map(r => `${r.id}:${r.raw_score}`).sort().join(',')
+  const liveBoard = useLiveBoard(sessionId as string, scoresKey)
+  const boardEntries = useMemo(() => {
+    const entries = liveBoard?.entries ?? []
+    if (!activePlayerId || liveBoard?.official) return entries
+    const me = entries.find(e => e.playerId === activePlayerId)
+    const ap = (player ? [player, ...familyMembers] : []).find(pl => pl.id === activePlayerId)
+    const meInfo = me ?? (ap ? {
+      playerId: activePlayerId,
+      name: (ap.display_name || ap.username || ap.full_name || 'You') as string,
+      division: (ap.division as string | null) ?? null,
+    } : null)
+    return withMine(entries, meInfo, myColourScore)
+  }, [liveBoard, activePlayerId, myColourScore, player, familyMembers])
+  const bannerPlaces = activePlayerId ? placesOf(boardEntries, activePlayerId) : { overall: null, division: null }
+  const bannerScore = boardEntries.find(e => e.playerId === activePlayerId)?.total ?? null
+  const bannerRung = myGameRung ?? (bannerScore == null ? null : gameColourRung(bannerScore))
+
+  // The viewer's bots: their overall colour as HOME shows it, one colour up,
+  // and their best earlier game this year. Read only once the tab is opened,
+  // since it is the same read HOME makes.
+  const viewerGames = usePlayerGames(supabase, activeTab === 'leaderboard' ? activePlayerId : null)
+  const bots = useMemo(() => {
+    if (!viewerGames || viewerGames.playerId !== activePlayerId) return []
+    const year = String(nzYear())
+    const best = [...viewerGames.scores.values()]
+      .filter(g => g.closed && g.sessionId !== sessionId && g.date.startsWith(year))
+      .reduce<number | null>((b, g) => (b == null || g.points > b ? g.points : b), null)
+    return botsFor(shownOverallRung(viewerGames.state), best)
+  }, [viewerGames, activePlayerId, sessionId])
+
+  // The bodyweight sits in the banner (Tāne, 14 Dec 2026) and opens its
+  // editor under it, so the events are the page.
+  const [bodyweightOpen, setBodyweightOpen] = useState(false)
+  const dayNeedsBodyweight = needsBodyweight([...events.map(e => e.event_slug), ...swaps.chosen])
 
   // ── Load initial data ──────────────────────────────────────────────────────
   useEffect(() => {
@@ -1283,10 +1168,40 @@ export default function SessionPage() {
         startedAt={(session?.started_at as string | undefined) ?? null}
         isActive={!!session?.is_active}
         ended={sessionEnded}
-        colourRung={myGameRung}
+        colourRung={bannerRung}
         flash={rankFlash}
+        places={bannerPlaces}
+        bodyweight={activePlayerId && dayNeedsBodyweight && profileId === activePlayerId ? {
+          kg: gradeProfile.bodyweightKg,
+          needed: true,
+          open: bodyweightOpen,
+          onToggle: () => setBodyweightOpen(o => !o),
+        } : null}
+        runGame={isJudge ? {
+          active: activeTab === 'judge-mode' || activeTab === 'judge-summary',
+          onToggle: () => {
+            setSheetEventId(null)
+            setBodyweightOpen(false)
+            if (activeTab === 'judge-mode' || activeTab === 'judge-summary') setActiveTab(activePlayerId ? `player-${activePlayerId}` : 'leaderboard')
+            else setActiveTab('judge-mode')
+          },
+        } : undefined}
         onExpired={onClockExpired}
-      />
+      >
+        {/* Strength is a ratio of bodyweight, so the day's weight is asked in
+            the banner. Its editor opens here, under the figures. */}
+        {bodyweightOpen && activePlayerId && dayNeedsBodyweight && profileId === activePlayerId && (
+          <div style={{ background: 'var(--dark)', padding: '10px 16px 2px', borderBottom: '1px solid var(--border)' }}>
+            <BodyweightField
+              playerId={activePlayerId}
+              eventSlugs={[...events.map(e => e.event_slug), ...swaps.chosen]}
+              day={sessionDay}
+              locked={sessionEnded}
+              onSaved={kg => { gradeProfile.setBodyweightKg(kg); contest.refresh(); setBodyweightOpen(false) }}
+            />
+          </div>
+        )}
+      </GameBanner>
 
       {/* Tab bar */}
       <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', overflowX: 'auto', background: 'var(--dark)', position: 'sticky', top: 'calc(var(--site-bar-h, 0px) + var(--game-banner-h, 76px))', zIndex: 9 }}>
@@ -1318,30 +1233,6 @@ export default function SessionPage() {
           }}>
           Leaderboard
         </button>
-        {isJudge && (
-          <button className="press" onClick={() => { setActiveTab('judge-mode'); setSheetEventId(null) }}
-            style={{
-              padding: '12px 16px', border: 'none', cursor: 'pointer', whiteSpace: 'nowrap',
-              fontSize: '13px', fontWeight: activeTab === 'judge-mode' ? 700 : 400, flexShrink: 0,
-              background: activeTab === 'judge-mode' ? 'var(--surface)' : 'transparent',
-              color: activeTab === 'judge-mode' ? 'var(--red)' : 'var(--grey)',
-              borderBottom: `2px solid ${activeTab === 'judge-mode' ? 'var(--red)' : 'transparent'}`,
-            }}>
-            Kaiārahi
-          </button>
-        )}
-        {isJudge && (
-          <button className="press" onClick={() => setActiveTab('judge-summary')}
-            style={{
-              padding: '12px 16px', border: 'none', cursor: 'pointer', whiteSpace: 'nowrap',
-              fontSize: '13px', fontWeight: activeTab === 'judge-summary' ? 700 : 400, flexShrink: 0,
-              background: activeTab === 'judge-summary' ? 'var(--surface)' : 'transparent',
-              color: activeTab === 'judge-summary' ? 'var(--red)' : 'var(--grey)',
-              borderBottom: `2px solid ${activeTab === 'judge-summary' ? 'var(--red)' : 'transparent'}`,
-            }}>
-            Summary
-          </button>
-        )}
       </div>
 
       {/* A walk-up playing on their own login is offered this game's weekly
@@ -1397,19 +1288,6 @@ export default function SessionPage() {
                 <div style={{ color: 'var(--grey)', fontSize: '13px', marginTop: '4px' }}>Score submission is locked</div>
               </div>
             )}
-
-            {/* Strength is a ratio of bodyweight, so it is asked at the top of
-                the screen where the lifting happens, not on a profile page
-                nobody returns to. Renders nothing unless one of today's events
-                is a ratio standard, and nothing for a guest. Swapped-in events
-                count: a swap can bring a lift into a day that had none. */}
-            <BodyweightField
-              playerId={pid}
-              eventSlugs={[...events.map(e => e.event_slug), ...swaps.chosen]}
-              day={sessionDay}
-              locked={sessionEnded}
-              onSaved={gradeProfile.setBodyweightKg}
-            />
 
             {/* Session progress */}
             <div style={{ marginBottom: '4px' }}>
@@ -1625,8 +1503,7 @@ export default function SessionPage() {
 
         return (
           <div style={{ padding: '16px' }}>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: '22px', color: 'var(--red)', letterSpacing: '0.05em', lineHeight: 1 }}>Kaiārahi</div>
-            <div style={{ fontSize: '12px', color: 'var(--grey)', fontFamily: 'var(--font-label)', letterSpacing: '0.08em', marginBottom: '12px' }}>SCORE FOR ANY PLAYER</div>
+            <RunGameSwitch on="score" onChange={setActiveTab} />
 
             {sessionEnded && (
               <div style={{ background: 'var(--red-tint)', border: '1px solid var(--red)', borderRadius: 'var(--radius-md)', padding: '12px 16px', marginBottom: '14px', textAlign: 'center' }}>
@@ -1877,17 +1754,23 @@ export default function SessionPage() {
 
       {/* Leaderboard tab */}
       {activeTab === 'leaderboard' && (
-        <LeaderboardTab
-          sessionId={sessionId as string}
+        <GameLeaderboard
+          entries={boardEntries}
+          loaded={liveBoard !== null}
           closed={sessionEnded}
           events={events}
           results={results}
-          playerInfoMap={playerInfoMap}
+          divisionOf={id => playerInfoMap[id]?.division ?? null}
           currentPlayerId={activePlayerId}
+          bots={bots}
+          viewer={{ player: gradeProfile.player, bodyweightKg: gradeProfile.bodyweightKg }}
         />
       )}
 
       {/* Judge Summary tab */}
+      {activeTab === 'judge-summary' && isJudge && (
+        <div style={{ padding: '16px 16px 0' }}><RunGameSwitch on="check" onChange={setActiveTab} /></div>
+      )}
       {activeTab === 'judge-summary' && isJudge && (
         <JudgeSummaryTab
           events={events}
