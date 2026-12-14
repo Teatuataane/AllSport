@@ -1,7 +1,9 @@
 // ─── The live game's banner ──────────────────────────────────────────────────
-// The game at a glance (Tāne, 14 Dec 2026): game colour (a name, never a number), place overall and in
-// the division, bodyweight of the day and time left. The bodyweight moved up
-// here from the top of the event list so the events are the page.
+// The game at a glance (Tāne, 14 Dec 2026). COLOURS: the game colour, then the
+// best and worst event so far, each with its colour (names, never numbers).
+// PLACEMENT: overall, then the division, one line each. Then the bodyweight of
+// the day and time left. The bodyweight moved up here from the top of the
+// event list so the events are the page.
 //
 // Its own component because the clock ticks every second (v0.48.0.0). While
 // the tick lived in the scoring page, the whole page, open sheet and all,
@@ -12,11 +14,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
-import { ordinal, type Place, type Pool } from '@/lib/liveGameBoard'
-
-const POOL_NAME: Record<Pool, string> = { men: "Men's", women: "Women's", juniors: 'Juniors' }
+import { ordinal, type EventColour, type Place, type Pool } from '@/lib/liveGameBoard'
 import { gradeForRung } from '@/lib/grading'
 import { ColourCircle } from '@/components/GradesCard'
+
+const POOL_NAME: Record<Pool, string> = { men: "Men's", women: "Women's", juniors: 'Juniors' }
 
 const GAME_MINUTES = 100
 
@@ -58,7 +60,7 @@ function GameColour({ rung, size }: { rung: number; size: number }) {
   )
 }
 
-export default function GameBanner({ startedAt, isActive, ended, colourRung, flash, places, bodyweight, runGame, children, onExpired }: {
+export default function GameBanner({ startedAt, isActive, ended, colourRung, bestEvent = null, worstEvent = null, flash, places, bodyweight, runGame, children, onExpired }: {
   /** sessions.started_at; null until the session has loaded. */
   startedAt: string | null
   /** sessions.is_active as loaded. A game already closed never fires onExpired. */
@@ -70,6 +72,10 @@ export default function GameBanner({ startedAt, isActive, ended, colourRung, fla
    * null. Shown as a colour name only, no number (Tāne, 14 Dec 2026).
    */
   colourRung: number | null
+  /** The best event so far and its colour (lib/liveGameBoard.ts bestAndWorst). */
+  bestEvent?: EventColour | null
+  /** The worst event so far; null with fewer than two played. */
+  worstEvent?: EventColour | null
   /** The game colour's rise, while it animates. */
   flash: { from: number; to: number } | null
   /** Place in the whole game and in the division, from lib/liveGameBoard.ts. */
@@ -130,8 +136,13 @@ export default function GameBanner({ startedAt, isActive, ended, colourRung, fla
   return (
     <div ref={bar} style={{ position: 'sticky', top: 'var(--site-bar-h, 0px)', zIndex: 10 }}>
       <div style={{ background: 'var(--blue)', padding: '10px 12px 12px' }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.9fr 0.85fr 0.95fr', gap: '6px', alignItems: 'end' }}>
-          <Cell label="Game colour">
+        <div style={{ display: 'grid', gridTemplateColumns: '1.4fr 0.9fr 0.85fr 0.95fr', gap: '6px', alignItems: 'start' }}>
+          <Cell label="Colours" subNode={(bestEvent || worstEvent) ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+              {bestEvent && <EventLine label="Best" ev={bestEvent} />}
+              {worstEvent && <EventLine label="Worst" ev={worstEvent} />}
+            </div>
+          ) : undefined}>
             {flash ? (
               <span style={{ display: 'inline-block', animation: 'rankImprove 1.4s cubic-bezier(0.16,1,0.3,1)' }}>
                 <span style={{ color: 'rgba(255,255,255,0.45)', fontSize: '16px' }}><GameColour rung={flash.from} size={16} /></span>
@@ -140,7 +151,15 @@ export default function GameBanner({ startedAt, isActive, ended, colourRung, fla
               </span>
             ) : colourRung === null ? '—' : <span style={{ fontSize: '19px' }}><GameColour rung={colourRung} size={20} /></span>}
           </Cell>
-          <Cell label="Place" sub={division ? `${ordinal(division.place)} ${POOL_NAME[division.pool]}` : undefined}>
+          <Cell label="Placement" subNode={division ? (
+            // The division on its own line, a size down from overall.
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: '18px', lineHeight: 1, color: 'var(--white)', whiteSpace: 'nowrap', letterSpacing: '0.03em' }}>
+              {ordinal(division.place)}<span style={{ ...SMALL, fontSize: '12px' }}>/{division.of}</span>
+              <div style={{ fontFamily: 'var(--font-label)', fontSize: '12px', color: 'rgba(255,255,255,0.85)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: '2px' }}>
+                {POOL_NAME[division.pool]}
+              </div>
+            </div>
+          ) : undefined}>
             {overall ? <>{ordinal(overall.place)}<span style={SMALL}>/{overall.of}</span></> : '—'}
           </Cell>
           {bodyweight ? (
@@ -174,6 +193,23 @@ export default function GameBanner({ startedAt, isActive, ended, colourRung, fla
       </div>
       <div style={{ height: '3px', background: 'linear-gradient(90deg, var(--red), var(--amber), var(--pink), var(--purple), var(--blue), var(--green))' }} />
       {children}
+    </div>
+  )
+}
+
+/** "Best ● Deadlift": an event and its colour, cut short to fit. */
+function EventLine({ label, ev }: { label: string; ev: EventColour }) {
+  const g = gradeForRung(ev.rung)
+  return (
+    <div title={`${label}: ${ev.name}, ${g.name}`} style={{
+      display: 'flex', alignItems: 'center', gap: '5px', minWidth: 0,
+      fontFamily: 'var(--font-label)', fontSize: '12px', lineHeight: 1.2, color: 'var(--white)', letterSpacing: '0.02em',
+    }}>
+      <span style={{ color: 'rgba(255,255,255,0.7)', textTransform: 'uppercase', letterSpacing: '0.06em', flexShrink: 0 }}>{label}</span>
+      <span style={{ display: 'inline-flex', borderRadius: '50%', boxShadow: '0 0 0 1px rgba(255,255,255,0.85)', flexShrink: 0 }}>
+        <ColourCircle rung={ev.rung} size={10} />
+      </span>
+      <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{ev.name}</span>
     </div>
   )
 }

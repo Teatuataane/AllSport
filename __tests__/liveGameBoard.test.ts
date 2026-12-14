@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import {
-  botsFor, colourBotTotal, eventPlaces, inPool, ordinal, placesOf, rankEntries, withBots, withMine,
+  bestAndWorst, eventPlaces, inPool, ordinal, placesOf, rankEntries, withMine,
   type LiveEntry,
 } from '@/lib/liveGameBoard'
 
@@ -37,33 +37,16 @@ describe('places on the live board', () => {
   })
 })
 
-describe('bots', () => {
-  it('are the overall colour, one up, and the best game', () => {
-    const bots = botsFor(6, 63.4)
-    expect(bots.map(b => [b.key, b.total, b.rung])).toEqual([['hold', 60, 6], ['next', 70, 7], ['best', 63.4, 6]])
-    expect(bots[0].label).toMatch(/ bot$/)
+describe('best and worst event', () => {
+  const ev = (name: string, rung: number) => ({ name, rung })
+  it('is the highest and lowest colour, ties to the first', () => {
+    const r = bestAndWorst([ev('Deadlift', 6), ev('Sprint', 3), ev('Plank', 6), ev('Golf', 3)])
+    expect(r.best?.name).toBe('Deadlift')
+    expect(r.worst?.name).toBe('Sprint')
   })
-
-  it('has no hold bot at Mā and none above the top', () => {
-    expect(botsFor(0, null).map(b => b.key)).toEqual(['next'])
-    expect(botsFor(12, null).map(b => b.key)).toEqual(['hold'])
-    expect(colourBotTotal(12)).toBe(120)
-  })
-
-  it('drops a bot with the same total as one before it', () => {
-    expect(botsFor(6, 60).map(b => b.key)).toEqual(['hold', 'next'])
-  })
-
-  it('sit among players without taking a place, a tie going to the person', () => {
-    const ranked = rankEntries([e('a', 75), e('b', 60), e('c', 50)])
-    const rows = withBots(ranked, botsFor(6, 63.4))
-    expect(rows.map(r => r.kind === 'bot' ? `bot:${r.total}:${r.wouldPlace}` : `${r.playerId}:${r.place}`))
-      .toEqual(['a:1', 'bot:70:2', 'bot:63.4:2', 'b:2', 'bot:60:2', 'c:3'])
-  })
-
-  it('go first when nobody is ahead, and last when everyone is', () => {
-    expect(withBots(rankEntries([e('a', 10)]), botsFor(3, null)).map(r => r.kind)).toEqual(['bot', 'bot', 'player'])
-    expect(withBots(rankEntries([e('a', 99)]), botsFor(3, null)).map(r => r.kind)).toEqual(['player', 'bot', 'bot'])
+  it('has only a best with one event, and nothing with none', () => {
+    expect(bestAndWorst([ev('Deadlift', 6)])).toEqual({ best: ev('Deadlift', 6), worst: null })
+    expect(bestAndWorst([])).toEqual({ best: null, worst: null })
   })
 })
 

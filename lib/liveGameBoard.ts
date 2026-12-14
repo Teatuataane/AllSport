@@ -1,15 +1,14 @@
-// ─── The live game board: places and bots ────────────────────────────────────
+// ─── The live game board: places ────────────────────────────────────────────
 // A game's place is its colour-total place (v0.47.0.0). Until v0.77.0.0 there
 // was no place until the game closed, because a colour total needs each
 // player's private bodyweight. Now the server works the totals out
 // (app/api/games/[sessionId]/board/route.ts) and sends back totals only; this
-// file is the pure half: places, division places, the bots and where they sit.
+// file is the pure half: places, division places, the banner's best and worst
+// event, and one event's places. (Bots, v0.77.0.0, were taken out in v0.77.1.0.)
 //
 // Pure: no React, no Supabase, so it is tested in __tests__/liveGameBoard.test.ts.
 
 import { divisionPool } from './rating'
-import { gradeForRung, TOP_RUNG } from './grading'
-import { gameTotalOf } from './leaderboardScores'
 
 /** One player on the live board, as the route sends it. */
 export type LiveEntry = {
@@ -67,84 +66,23 @@ export function placesOf(entries: readonly LiveEntry[], playerId: string): { ove
   }
 }
 
-// ─── Bots ────────────────────────────────────────────────────────────────────
-// Goals to beat on the live board (Tāne, 14 Dec 2026). A bot is a colour, not a
-// fake person: the "Kōwhai bot" scores Kōwhai in all ten events. Colour totals
-// are already scaled for age and sex, so a bot's total means the same for
-// everyone and needs no bodyweight. Each viewer gets their own three:
-//   · hold: their overall colour now, the game to match;
-//   · next: one colour up, the game to chase;
-//   · best: their best game this year, a ghost of themselves.
-// Bots are drawn in the browser only. They are never stored, never take a
-// place from a real player and never appear on the Season board.
+// ─── Best and worst event ────────────────────────────────────────────────────
+// The banner's COLOURS column (Tāne, 14 Dec 2026): the game colour, then the
+// best and worst event played so far, each with its colour. Ties go to the
+// first in the order given (the page passes them in domain order). One event
+// played is only a best: there is nothing to compare it to.
 
-export type BotKind = 'hold' | 'next' | 'best'
+export type EventColour = { name: string; rung: number }
 
-export type Bot = {
-  key: BotKind
-  /** "Kōwhai bot", "Your best game". */
-  label: string
-  /** Colour total, as a player's. */
-  total: number
-  /** The colour it plays every event at, for hold and next; the game's colour for best. */
-  rung: number
-}
-
-/** A bot playing one colour in every one of the ten events. */
-export function colourBotTotal(rung: number): number {
-  return gameTotalOf(rung * 10)
-}
-
-/**
- * The viewer's bots. `overallRung` is their overall colour as HOME shows it
- * (0 = Mā, no hold bot); `bestGame` is their best colour total this year in an
- * earlier game, or null. Bots with the same total collapse into the first.
- */
-export function botsFor(overallRung: number, bestGame: number | null): Bot[] {
-  const out: Bot[] = []
-  if (overallRung > 0) {
-    out.push({ key: 'hold', label: `${gradeForRung(overallRung).name} bot`, total: colourBotTotal(overallRung), rung: overallRung })
+export function bestAndWorst(played: readonly EventColour[]): { best: EventColour | null; worst: EventColour | null } {
+  if (played.length === 0) return { best: null, worst: null }
+  let best = played[0]
+  let worst = played[0]
+  for (const ev of played) {
+    if (ev.rung > best.rung) best = ev
+    if (ev.rung < worst.rung) worst = ev
   }
-  const next = Math.min(overallRung + 1, TOP_RUNG)
-  if (next > overallRung) {
-    out.push({ key: 'next', label: `${gradeForRung(next).name} bot`, total: colourBotTotal(next), rung: next })
-  }
-  if (bestGame != null && bestGame > 0) {
-    // Named by its colour, never its total (Tāne, 14 Dec 2026: colours are names only).
-    const rung = Math.min(TOP_RUNG, Math.floor(bestGame / 10 + 1e-9))
-    out.push({ key: 'best', label: `Your best game, ${gradeForRung(rung).name}`, total: bestGame, rung })
-  }
-  return out.filter((b, i) => out.findIndex(o => o.total === b.total) === i)
-}
-
-export type BoardRow =
-  | ({ kind: 'player' } & LiveEntry & Place)
-  | ({ kind: 'bot'; wouldPlace: number } & Bot)
-
-/**
- * The ranked field with the bots slotted in. A bot sits after every player
- * with a total at or above its own (a tie goes to the person), and carries the
- * place it would take, "would be 2nd", without taking one: players' places are
- * the same with or without bots.
- */
-export function withBots(ranked: readonly (LiveEntry & Place)[], bots: readonly Bot[]): BoardRow[] {
-  const rows: BoardRow[] = ranked.map(r => ({ kind: 'player' as const, ...r }))
-  const sorted = [...bots].sort((a, b) => b.total - a.total)
-  for (const bot of sorted) {
-    const ahead = ranked.filter(r => r.total > bot.total).length
-    const at = ranked.filter(r => r.total >= bot.total).length
-    // After every player at or above, then after any bot already there
-    // (bots go in best first, so one already there has a total at least as high).
-    let idx = 0
-    let players = 0
-    while (idx < rows.length && players < at) {
-      if (rows[idx].kind === 'player') players++
-      idx++
-    }
-    while (idx < rows.length && rows[idx].kind === 'bot') idx++
-    rows.splice(idx, 0, { kind: 'bot', ...bot, wouldPlace: ahead + 1 })
-  }
-  return rows
+  return { best, worst: played.length > 1 ? worst : null }
 }
 
 // ─── One event's places ──────────────────────────────────────────────────────

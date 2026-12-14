@@ -53,8 +53,7 @@ import {
 import BodyweightField, { needsBodyweight } from '@/components/play/BodyweightField'
 import GameLeaderboard from '@/components/play/GameLeaderboard'
 import { useLiveBoard } from '@/lib/useLiveBoard'
-import { botsFor, placesOf, withMine } from '@/lib/liveGameBoard'
-import { shownOverallRung } from '@/lib/colourDisplay'
+import { bestAndWorst, placesOf, withMine } from '@/lib/liveGameBoard'
 import { runsSession } from '@/lib/kaiarahi'
 import { loadOwnLevel } from '@/lib/kaiarahiData'
 const supabase = createClient()
@@ -834,7 +833,7 @@ export default function SessionPage() {
   // What colouring a score needs for whoever's tab is open: division, age and
   // the day's bodyweight. Same player as the swaps store, so a guest gets none.
   // On the Leaderboard tab it is the player the banner is about, for their
-  // score, their bodyweight and their bots' targets (v0.77.0.0).
+  // score and their bodyweight (v0.77.0.0).
   const profileId = activeTab === 'leaderboard' ? activePlayerId : swapPlayerId
   const gradeProfile = useGradeProfile(profileId, sessionDay)
   // The rating in each sport, for the win/draw/loss buttons. Null until loaded or if the read fails.
@@ -874,6 +873,23 @@ export default function SessionPage() {
   }, [activePlayerId, profileId, gradeProfile.player, gradeProfile.bodyweightKg, results, events])
 
   const myGameRung = myColourScore == null ? null : gameColourRung(myColourScore)
+
+  // The banner's best and worst event so far (Tāne, 14 Dec 2026), each by its
+  // colour. Official events only, in domain order so a tie goes to the first,
+  // and only ones with a score: an unplayed event is not the worst, just next.
+  const myBestWorst = useMemo(() => {
+    if (!activePlayerId || profileId !== activePlayerId || !gradeProfile.player) return { best: null, worst: null }
+    const mine = results.filter(r => r.player_id === activePlayerId)
+    const played = [...events]
+      .sort((a, b) => a.domain_number - b.domain_number || a.display_order - b.display_order)
+      .filter(ev => mine.some(r => r.event_id === ev.id))
+      .map(ev => ({
+        name: ev.event_name,
+        rung: Math.floor(liveEventRung(getEventByName(ev.event_name), mine.filter(r => r.event_id === ev.id),
+          gradeProfile.player, gradeProfile.bodyweightKg) + 1e-9),
+      }))
+    return bestAndWorst(played)
+  }, [activePlayerId, profileId, gradeProfile.player, gradeProfile.bodyweightKg, results, events])
 
   // ── DR-10: flash the banner when a new result lifts the game colour ─────────
   // No flash on first paint, on player switch, or on a drop.
@@ -916,19 +932,6 @@ export default function SessionPage() {
   const bannerPlaces = activePlayerId ? placesOf(boardEntries, activePlayerId) : { overall: null, division: null }
   const bannerScore = boardEntries.find(e => e.playerId === activePlayerId)?.total ?? null
   const bannerRung = myGameRung ?? (bannerScore == null ? null : gameColourRung(bannerScore))
-
-  // The viewer's bots: their overall colour as HOME shows it, one colour up,
-  // and their best earlier game this year. Read only once the tab is opened,
-  // since it is the same read HOME makes.
-  const viewerGames = usePlayerGames(supabase, activeTab === 'leaderboard' ? activePlayerId : null)
-  const bots = useMemo(() => {
-    if (!viewerGames || viewerGames.playerId !== activePlayerId) return []
-    const year = String(nzYear())
-    const best = [...viewerGames.scores.values()]
-      .filter(g => g.closed && g.sessionId !== sessionId && g.date.startsWith(year))
-      .reduce<number | null>((b, g) => (b == null || g.points > b ? g.points : b), null)
-    return botsFor(shownOverallRung(viewerGames.state), best)
-  }, [viewerGames, activePlayerId, sessionId])
 
   // The bodyweight sits in the banner (Tāne, 14 Dec 2026) and opens its
   // editor under it, so the events are the page.
@@ -1168,6 +1171,8 @@ export default function SessionPage() {
         isActive={!!session?.is_active}
         ended={sessionEnded}
         colourRung={bannerRung}
+        bestEvent={myBestWorst.best}
+        worstEvent={myBestWorst.worst}
         flash={rankFlash}
         places={bannerPlaces}
         bodyweight={activePlayerId && dayNeedsBodyweight && profileId === activePlayerId ? {
@@ -1756,13 +1761,10 @@ export default function SessionPage() {
         <GameLeaderboard
           entries={boardEntries}
           loaded={liveBoard !== null}
-          closed={sessionEnded}
           events={events}
           results={results}
           divisionOf={id => playerInfoMap[id]?.division ?? null}
           currentPlayerId={activePlayerId}
-          bots={bots}
-          viewer={{ player: gradeProfile.player, bodyweightKg: gradeProfile.bodyweightKg }}
         />
       )}
 
