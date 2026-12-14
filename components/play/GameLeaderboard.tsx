@@ -3,12 +3,13 @@
 // ─── The live game's leaderboard tab (v0.77.0.0) ─────────────────────────────
 // Tāne, 14 Dec 2026: like the Season board. Division chips, then the podium
 // (1st, 2nd and 3rd on colour score, all divisions first), then the rest of the
-// field with the viewer's bots slotted in as goals, then the game's events laid
-// out like the scoring screen: tap one to see everyone's place in it.
+// field, then the game's events laid out like the scoring screen: tap one to
+// see everyone's place in it. The bots and the notes under the field came out
+// in v0.77.1.0 (Tāne: they cluttered it).
 //
 // Presentational: the page passes the ranked totals (lib/useLiveBoard.ts, with
-// the viewer's own total laid over), the bots (lib/liveGameBoard.ts) and the
-// results. The rules are in lib/liveGameBoard.ts.
+// the viewer's own total laid over) and the results. The rules are in
+// lib/liveGameBoard.ts.
 
 import { useMemo, useState } from 'react'
 import EventIcon from '@/components/EventIcon'
@@ -16,12 +17,10 @@ import { GradeDot } from '@/components/GradeDot'
 import { gradeForRung } from '@/lib/grading'
 import { gameColourRung } from '@/lib/gameReport'
 import { getEventByName } from '@/lib/eventData'
-import { standardsLadder } from '@/lib/standardsLadder'
 import { NEUTRAL_ICON_TINT } from '@/lib/scoreColour'
-import type { GradePlayer } from '@/lib/playerGrades'
 import {
-  eventPlaces, inPool, ordinal, rankEntries, withBots,
-  type Bot, type BoardRow, type LiveEntry, type Pool,
+  eventPlaces, inPool, rankEntries,
+  type LiveEntry, type Pool,
 } from '@/lib/liveGameBoard'
 import { sportWDL } from './chrome'
 
@@ -40,21 +39,16 @@ const ME = '#F9B051'
 const RAINBOW = 'linear-gradient(90deg, var(--red), var(--amber), var(--pink), var(--purple), var(--blue), var(--green))'
 
 export default function GameLeaderboard({
-  entries, loaded, closed, events, results, divisionOf, currentPlayerId, bots, viewer,
+  entries, loaded, events, results, divisionOf, currentPlayerId,
 }: {
   /** Everyone's colour total, the viewer's own laid over. */
   entries: LiveEntry[]
   /** The board has answered at least once. */
   loaded: boolean
-  closed: boolean
   events: Ev[]
   results: Row[]
   divisionOf: (playerId: string) => string | null
   currentPlayerId: string | null
-  /** The viewer's goals (lib/liveGameBoard.ts botsFor). */
-  bots: Bot[]
-  /** For a colour bot's target on each event, on the viewer's own list. */
-  viewer: { player: GradePlayer | null; bodyweightKg: number | null }
 }) {
   const [pool, setPool] = useState<Pool | 'all'>('all')
   const [openEvent, setOpenEvent] = useState<string | null>(null)
@@ -62,10 +56,7 @@ export default function GameLeaderboard({
 
   const ranked = useMemo(() => rankEntries(inPool(entries, p)), [entries, p])
   const podium = ranked.filter(r => r.place <= 3).slice(0, 3)
-  const rest: BoardRow[] = useMemo(() => {
-    const onPodium = new Set(podium.map(r => r.playerId))
-    return withBots(ranked, bots).filter(r => r.kind === 'bot' || !onPodium.has(r.playerId))
-  }, [ranked, bots, podium])
+  const rest = ranked.slice(podium.length)
 
   const ordered = useMemo(() => [...events].sort((a, b) => a.domain_number - b.domain_number || a.display_order - b.display_order), [events])
 
@@ -101,16 +92,8 @@ export default function GameLeaderboard({
 
       {rest.length > 0 && (
         <ol aria-label="The field" style={{ listStyle: 'none', margin: '0 0 24px', padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {rest.map(r => r.kind === 'bot'
-            ? <BotRow key={`bot-${r.key}`} bot={r} />
-            : <FieldRow key={r.playerId} entry={r} mine={r.playerId === currentPlayerId} showDivision={p == null} />)}
+          {rest.map(r => <FieldRow key={r.playerId} entry={r} mine={r.playerId === currentPlayerId} showDivision={p == null} />)}
         </ol>
-      )}
-
-      {!closed && ranked.length > 0 && (
-        <p style={{ color: 'var(--grey)', fontSize: 12.5, margin: '-12px 0 20px', lineHeight: 1.45 }}>
-          Live game colours, scaled for age and sex. A game against someone counts at its win, draw or loss until the game closes.
-        </p>
       )}
 
       <div style={{ fontFamily: 'var(--font-label)', fontSize: 12, color: 'var(--grey)', letterSpacing: '0.14em', textTransform: 'uppercase', margin: '4px 0 10px' }}>
@@ -125,11 +108,6 @@ export default function GameLeaderboard({
         const sport = evData?.inputMode === 'sport'
         const scoreOf = (playerId: string, label: string) =>
           sport ? sportWDL(rows.filter(r => r.player_id === playerId)) : label
-        const targets = evData && viewer.player
-          ? bots.filter(b => b.key !== 'best').map(b => ({
-              bot: b, label: standardsLadder(evData, viewer.player!, viewer.bodyweightKg).find(l => l.rung === b.rung)?.label ?? null,
-            })).filter(t => t.label)
-          : []
         return (
           <div key={ev.id} style={{ marginBottom: 8 }}>
             <button type="button" className="press" aria-expanded={open} onClick={() => setOpenEvent(open ? null : ev.id)} style={{
@@ -179,18 +157,6 @@ export default function GameLeaderboard({
                     </div>
                   )
                 })}
-                {targets.length > 0 && (
-                  <div style={{ borderTop: '1px dashed var(--border-strong)', marginTop: 6, paddingTop: 6 }}>
-                    {targets.map(t => (
-                      <div key={t.bot.key} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '6px 6px', color: 'var(--grey)' }}>
-                        <BotMark rung={t.bot.rung} />
-                        <div style={{ flex: 1, minWidth: 0, fontSize: 13.5 }}>{t.bot.label}</div>
-                        <div style={{ fontFamily: 'var(--font-label)', fontSize: 13, color: 'var(--grey-light)', textAlign: 'right' }}>{t.label}</div>
-                      </div>
-                    ))}
-                    <div style={{ fontSize: 12, color: 'var(--grey)', padding: '2px 6px 0' }}>Your own targets, on your list.</div>
-                  </div>
-                )}
               </div>
             )}
           </div>
@@ -255,35 +221,6 @@ function FieldRow({ entry, mine, showDivision }: { entry: LiveEntry & { place: n
         <ColourOf total={entry.total} />
       </div>
     </li>
-  )
-}
-
-function BotRow({ bot }: { bot: Bot & { wouldPlace: number } }) {
-  return (
-    <li aria-label={`${bot.label}, would be ${ordinal(bot.wouldPlace)}`} style={{
-      display: 'flex', alignItems: 'center', gap: 10, padding: '8px 12px', borderRadius: 'var(--radius-md)',
-      border: '1px dashed var(--border-strong)', color: 'var(--grey)',
-    }}>
-      <BotMark rung={bot.rung} />
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 13.5, color: 'var(--grey-light)' }}>{bot.label}</div>
-        <div style={{ fontFamily: 'var(--font-label)', fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
-          Beat it · would be {ordinal(bot.wouldPlace)}
-        </div>
-      </div>
-    </li>
-  )
-}
-
-/** A bot's marker: its colour in a dashed ring, never a place number. */
-function BotMark({ rung }: { rung: number }) {
-  return (
-    <span aria-hidden style={{
-      width: 26, height: 26, borderRadius: '50%', flexShrink: 0, border: '1px dashed var(--border-strong)',
-      display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-    }}>
-      <GradeDot grade={gradeForRung(rung)} size={12} />
-    </span>
   )
 }
 

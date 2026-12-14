@@ -2,6 +2,12 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.77.1.0] - 2026-12-14
+
+### Changed
+- **The game banner's first two columns** (Tāne, 14 Dec 2026). COLOURS: this game's colour, then your best and worst event so far, each with its colour (a circle, no numbers). PLACEMENT: your place overall, then your place in your division on its own line ("10th/11", "Women's").
+- **The game's leaderboard is podium, field and events only.** The bots and the notes under the field are gone, and so are the bot targets inside each event (`botsFor` and `withBots` removed from `lib/liveGameBoard.ts`; in git history if wanted back).
+
 ## [0.77.0.1] - 2026-12-14
 
 ### Fixed
