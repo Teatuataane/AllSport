@@ -5,10 +5,15 @@ import { createClient, getSessionUser } from '@/lib/supabase-browser'
 import { ACTIVE_PLAYER_KEY, useActivePlayer, forgetSavedPlayer } from '@/lib/useActivePlayer'
 import Link from 'next/link'
 import HonoursCard from '@/components/HonoursCard'
+import AvatarPicker from '@/components/AvatarPicker'
+import PlayerAvatar from '@/components/Avatar'
+import { useAvatarPhotos } from '@/lib/usePlayerAvatars'
+import { parseIcon, photoAllowed } from '@/lib/avatar'
+import { removeAvatarPhoto } from '@/lib/avatarData'
+import { nzYear } from '@/lib/seasonYear'
 
 const supabase = createClient()
 
-const PLAYER_ICONS = ['🏋️', '🤸', '🏃', '🚴', '🤼', '🏊', '🎯', '🏹', '⚽', '🏀', '🎾', '🏐', '🦅', '🐯', '🦁', '🦊', '🐺', '🦋', '🐬', '🐉']
 
 // A junior turns 16 or under THIS year: the one age per year the colour
 // standards use, and the rule /register and the daily roll-up to Men's or
@@ -29,6 +34,8 @@ type ProfilePlayer = {
   division: string | null
   date_of_birth: string | null
   icon: string | null
+  parent_id?: string | null
+  is_guest?: boolean | null
   role?: string | null
   city?: string | null
   gender?: string | null
@@ -42,6 +49,7 @@ export default function ProfilePage() {
   const router = useRouter()
 
   const [userId, setUserId] = useState<string | null>(null)
+  const photos = useAvatarPhotos()
   const [player, setPlayer] = useState<ProfilePlayer | null>(null)
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
@@ -230,6 +238,12 @@ export default function ProfilePage() {
   const handleErase = async () => {
     if (!userId) return
     setErasing(true); setEraseError('')
+    // Photos first (v0.78.0.0): SQL cannot delete a Storage file, so the
+    // files go through the Storage API while this login still exists. Yours
+    // and each child's; a child never has one, but an old upload may linger.
+    for (const id of [userId, ...familyMembers.map(m => m.id)]) {
+      await removeAvatarPhoto(supabase, id).catch(() => {})
+    }
     // The RPC derives its target from auth.uid(); passing null means "me".
     const { error } = await supabase.rpc('delete_my_account', { p_player_id: null })
     if (error) {
@@ -304,8 +318,6 @@ export default function ProfilePage() {
     </div>
   )
 
-  // Neutral since taniwha retired: a player's colours live on HOME (components/GradesCard).
-  const gradeBorder = '#888888'
   const displayName = form.display_name || form.username || player.full_name || '?'
 
   return (
@@ -332,68 +344,17 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* ── Icon picker ────────────────────────────────────────────────────── */}
-        <div style={{
-          background: '#111', border: '1px solid #1e1e1e',
-          borderRadius: '16px', padding: '22px', marginBottom: '16px',
-        }}>
-          {/* Current icon preview */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '18px', marginBottom: '18px' }}>
-            <div style={{
-              width: '64px', height: '64px', borderRadius: '16px',
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '34px', background: '#1a1a1a',
-              border: `2px solid ${gradeBorder}44`,
-            }}>
-              {form.icon || (
-                <span style={{ fontFamily: 'var(--font-display)', fontSize: '28px', color: gradeBorder }}>
-                  {displayName[0].toUpperCase()}
-                </span>
-              )}
-            </div>
-            <div>
-              <div style={{ fontFamily: 'var(--font-display)', fontSize: '20px', letterSpacing: '0.04em' }}>
-                {displayName}
-              </div>
-              <div style={{
-                fontSize: '11px', color: '#555',
-                fontFamily: 'var(--font-label)', letterSpacing: '0.08em',
-              }}>
-                {player.division}
-              </div>
-              {form.icon && (
-                <button onClick={() => setForm(f => ({ ...f, icon: '' }))} style={{
-                  marginTop: '4px', background: 'none', border: 'none', cursor: 'pointer',
-                  color: '#555', fontSize: '11px', fontFamily: 'var(--font-label)',
-                  letterSpacing: '0.05em', padding: 0,
-                }}>
-                  Remove icon
-                </button>
-              )}
-            </div>
-          </div>
-
-          <div style={{ fontSize: '11px', color: '#555', fontFamily: 'var(--font-label)', letterSpacing: '0.1em', marginBottom: '10px' }}>
-            CHOOSE YOUR ICON
-          </div>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(5, 1fr)', gap: '8px' }}>
-            {PLAYER_ICONS.map(icon => (
-              <button
-                key={icon}
-                onClick={() => setForm(f => ({ ...f, icon: f.icon === icon ? '' : icon }))}
-                style={{
-                  background: form.icon === icon ? '#1a1a2e' : '#0a0a0a',
-                  border: form.icon === icon ? '2px solid #2371BB' : '2px solid #222',
-                  borderRadius: '10px', padding: '10px', fontSize: '24px',
-                  cursor: 'pointer', transition: 'all 0.15s', lineHeight: 1,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}
-              >
-                {icon}
-              </button>
-            ))}
-          </div>
-        </div>
+        {/* ── Photo or icon (v0.78.0.0) ───────────────────────────────────── */}
+        <AvatarPicker
+          playerId={player.id}
+          name={displayName}
+          icon={parseIcon(form.icon) ? form.icon : null}
+          photoAllowed={photoAllowed(player, nzYear())}
+          onIcon={icon => {
+            setForm(f => ({ ...f, icon: icon ?? '' }))
+            setPlayer(p => p && ({ ...p, icon }))
+          }}
+        />
 
         {/* ── Honours: each year's colour, games and PRs, kept for good ─────── */}
         <HonoursCard playerId={player.id} />
@@ -522,18 +483,7 @@ export default function ProfilePage() {
               textAlign: 'left' as const,
             }}
           >
-            <div style={{
-              width: '36px', height: '36px', borderRadius: '9px', flexShrink: 0,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-              fontSize: '20px', background: '#111',
-              border: `1px solid ${gradeBorder}44`,
-            }}>
-              {form.icon || (
-                <span style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: gradeBorder }}>
-                  {displayName[0].toUpperCase()}
-                </span>
-              )}
-            </div>
+            <PlayerAvatar photo={photos.get(player.id) ?? null} icon={form.icon || null} name={displayName} size={36} />
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#fff' }}>
                 {displayName}
@@ -570,17 +520,7 @@ export default function ProfilePage() {
                     textAlign: 'left' as const,
                   }}
                 >
-                  <div style={{
-                    width: '36px', height: '36px', borderRadius: '9px', flexShrink: 0,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: '20px', background: '#111', border: '1px solid #2a2a2a',
-                  }}>
-                    {m.icon || (
-                      <span style={{ fontFamily: 'var(--font-display)', fontSize: '16px', color: '#555' }}>
-                        {mName[0].toUpperCase()}
-                      </span>
-                    )}
-                  </div>
+                  <PlayerAvatar photo={photos.get(m.id) ?? null} icon={m.icon} name={mName} size={36} />
                   <div style={{ flex: 1 }}>
                     <div style={{ fontSize: '14px', fontWeight: 'bold', color: '#fff' }}>{mName}</div>
                     <div style={{ fontSize: '11px', color: '#555', marginTop: '1px', fontFamily: 'var(--font-label)' }}>

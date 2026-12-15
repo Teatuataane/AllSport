@@ -4271,3 +4271,13 @@ Noticed while building v0.77.0.0: the page worked out whose swaps, colour profil
 
 Tāne, after seeing v0.77.0.0: the banner's first column is COLOURS (the game colour, then the best and worst event so far with their colours) and the second PLACEMENT (overall, then the division as its own line). "Overall colour" was read as this game's colour, since the banner is about the game; best and worst count only events with a score, ties to the first in domain order, and one event played shows only a best (`bestAndWorst` in `lib/liveGameBoard.ts`). On the leaderboard the podium and the expandable events stay; the bots and the notes under the field cluttered it and came out, with the bot targets inside events, so the bot code went too.
 
+
+## Profile pictures (v0.78.0.0, 15 Dec 2026)
+
+From a strategy session on growing game size (games average about 3 players): Tāne wants a "bring a friend" badge later, and profile pictures first. Grilled the same day. Decisions: a photo or an AllSport icon (the 20 emoji go: no emoji in the UI); juniors pick an icon only and no junior photo is ever stored; photos are public like names; nobody approves a photo first, a head Kaiwhakawā takes a bad one down; the phone crops to a 256px square JPEG.
+
+Design: the icon reuses `players.icon` (already in `players_public`, so no view change and no caller sweep), now `event:<domain>:<slug>` or `domain:<n>`; the domain number travels with the slug so a board never needs the roster to draw it. A photo is a file in the public `avatars` bucket plus one `player_avatars` row naming it; the row is the switch. Upload and row writes go through `avatar_photo_allowed` (self or child, not a junior or guest), deliberately not `can_log_for`, which would let a head upload for anyone. Removal adds a head (`avatar_remove_allowed`). No UPDATE policy on the bucket: a new photo is a new file name.
+
+Erasure: `storage.protect_delete` refuses a DELETE on `storage.objects` from SQL, so `delete_my_account` (redefined from its live `pg_proc` definition with one added step) deletes the row, and `/profile` removes the files through the Storage API first.
+
+Rehearsed 15 Dec 2026 in a rolled-back transaction on the live database, 17 checks: an adult uploads and saves the row; a row or upload for a junior, by an adult, the junior's parent or the junior, is refused (42501); another folder, a bad path or a row pointing at another player's file is refused; `anon` reads the row and cannot insert or execute the check; a head cannot upload for an adult but removes the row; erasure runs and removes the row.

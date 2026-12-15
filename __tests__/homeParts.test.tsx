@@ -21,33 +21,44 @@ const avatar = () => screen.getByRole('img') as HTMLElement
 
 describe('ColourAvatar', () => {
   it('has a plain label and white ink while the colour is still loading', () => {
-    render(<ColourAvatar rung={null} icon={null} initial="T" />)
+    render(<ColourAvatar rung={null} icon={null} name="Tāne" />)
     expect(avatar().getAttribute('aria-label')).toBe('Your avatar')
     expect(avatar().style.color).toBe('var(--white)')
     expect(avatar().textContent).toBe('T')
   })
 
   it('names Mā once loaded, still in white ink', () => {
-    render(<ColourAvatar rung={0} icon={null} initial="T" />)
+    render(<ColourAvatar rung={0} icon={null} name="Tāne" />)
     expect(avatar().getAttribute('aria-label')).toBe('Your avatar, overall colour Mā')
     expect(avatar().style.color).toBe('var(--white)')
   })
 
   it('rings a colour in its readable ink, the same one the card names it in', () => {
-    render(<ColourAvatar rung={2} icon={null} initial="R" />)
+    render(<ColourAvatar rung={2} icon={null} name="Rua" />)
     expect(avatar().getAttribute('aria-label')).toBe('Your avatar, overall colour Whero')
     // Whero's ink (#EE625D), not its raw hex, as gradeInk gives the card title.
     expect(avatar().style.color).toMatch(/#EE625D|rgb\(238, 98, 93\)/i)
   })
 
-  it('shows the icon instead of the initial when there is one', () => {
-    render(<ColourAvatar rung={3} icon="🏉" initial="R" />)
-    expect(avatar().textContent).toBe('🏉')
-    expect(avatar().style.fontSize).toBe('26px')
+  it('shows an AllSport icon instead of the initial when there is one', () => {
+    const { container } = render(<ColourAvatar rung={3} icon="domain:3" name="Rua" />)
+    expect(avatar().textContent).toBe('')
+    const mask = container.querySelector('span[aria-hidden]') as HTMLElement
+    expect(mask.style.maskImage || mask.style.webkitMaskImage).toContain('/domain-icons/power.png')
+  })
+
+  it('reads an old emoji icon as none, and shows the initial', () => {
+    render(<ColourAvatar rung={3} icon="🏉" name="Rua" />)
+    expect(avatar().textContent).toBe('R')
+  })
+
+  it('shows a photo over the icon', () => {
+    const { container } = render(<ColourAvatar rung={3} icon="domain:3" photo="https://x.supabase.co/storage/v1/object/public/avatars/a.jpg" name="Rua" />)
+    expect(container.querySelector('img')?.getAttribute('src')).toContain('/avatars/a.jpg')
   })
 
   it('paints Uenuku as a rainbow ring', () => {
-    render(<ColourAvatar rung={11} icon={null} initial="U" />)
+    render(<ColourAvatar rung={11} icon={null} name="Uru" />)
     expect(avatar().getAttribute('aria-label')).toBe('Your avatar, overall colour Uenuku')
     const bg = avatar().style.background
     // jsdom may drop a multi-layer background it cannot parse; when it keeps
@@ -58,7 +69,7 @@ describe('ColourAvatar', () => {
   })
 
   it('paints Taniwha with a white ring', () => {
-    render(<ColourAvatar rung={12} icon={null} initial="T" />)
+    render(<ColourAvatar rung={12} icon={null} name="Tāne" />)
     expect(avatar().dataset.ring).toBe('inverted')
     expect(avatar().getAttribute('aria-label')).toBe('Your avatar, overall colour Taniwha')
     expect(avatar().style.color).toMatch(/#ffffff|rgb\(255, 255, 255\)/i)

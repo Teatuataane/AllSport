@@ -2,6 +2,19 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.78.0.0] - 2026-12-15
+
+### Added
+- **Profile pictures** (Tāne, 15 Dec 2026). On `/profile` a player 17 or over can add a photo, or anyone can choose an AllSport icon (a domain, or any event's silhouette, in its domain colour). The picture shows on HOME (inside the colour ring), on the Season board's cards, on the game's leaderboard (podium and field) and in the family list on `/profile`. With neither, the initial shows as before.
+- **Juniors pick an icon only.** No junior photo is ever stored: the database refuses the upload and the row (`avatar_photo_allowed`), for the junior, a parent and a head alike. A child profile with no birth date counts as a junior.
+- **Photos are public and show at once; a head takes a bad one down** from the new Photos section of `/judge` (`app/components/PhotosPanel.tsx`), which lists every photo, newest first.
+- The phone crops a photo to the middle square, shrinks it to 256px and saves it as a JPEG before upload, which also strips its location and camera details (`lib/avatarImage.ts`). Each new photo is a new file name, so an old one cannot linger in a cache under the new link.
+- Migration `20261215004705_player_avatars.sql`: the public `avatars` bucket (JPEG, 300 KB), its upload and delete policies, the `player_avatars` table (one row per player naming the file, public read, RLS), and `delete_my_account` redefined from its live definition to delete the row. The app removes the files through the Storage API before erasure (SQL cannot delete a Storage file).
+
+### Changed
+- The 20 emoji on `/profile` are gone (no emoji in the UI). `players.icon` now holds `event:<domain>:<slug>` or `domain:<n>`; an old emoji reads as no icon, so those players show their initial until they choose again. `players_public` is unchanged.
+- `/privacy` says who may upload a photo, that it is public, and that it goes with the account.
+
 ## [0.77.1.0] - 2026-12-14
 
 ### Changed

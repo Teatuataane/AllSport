@@ -25,6 +25,7 @@ import { nextScheduledSession } from '@/lib/schedule'
 import { useActivePlayer, playerLabel } from '@/lib/useActivePlayer'
 import PlayerTabs, { ViewingAsBanner } from '@/components/PlayerTabs'
 import GradesCard from '@/components/GradesCard'
+import { useAvatarPhotos } from '@/lib/usePlayerAvatars'
 import { ColourAvatar, GameOnCard, TrainingOnCard, NextSessionLine, HomeLink } from '@/components/HomeParts'
 import { loadOpenTraining } from '@/lib/training'
 import { pollWhileVisible } from '@/lib/livePoll'
@@ -83,6 +84,8 @@ function DashboardInner() {
   const {
     loading: playerLoading, userId, self, familyMembers, activePlayerId, activePlayer,
   } = useActivePlayer()
+  // Profile pictures (v0.78.0.0): one read of every photo, shared with the boards.
+  const photos = useAvatarPhotos()
 
   // The fresh bundle. What the page draws (`household`, below) falls back to
   // this phone's saved copy until it lands.
@@ -490,7 +493,8 @@ function DashboardInner() {
           <ColourAvatar
             rung={overallRung}
             icon={activePlayer.icon}
-            initial={playerLabel(activePlayer).charAt(0).toUpperCase()}
+            photo={photos.get(activePlayer.id) ?? null}
+            name={playerLabel(activePlayer)}
           />
           <div style={{ flexGrow: 1, minWidth: 0 }}>
             <div style={{
