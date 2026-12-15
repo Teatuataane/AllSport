@@ -2,6 +2,11 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.78.1.2] - 2026-12-16
+
+### Fixed
+- **Season board cards line up again.** The picture sat to the right of the rank while everything under it was centred. It now heads the card's centred column, larger (64px), with the name under it, and the rank sits in the top corner.
+
 ## [0.78.1.1] - 2026-12-16
 
 ### Fixed
