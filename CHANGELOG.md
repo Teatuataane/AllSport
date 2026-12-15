@@ -2,6 +2,11 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.78.1.0] - 2026-12-16
+
+### Changed
+- **Tap your picture on HOME to change it** (Tāne, 16 Dec 2026). The avatar in the colour ring opens the picture section of `/profile` (`/profile#picture`). On a child's HOME it stays a plain picture, since `/profile` edits only the signed-in player.
+
 ## [0.78.0.0] - 2026-12-15
 
 ### Added

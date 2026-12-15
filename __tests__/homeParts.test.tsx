@@ -57,6 +57,18 @@ describe('ColourAvatar', () => {
     expect(container.querySelector('img')?.getAttribute('src')).toContain('/avatars/a.jpg')
   })
 
+  it('opens the picture settings when given a link (HOME)', () => {
+    render(<ColourAvatar rung={3} icon={null} name="Rua" href="/profile#picture" />)
+    const link = screen.getByRole('link', { name: 'Change your picture' })
+    expect(link.getAttribute('href')).toBe('/profile#picture')
+    expect(avatar().textContent).toBe('R')
+  })
+
+  it('is not a link without one', () => {
+    render(<ColourAvatar rung={3} icon={null} name="Rua" />)
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
   it('paints Uenuku as a rainbow ring', () => {
     render(<ColourAvatar rung={11} icon={null} name="Uru" />)
     expect(avatar().getAttribute('aria-label')).toBe('Your avatar, overall colour Uenuku')

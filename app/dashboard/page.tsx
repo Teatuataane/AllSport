@@ -495,6 +495,8 @@ function DashboardInner() {
             icon={activePlayer.icon}
             photo={photos.get(activePlayer.id) ?? null}
             name={playerLabel(activePlayer)}
+            // /profile edits the signed-in player only, so a child's HOME is not a link.
+            href={activePlayerId === userId ? '/profile#picture' : undefined}
           />
           <div style={{ flexGrow: 1, minWidth: 0 }}>
             <div style={{
