@@ -2,6 +2,11 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.78.1.1] - 2026-12-16
+
+### Fixed
+- **Icon names showing as text.** The family tabs at the top of HOME and the Kaiwhakawā's player list printed a chosen icon's stored name (such as "event:1:pause-squat") where the old emoji used to go. Both now draw the picture: the photo, the icon, or the initial. A test refuses printing an icon value as text again.
+
 ## [0.78.1.0] - 2026-12-16
 
 ### Changed
