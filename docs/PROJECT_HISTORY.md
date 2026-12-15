@@ -4281,3 +4281,5 @@ Design: the icon reuses `players.icon` (already in `players_public`, so no view 
 Erasure: `storage.protect_delete` refuses a DELETE on `storage.objects` from SQL, so `delete_my_account` (redefined from its live `pg_proc` definition with one added step) deletes the row, and `/profile` removes the files through the Storage API first.
 
 Rehearsed 15 Dec 2026 in a rolled-back transaction on the live database, 17 checks: an adult uploads and saves the row; a row or upload for a junior, by an adult, the junior's parent or the junior, is refused (42501); another folder, a bad path or a row pointing at another player's file is refused; `anon` reads the row and cannot insert or execute the check; a head cannot upload for an adult but removes the row; erasure runs and removes the row.
+
+PR #266 merged and deployed 16 Dec 2026. The migration was then applied from a clean `main` worktree by `supabase db query --linked -f` plus the ledger row, and the same 17 checks were run against the live objects in a rolled-back transaction: all pass. A real signed-out call to `/rest/v1/player_avatars` answers 200 with `[]` (it was 404 before) and a signed-out insert answers 401.

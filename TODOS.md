@@ -1,6 +1,6 @@
 # AllSport — TODOS
 
-## Open: profile pictures (v0.78.0.0)
+## Open: profile pictures (v0.78.0.0, migration applied 16 Dec 2026)
 
 - **A parent cannot yet choose a child's icon.** `/profile` edits only the signed-in player; the database already allows a parent (`players_update_child`). Add the picker to each child row if Tāne wants it.
 - **Check on a real phone after deploy:** add a photo, change it, remove it; a junior sees no photo button; a head takes one down from `/judge`.
