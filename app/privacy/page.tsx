@@ -9,7 +9,7 @@ export const metadata = {
 }
 
 // Last substantive review of this page. Update whenever the content changes.
-const LAST_UPDATED = '24 November 2026'
+const LAST_UPDATED = '15 December 2026'
 
 // Role address, not a personal one: this is published on a public page, it is
 // the Privacy Act contact of record, and it has to outlive whoever is currently
@@ -65,9 +65,9 @@ const accountData: Row[] = [
     who: 'Public. Anyone visiting the site can see it.',
   },
   {
-    what: 'Profile icon',
-    why: 'A picture next to your name. Chosen from a fixed set — you cannot upload a photo.',
-    who: 'Public.',
+    what: 'Profile photo or icon',
+    why: 'A picture next to your name. Players 17 and over may upload a photo; anyone may choose an AllSport icon instead. Your phone shrinks a photo to a small square and strips its location and camera details before it is sent.',
+    who: 'Public. Anyone visiting the site can see it. A head kaiwhakawā can take a photo down, you can remove or replace it at any time, and it is deleted when you erase your account.',
   },
 ]
 
@@ -449,6 +449,10 @@ export default function PrivacyPolicy() {
               may they do the wellbeing check-in. Until a parent says yes, a junior is not shown the check-in.
               Without the first yes, anything we give a school leaves the junior&apos;s name out. A parent can
               change either answer at any time by emailing {CONTACT_EMAIL}.
+            </p>
+            <p className="privacy-p">
+              Juniors cannot have a profile photo. They, or a parent, may choose an AllSport icon instead. We
+              never store a photo of a junior: the database refuses one.
             </p>
             <p className="privacy-p">
               Juniors are asked for a bodyweight, the same as everyone else, and the same as everyone else it

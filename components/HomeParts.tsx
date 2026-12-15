@@ -10,6 +10,7 @@ import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { gradeForRung, gradeAccent } from '@/lib/grading'
 import { RAINBOW_CONIC } from '@/lib/domainColours'
+import { AvatarFace } from '@/components/Avatar'
 import type { nextScheduledSession } from '@/lib/schedule'
 
 function SectionLabel({ children }: { children: ReactNode }) {
@@ -28,7 +29,7 @@ function SectionLabel({ children }: { children: ReactNode }) {
  * badge. Uenuku is a rainbow ring, Taniwha black with a white ring, Mā (and
  * still loading) a plain grey ring.
  */
-export function ColourAvatar({ rung, icon, initial }: { rung: number | null; icon: string | null; initial: string }) {
+export function ColourAvatar({ rung, icon, photo = null, name }: { rung: number | null; icon: string | null; photo?: string | null; name: string }) {
   const g = gradeForRung(rung ?? 0)
   const ring = rung == null || g.rung === 0 ? '#555555' : gradeAccent(g)
   const fill = g.inverted ? '#000' : `${ring}1a`
@@ -54,12 +55,12 @@ export function ColourAvatar({ rung, icon, initial }: { rung: number | null; ico
             ? `${g.metal.tint} padding-box, linear-gradient(var(--dark), var(--dark)) padding-box, ${g.metal.sheen} border-box`
             : `linear-gradient(${fill}, ${fill}) padding-box, linear-gradient(var(--dark), var(--dark)) padding-box, linear-gradient(${ring}, ${ring}) border-box`,
         boxShadow: `0 0 0 4px ${ring}1c`,
-        fontSize: icon ? 26 : 28,
-        fontFamily: icon ? undefined : 'var(--font-display)',
+        overflow: 'hidden',
         color: g.rung === 0 ? 'var(--white)' : ring,
       }}
     >
-      {icon || initial}
+      {/* A photo, an AllSport icon, or the initial in the ring's colour (v0.78.0.0). */}
+      <AvatarFace photo={photo} icon={icon} name={name} size={52} initialColor={g.rung === 0 ? 'var(--white)' : ring} />
     </div>
   )
 }

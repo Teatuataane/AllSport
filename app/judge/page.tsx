@@ -10,6 +10,7 @@ import Link from 'next/link'
 import { isHead, isKaiarahi, LEVEL_NAME, type KaiarahiLevel } from '@/lib/kaiarahi'
 import { loadOwnLevel } from '@/lib/kaiarahiData'
 import KaiarahiAdmin from '@/app/components/KaiarahiAdmin'
+import PhotosPanel from '@/app/components/PhotosPanel'
 import RosterPanel from '@/app/components/RosterPanel'
 import TimesheetsPanel from '@/app/components/TimesheetsPanel'
 import ScorecardPanel from '@/app/components/ScorecardPanel'
@@ -91,6 +92,7 @@ export default function JudgePage() {
             <ReportsPanel />
             <WeeklyGamesAdmin judgeId={player.id} isHead />
             <KaiarahiAdmin />
+            <PhotosPanel />
             <WellbeingReport />
             <ActivityReport />
           </>

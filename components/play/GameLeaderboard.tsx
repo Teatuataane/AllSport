@@ -23,6 +23,8 @@ import {
   type LiveEntry, type Pool,
 } from '@/lib/liveGameBoard'
 import { sportWDL } from './chrome'
+import PlayerAvatar from '@/components/Avatar'
+import { usePlayerAvatars, type AvatarLook } from '@/lib/usePlayerAvatars'
 
 type Ev = { id: string; event_name: string; event_slug: string; domain_number: number; domain_name: string; display_order: number }
 type Row = { player_id: string | null; player_name: string; event_id: string; raw_score: number; score_label: string }
@@ -55,6 +57,8 @@ export default function GameLeaderboard({
   const p = pool === 'all' ? null : pool
 
   const ranked = useMemo(() => rankEntries(inPool(entries, p)), [entries, p])
+  // Photos and icons (v0.78.0.0): everyone in the game, read once.
+  const lookOf = usePlayerAvatars(entries.map(e => e.playerId))
   const podium = ranked.filter(r => r.place <= 3).slice(0, 3)
   const rest = ranked.slice(podium.length)
 
@@ -85,14 +89,14 @@ export default function GameLeaderboard({
           display: 'grid', gridTemplateColumns: `repeat(${Math.max(podium.length, 1)}, minmax(0, 1fr))`, gap: 8, alignItems: 'end',
         }}>
           {podiumOrder(podium).map(r => (
-            <PodiumCard key={r.playerId} entry={r} mine={r.playerId === currentPlayerId} showDivision={p == null} />
+            <PodiumCard key={r.playerId} entry={r} look={lookOf(r.playerId)} mine={r.playerId === currentPlayerId} showDivision={p == null} />
           ))}
         </ol>
       )}
 
       {rest.length > 0 && (
         <ol aria-label="The field" style={{ listStyle: 'none', margin: '0 0 24px', padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-          {rest.map(r => <FieldRow key={r.playerId} entry={r} mine={r.playerId === currentPlayerId} showDivision={p == null} />)}
+          {rest.map(r => <FieldRow key={r.playerId} entry={r} look={lookOf(r.playerId)} mine={r.playerId === currentPlayerId} showDivision={p == null} />)}
         </ol>
       )}
 
@@ -181,7 +185,7 @@ function ColourOf({ total }: { total: number }) {
   )
 }
 
-function PodiumCard({ entry, mine, showDivision }: { entry: LiveEntry & { place: number }; mine: boolean; showDivision: boolean }) {
+function PodiumCard({ entry, look, mine, showDivision }: { entry: LiveEntry & { place: number }; look: AvatarLook; mine: boolean; showDivision: boolean }) {
   const medal = MEDAL[entry.place]
   const tall = entry.place === 1
   return (
@@ -192,6 +196,9 @@ function PodiumCard({ entry, mine, showDivision }: { entry: LiveEntry & { place:
     }}>
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: entry.place === 1 ? RAINBOW : medal ?? 'var(--border)' }} />
       <div style={{ fontFamily: 'var(--font-display)', fontSize: tall ? 44 : 36, lineHeight: 1, color: medal ?? 'var(--grey)' }}>{entry.place}</div>
+      <div style={{ display: 'flex', justifyContent: 'center', marginTop: 6 }}>
+        <PlayerAvatar photo={look.photo} icon={look.icon} name={entry.name} size={tall ? 48 : 40} ring={mine ? ME : medal ?? '#2a2a2a'} />
+      </div>
       <div style={{ fontFamily: 'var(--font-display)', fontSize: 18, letterSpacing: '0.02em', marginTop: 6, lineHeight: 1.05, color: 'var(--white)', overflowWrap: 'anywhere' }}>
         {entry.name}
       </div>
@@ -206,13 +213,14 @@ function PodiumCard({ entry, mine, showDivision }: { entry: LiveEntry & { place:
   )
 }
 
-function FieldRow({ entry, mine, showDivision }: { entry: LiveEntry & { place: number }; mine: boolean; showDivision: boolean }) {
+function FieldRow({ entry, look, mine, showDivision }: { entry: LiveEntry & { place: number }; look: AvatarLook; mine: boolean; showDivision: boolean }) {
   return (
     <li style={{
       display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', borderRadius: 'var(--radius-md)',
       background: mine ? '#14100a' : 'var(--surface)', border: `1px solid ${mine ? ME : 'var(--border)'}`,
     }}>
       <PlaceDot place={entry.place} />
+      <PlayerAvatar photo={look.photo} icon={look.icon} name={entry.name} size={34} ring={mine ? ME : '#2a2a2a'} />
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 14, color: mine ? ME : 'var(--white)', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
           {entry.name}

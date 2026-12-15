@@ -1,5 +1,11 @@
 # AllSport — TODOS
 
+## Open: profile pictures (v0.78.0.0)
+
+- **A parent cannot yet choose a child's icon.** `/profile` edits only the signed-in player; the database already allows a parent (`players_update_child`). Add the picker to each child row if Tāne wants it.
+- **Check on a real phone after deploy:** add a photo, change it, remove it; a junior sees no photo button; a head takes one down from `/judge`.
+- Old emoji icons now read as none (the initial shows). Clearing them in the database is optional.
+
 ## ✅ Done
 
 - **Age is not a division; age allowance by domain** (v0.42.0.0 and v0.43.0.0, 20 to 21 Oct 2026). Masters and Grandmaster folded into Men's and Women's; per domain table approved by Tāne; under 12s share the boys' list. Migrations applied 20 Oct; PR #203 merged 21 Oct, no migration.

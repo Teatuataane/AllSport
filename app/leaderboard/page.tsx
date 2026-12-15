@@ -51,6 +51,8 @@ import { liveOnly } from '@/lib/liveGames'
 import { RAINBOW, DOMAIN_COLORS } from '@/lib/domainColours'
 import { GradeDot } from '@/components/GradeDot'
 import DomainIcon from '@/components/DomainIcon'
+import PlayerAvatar from '@/components/Avatar'
+import { useAvatarPhotos, type AvatarLook } from '@/lib/usePlayerAvatars'
 
 // Literal, not derived from EVENTS: importing lib/eventData.ts would ship the
 // how-to prose for every event to a page that needs ten names.
@@ -103,6 +105,8 @@ type RosterPlayer = {
   division: string | null
   is_guest: boolean | null
   is_active: boolean | null
+  /** An AllSport icon ('event:…' or 'domain:…'), v0.78.0.0. Absent in an older saved copy. */
+  icon?: string | null
 }
 
 type BoardRow = ColourStanding
@@ -235,13 +239,16 @@ function BestGame({ rung }: { rung: number }) {
 }
 
 /** One player's card: rank, name, colour, division, best game as a colour, best and worst domain. No other numbers. */
-function Card({ p, showDivision, mine, rungs }: { p: BoardRow; showDivision: boolean; mine: boolean; rungs: number[] }) {
+function Card({ p, look, showDivision, mine, rungs }: { p: BoardRow; look: AvatarLook; showDivision: boolean; mine: boolean; rungs: number[] }) {
   const medal = MEDAL[p.rank]
   return (
     <li className="lb-card" data-me={mine || undefined}
       style={{ borderColor: mine ? '#F9B051' : medal ? `${medal}55` : '#1e1e1e', background: mine ? '#14100a' : undefined }}>
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: p.rank === 1 ? RAINBOW : medal ?? '#1e1e1e' }} />
-      <div className="lb-card-rank" style={{ color: medal ?? '#555' }}>{p.rank}</div>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+        <div className="lb-card-rank" style={{ color: medal ?? '#555' }}>{p.rank}</div>
+        <PlayerAvatar photo={look.photo} icon={look.icon} name={p.name} size={44} ring={mine ? '#F9B051' : medal ?? '#2a2a2a'} />
+      </div>
       <div className="lb-card-name">{p.name}</div>
       <div className="lb-card-tags">
         <ColourChip rung={p.overall} />
@@ -259,7 +266,7 @@ function Card({ p, showDivision, mine, rungs }: { p: BoardRow; showDivision: boo
  * desktop; a phone swipes. The visitor's own card is ringed in orange, a
  * "Me" button scrolls to it, and below the hundred it is added at the end.
  */
-function ColourStrip({ rows, showDivision, myId, rungsOf }: { rows: BoardRow[]; showDivision: boolean; myId: string | null; rungsOf: (id: string) => number[] }) {
+function ColourStrip({ rows, showDivision, myId, rungsOf, lookOf }: { rows: BoardRow[]; showDivision: boolean; myId: string | null; rungsOf: (id: string) => number[]; lookOf: (id: string) => AvatarLook }) {
   const ref = useRef<HTMLOListElement>(null)
   const shown = rows.slice(0, MORE)
   const me = myId ? rows.find(r => r.playerId === myId) : undefined
@@ -275,7 +282,7 @@ function ColourStrip({ rows, showDivision, myId, rungsOf }: { rows: BoardRow[]; 
     const card = el?.querySelector<HTMLElement>('[data-me]')
     if (el && card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 8, behavior: smooth() })
   }
-  const card = (p: BoardRow) => <Card key={p.playerId} p={p} showDivision={showDivision} mine={p.playerId === myId} rungs={rungsOf(p.playerId)} />
+  const card = (p: BoardRow) => <Card key={p.playerId} p={p} look={lookOf(p.playerId)} showDivision={showDivision} mine={p.playerId === myId} rungs={rungsOf(p.playerId)} />
   return (
     <div className="lb-strip-wrap">
       <ol ref={ref} className="lb-strip" aria-label="Season colour board">
@@ -361,7 +368,7 @@ export default function LeaderboardPage() {
           .from('grade_awards').select('player_id, domain_number, rung, season_year')
           .order('player_id').order('domain_number').order('rung').order('season_year')
           .range(from, to)),
-        supabase.from('players_public').select('id, display_name, username, division, is_guest, is_active'),
+        supabase.from('players_public').select('id, display_name, username, division, is_guest, is_active, icon'),
         supabase.from('player_domain_colours').select('player_id, domain_rungs, updated_at'),
         loadSeasonGames(supabase, seasonYear),
         // That YEAR's official games, which cap the overall colour
@@ -440,6 +447,11 @@ export default function LeaderboardPage() {
   // colours, but only once recomputed this year (a row from last year is last
   // year's colours until the player's next recheck). A past year: the colours
   // conferred in it.
+  // Photos and icons (v0.78.0.0): icons come with the roster, photos in one read.
+  const photos = useAvatarPhotos()
+  const iconOf = useMemo(() => new Map(roster.map(r => [r.id, r.icon ?? null])), [roster])
+  const lookOf = (id: string): AvatarLook => ({ photo: photos.get(id) ?? null, icon: iconOf.get(id) ?? null })
+
   const rungsOf = (id: string): number[] => {
     const dc = seasonYear === thisYear ? domainColours.get(id) : undefined
     if (dc && (!dc.updated_at || nzYear(dc.updated_at) === thisYear)) return dc.domain_rungs
@@ -565,7 +577,7 @@ export default function LeaderboardPage() {
               {seasonFailed ? 'Could not load the season. Refresh to try again.' : `No ${seasonYear} games yet`}
             </div>
           ) : (
-            <ColourStrip key={`${seasonYear}-${activeTab}`} rows={rows} showDivision={tab.division == null} myId={activePlayerId} rungsOf={rungsOf} />
+            <ColourStrip key={`${seasonYear}-${activeTab}`} rows={rows} showDivision={tab.division == null} myId={activePlayerId} rungsOf={rungsOf} lookOf={lookOf} />
           )}
 
           <h3 className="lb-h3" style={{ marginTop: 56 }}>Event records</h3>
