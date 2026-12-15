@@ -20,6 +20,8 @@ import { gradeForRung, overallRung } from '@/lib/grading'
 import { loadGameCounts } from '@/lib/gameCounts'
 import { loadAwardRows, heldInYear } from '@/lib/yearColours'
 import { nzYear } from '@/lib/seasonYear'
+import { AvatarFace } from '@/components/Avatar'
+import { useAvatarPhotos } from '@/lib/usePlayerAvatars'
 import {
   useActivePlayer, playerLabel, type ActivePlayerRow,
 } from '@/lib/useActivePlayer'
@@ -66,10 +68,11 @@ async function loadAccents(ids: string[]): Promise<Map<string, string>> {
   return new Map(accentCache)
 }
 
-function Avatar({ player, active, accent }: {
+function Avatar({ player, active, accent, photo }: {
   player: ActivePlayerRow
   active: boolean
   accent: string
+  photo: string | null
 }) {
   const label = playerLabel(player)
   return (
@@ -78,12 +81,10 @@ function Avatar({ player, active, accent }: {
       background: active ? `${accent}22` : '#1a1a1a',
       border: `1px solid ${active ? `${accent}66` : '#2a2a2a'}`,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      fontSize: player.icon ? 13 : 12,
-      fontFamily: player.icon ? undefined : 'var(--font-display)',
-      color: active ? accent : '#666666',
-      lineHeight: 1,
+      overflow: 'hidden',
     }}>
-      {player.icon || label.charAt(0).toUpperCase()}
+      {/* Since v0.78.0.0 players.icon is 'event:…' or 'domain:…', never text to print. */}
+      <AvatarFace photo={photo} icon={player.icon} name={label} size={24} initialColor={active ? accent : '#666666'} />
     </div>
   )
 }
@@ -91,6 +92,7 @@ function Avatar({ player, active, accent }: {
 export default function PlayerTabs() {
   const { familyMembers, self, activePlayerId, hasFamily, setActivePlayer } = useActivePlayer()
   const [accents, setAccents] = useState<Map<string, string>>(new Map())
+  const photos = useAvatarPhotos()
 
   const roster: ActivePlayerRow[] = self ? [self, ...familyMembers] : familyMembers
 
@@ -132,7 +134,7 @@ export default function PlayerTabs() {
                   WebkitTapHighlightColor: 'transparent',
                 }}
               >
-                <Avatar player={p} active={active} accent={accent} />
+                <Avatar player={p} active={active} accent={accent} photo={photos.get(p.id) ?? null} />
                 <span style={{
                   fontFamily: 'var(--font-label)', textTransform: 'uppercase',
                   letterSpacing: '0.06em', fontWeight: 600, fontSize: 14,

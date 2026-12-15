@@ -18,6 +18,8 @@ import { loadMyGamePlaces } from '@/lib/loadGamePlace'
 import { GradeDot } from '@/components/GradeDot'
 import TrainingTab from '@/app/components/TrainingTab'
 import Countdown from '@/components/Countdown'
+import { AvatarFace } from '@/components/Avatar'
+import { useAvatarPhotos } from '@/lib/usePlayerAvatars'
 
 type Session = {
   id: string
@@ -101,6 +103,7 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
 
   // Tab + Players state
   const [judgeTab, setJudgeTab] = useState<'sessions' | 'votes' | 'players' | 'grades' | 'training'>('sessions')
+  const photos = useAvatarPhotos()
   const [playersList, setPlayersList] = useState<{ id: string; name: string; division: string; sessions: number; icon: string | null; overall: number | null; domainsHeld: number }[]>([])
   const [playersLoading, setPlayersLoading] = useState(false)
   // Standing colour watchlist — who is close to their next colour, so a
@@ -1252,10 +1255,9 @@ export default function JudgeCard({ isHead, playerId }: JudgeCardProps) {
                       <div style={{
                         width: '26px', height: '26px', borderRadius: '50%', flexShrink: 0,
                         background: '#1e1e1e', display: 'flex', alignItems: 'center',
-                        justifyContent: 'center', fontSize: p.icon ? '14px' : '11px',
-                        color: '#888', fontWeight: 700, fontFamily: 'var(--font-label)',
+                        justifyContent: 'center', overflow: 'hidden',
                       }}>
-                        {p.icon || p.name.charAt(0).toUpperCase()}
+                        <AvatarFace photo={photos.get(p.id) ?? null} icon={p.icon} name={p.name} size={26} initialColor="#888" />
                       </div>
                       <div style={{ flex: 1 }}>
                         <div style={{ fontSize: '14px', color: '#fff', fontWeight: 600, fontFamily: 'var(--font-body)' }}>

@@ -167,4 +167,18 @@ describe('the app', () => {
   it('offers no emoji any more', () => {
     expect(readFileSync('app/profile/page.tsx', 'utf8')).not.toContain('PLAYER_ICONS')
   })
+
+  // v0.78.1.1: the family tabs and the judge's player list still printed
+  // players.icon as text (fine for an emoji, "event:1:pause-squat" now).
+  it('never prints an icon value as text', () => {
+    const files = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap(d =>
+      d.isDirectory() ? (d.name === 'node_modules' ? [] : files(`${dir}/${d.name}`))
+        : d.name.endsWith('.tsx') ? [`${dir}/${d.name}`] : [])
+    // A JSX child such as {player.icon || initial}: a brace opening the line or following a tag.
+    const raw = /(^|>)\s*\{\s*[\w.?]*\bicon\s*(\|\||\?\?)/
+    for (const f of [...files('app'), ...files('components')]) {
+      const hits = readFileSync(f, 'utf8').split('\n').filter(l => raw.test(l.trim()))
+      expect(hits, f).toEqual([])
+    }
+  })
 })
