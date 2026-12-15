@@ -29,11 +29,11 @@ function SectionLabel({ children }: { children: ReactNode }) {
  * badge. Uenuku is a rainbow ring, Taniwha black with a white ring, Mā (and
  * still loading) a plain grey ring.
  */
-export function ColourAvatar({ rung, icon, photo = null, name }: { rung: number | null; icon: string | null; photo?: string | null; name: string }) {
+export function ColourAvatar({ rung, icon, photo = null, name, href }: { rung: number | null; icon: string | null; photo?: string | null; name: string; href?: string }) {
   const g = gradeForRung(rung ?? 0)
   const ring = rung == null || g.rung === 0 ? '#555555' : gradeAccent(g)
   const fill = g.inverted ? '#000' : `${ring}1a`
-  return (
+  const face = (
     <div
       role="img"
       data-ring={g.rainbow ? 'rainbow' : g.inverted ? 'inverted' : g.metal ? 'metal' : 'solid'}
@@ -62,6 +62,15 @@ export function ColourAvatar({ rung, icon, photo = null, name }: { rung: number 
       {/* A photo, an AllSport icon, or the initial in the ring's colour (v0.78.0.0). */}
       <AvatarFace photo={photo} icon={icon} name={name} size={52} initialColor={g.rung === 0 ? 'var(--white)' : ring} />
     </div>
+  )
+  // On HOME the picture is the way to change it (Tāne, 16 Dec 2026): a tap
+  // opens the picture section of /profile.
+  if (!href) return face
+  return (
+    <Link href={href} className="press" aria-label="Change your picture"
+      style={{ borderRadius: '50%', flexShrink: 0, display: 'block', textDecoration: 'none' }}>
+      {face}
+    </Link>
   )
 }
 

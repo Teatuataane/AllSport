@@ -83,7 +83,7 @@ export default function AvatarPicker({ playerId, name, icon, photoAllowed, onIco
   })
 
   return (
-    <div style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 16, padding: 22, marginBottom: 16 }}>
+    <div id="picture" style={{ background: '#111', border: '1px solid #1e1e1e', borderRadius: 16, padding: 22, marginBottom: 16, scrollMarginTop: 'calc(var(--site-bar-h, 56px) + 12px)' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 18, marginBottom: 18 }}>
         <div style={{
           width: 72, height: 72, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, background: '#1a1a1a',
