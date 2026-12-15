@@ -245,9 +245,11 @@ function Card({ p, look, showDivision, mine, rungs }: { p: BoardRow; look: Avata
     <li className="lb-card" data-me={mine || undefined}
       style={{ borderColor: mine ? '#F9B051' : medal ? `${medal}55` : '#1e1e1e', background: mine ? '#14100a' : undefined }}>
       <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 3, background: p.rank === 1 ? RAINBOW : medal ?? '#1e1e1e' }} />
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
-        <div className="lb-card-rank" style={{ color: medal ?? '#555' }}>{p.rank}</div>
-        <PlayerAvatar photo={look.photo} icon={look.icon} name={p.name} size={44} ring={mine ? '#F9B051' : medal ?? '#2a2a2a'} />
+      {/* The rank sits in the corner and the picture heads the centred column
+          with the name and colour under it (Tāne, 16 Dec 2026). */}
+      <div className="lb-card-rank" style={{ color: medal ?? '#555' }}>{p.rank}</div>
+      <div className="lb-card-face">
+        <PlayerAvatar photo={look.photo} icon={look.icon} name={p.name} size={64} ring={mine ? '#F9B051' : medal ?? '#2a2a2a'} />
       </div>
       <div className="lb-card-name">{p.name}</div>
       <div className="lb-card-tags">
@@ -500,8 +502,9 @@ export default function LeaderboardPage() {
           scrollbar-width: thin; scrollbar-color: #2a2a2a transparent; }
         .lb-card { position: relative; overflow: hidden; flex: 0 0 min(232px, 70vw); scroll-snap-align: start;
           background: #111; border: 1px solid; border-radius: 16px; padding: 22px 12px 18px; text-align: center; }
-        .lb-card-rank { font-family: var(--font-display); font-size: 48px; line-height: 1; }
-        .lb-card-name { font-family: var(--font-label); font-weight: 700; font-size: 15px; color: #fff; margin: 6px 0 8px;
+        .lb-card-rank { position: absolute; top: 16px; left: 16px; font-family: var(--font-display); font-size: 48px; line-height: 1; }
+        .lb-card-face { display: flex; justify-content: center; padding-top: 8px; }
+        .lb-card-name { font-family: var(--font-label); font-weight: 700; font-size: 15px; color: #fff; margin: 12px 0 8px;
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .lb-card-tags { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 14px; }
         .lb-card-tags .lb-colour { gap: 9px; padding: 7px 16px 7px 10px; font-size: 18px; }
