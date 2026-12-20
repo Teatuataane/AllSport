@@ -7,8 +7,8 @@ const slug = (name: string) => getEventByName(name)!.slug
 
 describe('bestScoreLabel', () => {
   it('writes the tier name where formatPR writes D-number', () => {
-    const label = bestScoreLabel({ slug: slug('Pushups'), best: { raw_score: 40001, weight_kg: null, difficulty_tier: '1 Arm Pushup' } })
-    expect(label).toBe('1 Arm Pushup · 1 reps')
+    const label = bestScoreLabel({ slug: slug('Handstand Pushup'), best: { raw_score: 40001, weight_kg: null, difficulty_tier: 'Wall Handstand Pushup' } })
+    expect(label).toBe('Wall Handstand Pushup · 1 reps')
   })
 
   it('shows a lift as its estimated 1RM', () => {
@@ -25,11 +25,11 @@ describe('bestEventByColour', () => {
   it('takes the highest event colour, Top % breaking a tie', () => {
     const events = new Map([
       ['a', { slug: slug('Deadlift'), rung: 4 }],
-      ['b', { slug: slug('Pushups'), rung: 4 }],
+      ['b', { slug: slug('Handstand Pushup'), rung: 4 }],
       ['c', { slug: slug('Javelin'), rung: 2 }],
     ])
-    const pct = new Map([['Deadlift', 30], ['Pushups', 5]])
-    expect(bestEventByColour(events, pct)).toEqual({ slug: slug('Pushups'), rung: 4 })
+    const pct = new Map([['Deadlift', 30], ['Handstand Pushup', 5]])
+    expect(bestEventByColour(events, pct)).toEqual({ slug: slug('Handstand Pushup'), rung: 4 })
     expect(bestEventByColour(new Map([['c', { slug: 'x', rung: 0 }]]))).toBeNull()
   })
 })

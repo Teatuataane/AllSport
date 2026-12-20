@@ -52,7 +52,7 @@ if (!hasServiceKey()) {
 }
 
 const db = createSupabaseAdminClient()
-const DOMAINS = ['Maximal Strength', 'Calisthenics', 'Power', 'Speed', 'Stamina',
+const DOMAINS = ['Strength', 'Calisthenics', 'Power', 'Speed', 'Stamina',
   'Endurance', 'Flexibility', 'Control', 'Coordination', 'Aim']
 const when = (iso: string) => new Date(iso).toLocaleString('en-NZ', { timeZone: 'Pacific/Auckland', dateStyle: 'medium', timeStyle: 'short' })
 const inWindow = (iso: string) => { const t = Date.parse(iso); return t >= from && t < to }

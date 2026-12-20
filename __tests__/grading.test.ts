@@ -129,7 +129,7 @@ describe('rule 2 — the domain colour is the average of your best six events', 
 })
 
 describe('rule 2 — coach-confirmed exemptions', () => {
-  // The real case: most of Maximal Strength loads the shoulder, so a player who
+  // The real case: most of Strength loads the shoulder, so a player who
   // cannot press may have four available. They average over four, not six.
   it('averages over what is available when fewer than six are', () => {
     const r = domainGrade({

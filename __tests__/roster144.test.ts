@@ -4,7 +4,7 @@
 // that number is wrong and old games would land on a drill rung. This pins it.
 
 import { describe, it, expect } from 'vitest'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { EVENTS, getEventBySlug, DT_CAP } from '@/lib/eventData'
 
 const SQL = readFileSync('supabase/migrations/20261005222950_roster_144.sql', 'utf8')
@@ -18,7 +18,13 @@ describe('the 6 Oct 2026 roster migration', () => {
 
   it('lists every plain win/draw/loss event as a pure contest in both functions', () => {
     const want = EVENTS.filter(e => e.inputMode === 'sport').map(e => e.slug).sort()
-    const newest = readFileSync('supabase/migrations/20261102211504_roster_154.sql', 'utf8')
+    // Both functions are redefined whole by whichever migration changes the
+    // list, so read the newest one (20261220204926: Sprint Race and Obstacle
+    // Course left).
+    const dir = 'supabase/migrations'
+    const file = readdirSync(dir).sort().reverse()
+      .find(n => readFileSync(`${dir}/${n}`, 'utf8').includes('FUNCTION public.record_entry_match('))!
+    const newest = readFileSync(`${dir}/${file}`, 'utf8')
     const lists = [...newest.matchAll(/event_slug IN \(([^)]*)\)/g)].map(m => [...m[1].matchAll(/'([^']+)'/g)].map(x => x[1]).sort())
       .filter(l => l.includes('wrestling'))
     expect(lists).toHaveLength(2)

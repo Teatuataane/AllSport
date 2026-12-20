@@ -51,8 +51,8 @@ function state(opts: {
   }
 }
 
-const pushupDomain = getEventByName('Pushups')!.domainNumber
-const domainName = getEventByName('Pushups')!.domain
+const pushupDomain = getEventByName('Handstand Pushup')!.domainNumber
+const domainName = getEventByName('Handstand Pushup')!.domain
 
 describe('GradesCard', () => {
   it('shows Mā overall, what it means, and the ladder marked at Mā', () => {
@@ -93,7 +93,7 @@ describe('GradesCard', () => {
   })
 
   it('expands a domain row to Event · Your best · Colour with the tier name', () => {
-    const results = [row('Pushups', 40001, { difficulty_tier: '1 Arm Pushup' })]
+    const results = [row('Handstand Pushup', 40001, { difficulty_tier: 'Wall Handstand Pushup' })]
     render(<GradesCard state={state({ results })} />)
     const btn = screen.getAllByRole('button').find(b => b.textContent?.includes(domainName))!
     expect(btn.getAttribute('aria-expanded')).toBe('false')
@@ -103,7 +103,7 @@ describe('GradesCard', () => {
     expect(screen.getByText('Event')).toBeTruthy()
     expect(screen.getByText('Your best')).toBeTruthy()
     expect(screen.getByText('Colour')).toBeTruthy()
-    expect(screen.getByText('1 Arm Pushup · 1 reps')).toBeTruthy()
+    expect(screen.getByText('Wall Handstand Pushup · 1 reps')).toBeTruthy()
     // An unplayed event in the same domain says so rather than showing Mā.
     expect(screen.getAllByText('Not played').length).toBeGreaterThan(0)
     fireEvent.click(btn)
@@ -112,7 +112,7 @@ describe('GradesCard', () => {
   })
 
   it('never says it is provisional, even on a database without grading', () => {
-    const results = [row('Pushups', 40001, { difficulty_tier: '1 Arm Pushup' })]
+    const results = [row('Handstand Pushup', 40001, { difficulty_tier: 'Wall Handstand Pushup' })]
     render(<GradesCard state={state({ results, schemaReady: false })} />)
     expect(screen.queryByText(/Provisional/)).toBeNull()
   })
@@ -149,9 +149,9 @@ describe('GradesCard', () => {
   })
 
   it('names the best event with its colour when given one', () => {
-    const slug = getEventByName('Pushups')!.slug
+    const slug = getEventByName('Handstand Pushup')!.slug
     render(<GradesCard state={state()} bestEvent={{ slug, rung: 6 }} />)
-    expect(screen.getByText('Pushups')).toBeTruthy()
+    expect(screen.getByText('Handstand Pushup')).toBeTruthy()
     expect(screen.getByText(/Best event/)).toBeTruthy()
   })
 })
@@ -210,7 +210,7 @@ describe('GradesCard — the ladder and the domain rows', () => {
   it('shows six circles per row, filled best first from the counted events', () => {
     // 20 push-ups on D4: Hiriwa, Kōura for this Master. Not Uenuku, whose
     // rainbow circle is a gradient rather than one colour.
-    const results = [row('Pushups', 30020, { difficulty_tier: 'Pushup' })]
+    const results = [row('Handstand Pushup', 30020, { difficulty_tier: 'Pushup' })]
     const st = state({ results })
     const d = st.grades.domains.find(x => x.domainNumber === pushupDomain)!
     render(<GradesCard state={st} />)
@@ -234,7 +234,7 @@ describe('GradesCard — the ladder and the domain rows', () => {
     const st = state()
     st.grades.domains[0].blockedByBodyweight = true
     render(<GradesCard state={st} />)
-    const btn = screen.getByRole('button', { name: /^Maximal Strength,/ })
+    const btn = screen.getByRole('button', { name: /^Strength,/ })
     expect(within(btn).getByText('Needs bodyweight')).toBeTruthy()
     expect(btn.getAttribute('aria-label')).toMatch(/, needs bodyweight$/)
     expect(btn.querySelector('[aria-hidden="true"] > span')).toBeTruthy()
@@ -244,7 +244,7 @@ describe('GradesCard — the ladder and the domain rows', () => {
     const st = state({ held: new Map([[1, 2]]) })
     st.grades.domains[0].blockedByBodyweight = true
     render(<GradesCard state={st} />)
-    const btn = screen.getByRole('button', { name: 'Maximal Strength, Whero, needs bodyweight' })
+    const btn = screen.getByRole('button', { name: 'Strength, Whero, needs bodyweight' })
     expect(within(btn).getByText('Needs bodyweight')).toBeTruthy()
   })
 
@@ -256,7 +256,7 @@ describe('GradesCard — the ladder and the domain rows', () => {
     st.grades.events.get(dl)!.bodyweightBlocked = true
     expect(st.grades.domains[0].blockedByBodyweight).toBeFalsy()
     render(<GradesCard state={st} />)
-    const btn = screen.getByRole('button', { name: /^Maximal Strength,/ })
+    const btn = screen.getByRole('button', { name: /^Strength,/ })
     expect(within(btn).getByText('Needs bodyweight')).toBeTruthy()
   })
 

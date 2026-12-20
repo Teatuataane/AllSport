@@ -205,7 +205,7 @@ export default function ColourRules() {
           head={ADULT_AGES.map((a, i) => (i === ADULT_AGES.length - 1 ? `${a}+` : String(a)))}
           rows={[
             { label: 'Power', values: ADULT_PERCENT.power },
-            { label: 'Maximal Strength', values: ADULT_PERCENT.strength },
+            { label: 'Strength', values: ADULT_PERCENT.strength },
             { label: 'Stamina, Endurance', values: ADULT_PERCENT.stamina },
           ]}
           format={v => `${v}%`}
@@ -213,7 +213,7 @@ export default function ColourRules() {
         <AllowanceTable
           head={['Under 12', '12 to 13', '14 to 16']}
           rows={[
-            { label: 'Maximal Strength, Power', values: JUNIOR_PERCENT.strength },
+            { label: 'Strength, Power', values: JUNIOR_PERCENT.strength },
             { label: 'Stamina, Endurance', values: JUNIOR_PERCENT.stamina },
           ]}
           format={v => `${v}%`}

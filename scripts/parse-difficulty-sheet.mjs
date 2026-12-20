@@ -77,16 +77,16 @@ const LADDERLESS_MODES = {
   // One implement; the throw is the score.
   'Javelin': 'distance', 'Shotput': 'distance',
   // Only the game: win, draw or loss. The raced ones record a time alongside.
-  'Arm Wrestling': 'sport', 'Tug of War': 'sport', '100m Sprint': 'sport', 'Tag': 'sport',
-  'T-Race': 'sport', 'Beach Flags': 'sport', '200m Sprint': 'sport', 'Rats & Rabbits': 'sport',
+  'Arm Wrestling': 'sport', 'Tug of War': 'sport', 'Tag': 'sport',
+  'T-Race': 'sport', 'Beach Flags': 'sport', 'Rats & Rabbits': 'sport',
   'Speed Chess': 'sport', 'Capture the Flag': 'sport', 'Kabaddi': 'sport',
   'Tae Kwon Do': 'sport', 'Fencing': 'sport',
   // Open distance and time, ranked on the time it predicts over a set distance.
   'Running': 'distance+time', 'Cycling': 'distance+time', 'Ski Erg': 'distance+time',
-  'Row Erg': 'distance+time', 'Scooting': 'distance+time',
+  'Row Erg': 'distance+time',
   // Open load, distance and time: heaviest, then furthest, then fastest.
   'Sandbag Carry': 'weight+distance+time', 'Farmer Carry': 'weight+distance+time',
-  'Weighted Drag': 'weight+distance+time',
+  'Sled Pull': 'weight+distance+time', 'Sled Push': 'weight+distance+time',
   // Any load and reps: heaviest, then most reps.
   'Tibialis Curl': 'weight+reps',
   // Levels gone in the 3 Nov 2026 review: the score is the height, the 1RM, or

@@ -103,19 +103,11 @@
     "Tuck R Maltese"
   ],
   "chin-up-contest": [
-    "High Ring Row",
-    "Low Ring Row",
+    "Ring Row",
     "Elevated Ring Row",
     "Banded Chinup",
-    "Chin Up",
+    "Chinup",
     "Muscle Up"
-  ],
-  "push-up-contest": [
-    "Elevated Knee Pushup",
-    "Knee Pushup",
-    "Elevated Pushup",
-    "Pushup",
-    "1 Arm Pushup"
   ],
   "hollow-hold": [
     "Knee Plank",
@@ -144,16 +136,6 @@
   "touch-rugby": [
     "Passing Drill",
     "Game"
-  ],
-  "repeat-high-jump": [
-    "25cm",
-    "50cm",
-    "75cm",
-    "100cm",
-    "125cm",
-    "150cm",
-    "175cm",
-    "200cm"
   ],
   "american-football": [
     "Passing Drill",
@@ -545,6 +527,61 @@
   ],
   "goal-kicking": [
     "Shooting Drill",
+    "Game"
+  ],
+  "weighted-tuck": [
+    "Hanging Tuck",
+    "Weighted Tuck",
+    "Toes 2 Bar",
+    "Weighted Toes 2 Bar"
+  ],
+  "weighted-chinup": [
+    "Ring Row",
+    "Elevated Ring Row",
+    "Banded Chinup",
+    "Chinup",
+    "Weighted Chinup"
+  ],
+  "1-arm-chinup": [
+    "Ring Row",
+    "Elevated Ring Row",
+    "Banded Chinup",
+    "Chinup",
+    "Archer Chinup",
+    "1 Arm Negative",
+    "1 Arm Chinup"
+  ],
+  "handstand-pushup": [
+    "Elevated Knee Pushup",
+    "Knee Pushup",
+    "Elevated Pushup",
+    "Pushup",
+    "Wall Handstand Pushup",
+    "Freestanding Handstand Pushup"
+  ],
+  "50m-sprint": [
+    "50m"
+  ],
+  "100m-sprint": [
+    "100m"
+  ],
+  "200m-sprint": [
+    "200m"
+  ],
+  "sport-stacking": [
+    "3-3-3",
+    "3-6-3",
+    "Cycle"
+  ],
+  "horse-stance": [
+    "3 Step",
+    "5 Step",
+    "7 Step"
+  ],
+  "hula-hoop": [
+    "Wrist Spin",
+    "Wrist to Wrist",
+    "Behind the Back Wrist to Wrist",
     "Game"
   ]
 }

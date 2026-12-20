@@ -1,6 +1,6 @@
 // ─── Added events at an official game ────────────────────────────────────────
 // A player who is injured, or simply not interested in today's Deadlift, can
-// add other Maximal Strength events on top, from the + on Deadlift's button.
+// add other Strength events on top, from the + on Deadlift's button.
 // They count toward colours and training; never toward the placement, because
 // the medal table compares the SAME ten events for everyone.
 //

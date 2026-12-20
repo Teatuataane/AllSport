@@ -75,7 +75,7 @@ describe('choosing', () => {
 describe('progress', () => {
   it('counts a domain covered by an added event, because it is the player’s workout', () => {
     const covered = domainsCovered(ten, new Set(['tennis']), new Set(['pause-bench']))
-    // Coordination from the official Tennis, Maximal Strength from the swap.
+    // Coordination from the official Tennis, Strength from the swap.
     expect([...covered].sort((a, b) => a - b)).toEqual([1, 9])
   })
 })

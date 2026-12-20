@@ -57,10 +57,10 @@ describe('prMoments', () => {
   })
 
   it('a new level counts once the event has been played', () => {
-    // Pushups: level index × 10000 + reps. Knee Pushup (1) then Elevated Pushup (2).
+    // Handstand Pushup: level index × 10000 + reps. Knee Pushup (1) then Elevated Pushup (2).
     const m = run([
-      result('g1', '2026-10-01', 'Pushups', 10030, 'Knee Pushup'),
-      result('g2', '2026-10-03', 'Pushups', 20010, 'Elevated Pushup'),
+      result('g1', '2026-10-01', 'Handstand Pushup', 10030, 'Knee Pushup'),
+      result('g2', '2026-10-03', 'Handstand Pushup', 20010, 'Elevated Pushup'),
     ])
     expect(m.map(x => x.sessionId)).toEqual(['g2'])
   })

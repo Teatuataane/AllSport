@@ -24,7 +24,7 @@ import { AGE_SHIFT, ageBand } from './grading'
 export type AllowanceGroup = 'speedPower' | 'strength' | 'stamina' | 'skill' | 'flexibility'
 
 const GROUP_BY_DOMAIN: Record<number, { adult: AllowanceGroup; junior: AllowanceGroup }> = {
-  1: { adult: 'strength', junior: 'speedPower' },     // Maximal Strength
+  1: { adult: 'strength', junior: 'speedPower' },     // Strength
   2: { adult: 'strength', junior: 'strength' },       // Calisthenics
   3: { adult: 'speedPower', junior: 'speedPower' },   // Power
   4: { adult: 'speedPower', junior: 'speedPower' },   // Speed
@@ -48,7 +48,7 @@ export const ADULT_ALLOWANCE: Record<Exclude<AllowanceGroup, 'flexibility'>, rea
 
 /** Juniors: under 12, 12 to 13, 14 to 16. Calisthenics is its own junior row. */
 export const JUNIOR_ALLOWANCE: Record<AllowanceGroup, readonly [number, number, number]> = {
-  speedPower:  [3, 2, 1],     // Maximal Strength, Power, Speed
+  speedPower:  [3, 2, 1],     // Strength, Power, Speed
   strength:    [2, 1.5, 0.5], // Calisthenics
   skill:       [2, 1.5, 0.5], // Control, Coordination, Aim
   stamina:     [1.5, 1, 0.5], // Stamina, Endurance
@@ -58,13 +58,13 @@ export const JUNIOR_ALLOWANCE: Record<AllowanceGroup, readonly [number, number, 
 /** The domain groups as the review sheet and /grades name them. */
 export const ADULT_ROWS: readonly { label: string; group: keyof typeof ADULT_ALLOWANCE }[] = [
   { label: 'Speed, Power', group: 'speedPower' },
-  { label: 'Maximal Strength, Calisthenics', group: 'strength' },
+  { label: 'Strength, Calisthenics', group: 'strength' },
   { label: 'Stamina, Endurance', group: 'stamina' },
   { label: 'Flexibility, Control, Coordination, Aim', group: 'skill' },
 ]
 
 export const JUNIOR_ROWS: readonly { label: string; group: AllowanceGroup }[] = [
-  { label: 'Maximal Strength, Power, Speed', group: 'speedPower' },
+  { label: 'Strength, Power, Speed', group: 'speedPower' },
   { label: 'Calisthenics', group: 'strength' },
   { label: 'Control, Coordination, Aim', group: 'skill' },
   { label: 'Stamina, Endurance', group: 'stamina' },

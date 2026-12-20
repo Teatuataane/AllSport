@@ -85,14 +85,14 @@ describe('the compiled standards', () => {
 })
 
 describe('the standards approved in review come back out of the engine', () => {
-  // 12 Oct 2026 review: men's Kōura is 40 push-ups, Uenuku 20 one-arm.
-  it('Pushups: one 1-arm push-up is Kōura, and Uenuku with a colour', () => {
-    const M = std('Pushups').all!
-    const oneArmOne = 4 * 10000 + 1 // D5, one rep
-    expect(rungForScore(oneArmOne, M, 'Open')).toBe(10)
-    expect(rungForScore(oneArmOne, M, 'Over40')).toBe(11)
-    expect(rungForScore(3 * 10000 + 39, M, 'Open')).toBe(8) // 39 push-ups
-    expect(rungForScore(3 * 10000 + 40, M, 'Open')).toBe(9) // Hiriwa is forty
+  // Roster 159 (Dec 2026): Pushups became the lower levels of Handstand
+  // Pushup, one unbroken set; five freestanding is Taniwha.
+  it('Handstand Pushup: five freestanding is Taniwha, five pushups Parahi', () => {
+    const M = std('Handstand Pushup').all!
+    expect(rungForScore(5 * 10000 + 5, M, 'Open')).toBe(12)
+    expect(rungForScore(5 * 10000 + 4, M, 'Open')).toBe(11)
+    expect(rungForScore(3 * 10000 + 5, M, 'Open')).toBe(8)
+    expect(rungForScore(3 * 10000 + 4, M, 'Open')).toBe(7)
   })
 
   it('Jump Rope: eight jumps is Whero, and Kōwhai for an under-14', () => {

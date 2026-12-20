@@ -4,7 +4,7 @@ import { useRouter, useParams } from 'next/navigation'
 import { createClient, getSessionUser } from '@/lib/supabase-browser'
 
 const DOMAINS = [
-  { number: 1, name: 'Maximal Strength' },
+  { number: 1, name: 'Strength' },
   { number: 2, name: 'Calisthenics' },
   { number: 3, name: 'Power' },
   { number: 4, name: 'Speed' },

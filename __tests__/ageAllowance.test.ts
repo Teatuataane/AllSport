@@ -14,7 +14,7 @@ const at = (ageYears: number | null, division: string | null = "Men's") => ({ di
 describe('the approved table', () => {
   it('gives Speed and Power the most, the skill domains the least', () => {
     expect(ageAllowance(at(40), 4)).toBe(0.5)   // Speed
-    expect(ageAllowance(at(40), 1)).toBe(0)     // Maximal Strength
+    expect(ageAllowance(at(40), 1)).toBe(0)     // Strength
     expect(ageAllowance(at(60), 3)).toBe(2)     // Power
     expect(ageAllowance(at(60), 2)).toBe(1.5)   // Calisthenics
     expect(ageAllowance(at(60), 6)).toBe(1)     // Endurance

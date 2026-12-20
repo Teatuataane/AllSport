@@ -45,10 +45,10 @@ describe('ghostAverages', () => {
   })
 
   it('reads last year only', () => {
-    const ghost = ghostAverages('p', inputs([result('2026-05-01', 'Pushups', 40030)]), 2027)
+    const ghost = ghostAverages('p', inputs([result('2026-05-01', 'Handstand Pushup', 40030)]), 2027)
     expect(ghost.size).toBe(1)
     expect([...ghost.values()][0]).toBeGreaterThan(0)
-    expect(ghostAverages('p', inputs([result('2027-05-01', 'Pushups', 40030)]), 2027).size).toBe(0)
+    expect(ghostAverages('p', inputs([result('2027-05-01', 'Handstand Pushup', 40030)]), 2027).size).toBe(0)
   })
 })
 
@@ -63,6 +63,6 @@ describe('HonoursList', () => {
     expect(rows[0].textContent).toContain('3 games · 1 PR')
     expect(rows[1].textContent).toContain('Kōwhai')
     expect(rows[1].textContent).not.toContain('so far')
-    expect(rows[1].textContent).toContain('best Maximal Strength Kahurangi')
+    expect(rows[1].textContent).toContain('best Strength Kahurangi')
   })
 })

@@ -98,7 +98,7 @@ describe('colours', () => {
 
 describe('the Endurance Uenuku (9 Oct 2026)', () => {
   it('an old distance-ladder row (a 1000m at band 2) no longer grades on a 1km event', () => {
-    for (const slug of ['running', 'cycling', 'ski-erg', 'row-erg', 'scooting']) {
+    for (const slug of ['running', 'cycling', 'ski-erg', 'row-erg']) {
       const g = eventGrade(ev(slug), [
         { event_name: ev(slug).name, raw_score: 2 * DT_CAP + 9700, weight_kg: null, difficulty_tier: '1000m' },
       ], player)

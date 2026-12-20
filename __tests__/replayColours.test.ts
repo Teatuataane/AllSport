@@ -14,7 +14,7 @@ const GAME_MS = 100 * 60 * 1000
 const domain1 = EVENTS.filter(e => e.domainNumber === 1)
 
 /**
- * Weekly games, Maximal Strength maxed out. By default every event in every
+ * Weekly games, Strength maxed out. By default every event in every
  * game; with `spread`, one NEW event per game, so the domain climbs as the six
  * slots fill (twelve per slot over six: two colours a game).
  */

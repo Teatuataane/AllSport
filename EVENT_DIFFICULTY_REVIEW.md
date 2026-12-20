@@ -1,12 +1,12 @@
 # Difficulty Levels — Review
 
-All 154 AllSport events. Edit a list and re-run `node scripts/apply-difficulty-sheet.mjs`. Rebuilt on 3 Nov 2026 from Tāne's reviewed workbook; the older review notes are in git history and `docs/PROJECT_HISTORY.md`.
+All 159 AllSport events. Edit a list and re-run `node scripts/apply-difficulty-sheet.mjs`. Rebuilt on 3 Nov 2026 from Tāne's reviewed workbook; the older review notes are in git history and `docs/PROJECT_HISTORY.md`.
 
 Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A level line is `- D1: Name   (how it is judged)`, three spaces before the bracket.
 
 ---
 
-## 1. Maximal Strength
+## 1. Strength
 
 ### 1. 1A Press
 
@@ -80,13 +80,24 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 
 **NONE**
 
-### 17. Weighted Tuck
+### 17. Toes 2 Bar
 
-**NONE**
+- D1: Hanging Tuck   (Hang with straight arms, knees to the chest)
+- D2: Weighted Tuck   (As D1 with a dumbbell between the feet)
+- D3: Toes 2 Bar   (Hang with straight arms, toes touch the bar)
+- D4: Weighted Toes 2 Bar   (As D3 with a dumbbell between the feet)
+
+### 18. Weighted Chinup
+
+- D1: Ring Row
+- D2: Elevated Ring Row   (Feet raised on a box)
+- D3: Banded Chinup
+- D4: Chinup
+- D5: Weighted Chinup   (Load on a belt or vest, or a dumbbell between the feet)
 
 ## 2. Calisthenics
 
-### 1. 1 Leg Squat
+### 1. Dragon Squat
 
 - D1: Assisted Lunge
 - D2: Lunge
@@ -186,24 +197,7 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 - D4: Feet Raised
 - D5: Tuck R Maltese
 
-### 12. Chinups
-
-- D1: High Ring Row
-- D2: Low Ring Row
-- D3: Elevated Ring Row
-- D4: Banded Chinup
-- D5: Chin Up
-- D6: Muscle Up
-
-### 13. Pushups
-
-- D1: Elevated Knee Pushup   (On the knees, hands raised on a box or bench)
-- D2: Knee Pushup
-- D3: Elevated Pushup   (Full pushup with the hands raised on a box or bench)
-- D4: Pushup
-- D5: 1 Arm Pushup
-
-### 14. Dragon Flag
+### 12. Dragon Flag
 
 - D1: Knee Plank   (Forearm plank on the knees, body straight from knees to shoulders)
 - D2: Plank   (Forearm plank on the toes, body in one straight line)
@@ -212,13 +206,32 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 - D5: Tuck Dragon   (Lying on a bench gripping behind the head, hips and knees lifted off the bench in a tuck, weight on the shoulders)
 - D6: Dragon Flag   (The body held straight and rigid from the shoulders, off the bench)
 
-### 15. Nordic Curl
+### 13. Nordic Curl
 
 - D1: Band Assisted   (Seconds held. A band from above under the chest takes some of your weight)
 - D2: Isometric Hold   (Seconds held, leaning forward from the knees with the hips straight)
 - D3: Half Nordic   (Lower to halfway and curl back up without the hands)
 - D4: Full Nordic   (Lower until the chest nearly touches the floor and curl back up without the hands)
 - D5: Arms Overhead   (A full Nordic with the arms straight overhead)
+
+### 14. 1 Arm Chinup
+
+- D1: Ring Row
+- D2: Elevated Ring Row   (Feet raised on a box)
+- D3: Banded Chinup
+- D4: Chinup
+- D5: Archer Chinup   (Pull up to one hand with the other arm straight along the bar; one each side is a rep)
+- D6: 1 Arm Negative   (Start with the chin over the bar on one hand and lower as slowly as you can, at least 3 seconds)
+- D7: 1 Arm Chinup   (One hand on the bar, the free hand does not touch the working arm)
+
+### 15. Handstand Pushup
+
+- D1: Elevated Knee Pushup   (On the knees, hands raised on a box or bench)
+- D2: Knee Pushup
+- D3: Elevated Pushup   (Full pushup with the hands raised on a box or bench)
+- D4: Pushup
+- D5: Wall Handstand Pushup   (Back to the wall, lower until the head touches a pad, press to straight arms)
+- D6: Freestanding Handstand Pushup
 
 ## 3. Power
 
@@ -311,50 +324,53 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 - D1: Passing Drill   (Count clean passes with a partner; a dropped pass ends the count)
 - D2: Game
 
-### 5. Leapfrog
-
-- D1: 25cm
-- D2: 50cm
-- D3: 75cm
-- D4: 100cm
-- D5: 125cm
-- D6: 150cm
-- D7: 175cm
-- D8: 200cm
-
-### 6. Rats & Rabbits
+### 5. Rats & Rabbits
 
 **NONE**
 
-### 7. Speed Chess
+### 6. Speed Chess
 
 **NONE**
 
-### 8. American Football
+### 7. American Football
 
 - D1: Passing Drill   (Count clean passes with a partner; a dropped pass ends the count)
 - D2: Game
 
-### 9. Capture the Flag
+### 8. Capture the Flag
 
 **NONE**
 
-### 10. Kabaddi
+### 9. Kabaddi
 
 **NONE**
 
-### 11. Australian Football
+### 10. Australian Football
 
 - D1: Passing Drill   (Count clean passes with a partner; a dropped pass ends the count)
 - D2: Game
 
-### 12. Sprint Race
+### 11. Hurdles
 
 **NONE**
 
-### 13. Hurdles
+### 12. 50m Sprint
 
-**NONE**
+- D1: 50m
+
+### 13. 100m Sprint
+
+- D1: 100m
+
+### 14. 200m Sprint
+
+- D1: 200m
+
+### 15. Sport Stacking
+
+- D1: 3-3-3   (Three pyramids of three)
+- D2: 3-6-3   (Pyramids of three, six and three)
+- D3: Cycle   (3-6-3, then 6-6, then 1-10-1, finishing back in 3-6-3)
 
 ## 5. Stamina
 
@@ -427,19 +443,33 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 
 **NONE**
 
-### 14. OH Tricep Extension
+### 14. OH Extension
 
 **NONE**
 
-### 15. Overhead Raise
-
-**NONE**
-
-### 16. Hang
+### 15. Hang
 
 - D1: Feet Assisted Hang   (Feet on the floor or a box, taking light support)
 - D2: Two-Hand Hang   (Both hands on the bar, feet off the floor)
 - D3: One-Arm Hang   (One hand on the bar, feet off the floor)
+
+### 16. Muscle Ups
+
+- D1: Ring Row
+- D2: Elevated Ring Row   (Feet raised on a box)
+- D3: Banded Chinup
+- D4: Chinup
+- D5: Muscle Up
+
+### 17. Crucifix Hold
+
+**NONE**
+
+### 18. Horse Stance
+
+- D1: 3 Step   (Feet three foot-lengths apart: lay a foot sideways across the gap three times)
+- D2: 5 Step   (Feet five foot-lengths apart)
+- D3: 7 Step   (Feet seven foot-lengths apart)
 
 ## 6. Endurance
 
@@ -474,7 +504,7 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 - D3: Lizard Crawl   (Chest low, elbows bent, hips down)
 - D4: Duck Walk   (Deep squat, hips below knees, stepping without standing up)
 
-### 8. Bronco
+### 8. Bronco Shuttle Test
 
 - D1: 1 Lap
 - D2: 2 Laps
@@ -482,36 +512,32 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 - D4: 4 Laps
 - D5: 5 Laps
 
-### 9. Scooting
+### 9. Farmer Carry
 
 **NONE**
 
-### 10. Farmer Carry
+### 10. Sled Pull
 
 **NONE**
 
-### 11. Weighted Drag
+### 11. Swim
 
 **NONE**
 
-### 12. Obstacle Course
-
-**NONE**
-
-### 13. Swim
-
-**NONE**
-
-### 14. Walking
-
-**NONE**
-
-### 15. Skipping Rope
+### 12. Skipping Rope
 
 - D1: Two-Foot Skip   (One jump for each turn of the rope)
 - D2: Double Unders   (The rope passes twice under each jump)
 
-### 16. Underwater Swim
+### 13. Breath Hold
+
+**NONE**
+
+### 14. Sled Push
+
+**NONE**
+
+### 15. Kettlebell Snatch
 
 **NONE**
 
@@ -701,7 +727,7 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 - D1: Single Dutch
 - D2: Game
 
-### 6. Gymnastics
+### 6. Floor Gymnastics
 
 - D1: Forward Roll
 - D2: Back Roll
@@ -772,6 +798,13 @@ Every event has a list of levels under it, or `**NONE**`. D1 is the easiest. A l
 - D3: Partner Two Sticks   (With a partner, both sticks each, tossed across together)
 - D4: Four Square   (Four players in a square, sticks passed around in rhythm)
 - D5: Song Pattern   (The full pattern kept in time with a waiata)
+
+### 16. Hula Hoop
+
+- D1: Wrist Spin
+- D2: Wrist to Wrist
+- D3: Behind the Back Wrist to Wrist
+- D4: Game   (Side by side, same pattern; the last hoop still going wins)
 
 ## 9. Coordination
 

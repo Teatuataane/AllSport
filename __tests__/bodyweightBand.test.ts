@@ -139,7 +139,7 @@ describe('grading against the bodyweight of the day', () => {
 
   it('counts as UNMET, not absent, when nothing they lifted carries a bodyweight', () => {
     // This is the whole fix. It used to return gradeable:false, which took the
-    // event OUT of its domain's denominator — and 12 of Maximal Strength's 14
+    // event OUT of its domain's denominator — and 12 of Strength's 14
     // events are ratio standards, so skipping the question left the domain
     // judged on 2 events needing 1, against a declared player's 6 of 14.
     const g = eventGrade(deadlift, [lift(100, null)], lifter())
