@@ -4295,5 +4295,5 @@ Tāne sent a new event list (19 Dec 2026) and settled it over three rounds; the 
 - Eight left: Pushups (its levels live on under Handstand Pushup), Overhead Raise, Leapfrog (kept in `TIMED_EFFORT_SLUGS` so its 11 times still decode), Sprint Race, Scooting, Walking, Obstacle Course and Underwater Swim. Ruler Drop was drafted and dropped (easy to cheat, no game in it).
 - Timed levels under a minute show tenths (`fmtEffortTime`), and `decodeDiffTime` rounds to the hundredth so 9991.3 does not read as 8.699999s.
 - The old Weighted Tuck icon had a white background and drew as a block; fixed. Nine new icons are simple drawings.
-- The migration was rehearsed against live data in a rolled-back transaction on 21 Dec 2026; it is not applied yet.
+- Applied 21 Dec 2026 after the deploy (PR #271), from a clean `main`, after two rolled-back rehearsals, and verified as a signed-in player (rolled back): new levels accepted, the old Chin Up level, Pushups and Sprint Race refused. Season board refreshed (32 players).
 
