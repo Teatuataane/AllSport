@@ -2,6 +2,29 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.79.0.0] - 2026-12-21
+
+### Changed
+- **159 events, and domain 1 is called Strength** (Tāne, 19 to 21 Dec 2026; agreed sheet `ROSTER_159_REVIEW.md`). Domains hold 18/15/16/15/18/15/18/16/14/14. Domain numbers and order are unchanged; the Strength icon file is still `maximal-strength.png`.
+- **Renamed, history kept** (slug unchanged): Weighted Tuck is **Toes 2 Bar**, 1 Leg Squat is **Dragon Squat**, OH Tricep Extension is **OH Extension**, Weighted Drag is **Sled Pull** (the load is now what is added to the sled, with new standards), Bronco is **Bronco Shuttle Test**, Gymnastics is **Floor Gymnastics**.
+- **Chinups is Muscle Ups and moves to Stamina**, tested as most reps in two minutes, on five levels: Ring Row, Elevated Ring Row, Banded Chinup, Chinup, Muscle Up. Old High and Low Ring Row scores move onto Ring Row.
+- **Toes 2 Bar has four levels:** Hanging Tuck, Weighted Tuck, Toes 2 Bar, Weighted Toes 2 Bar. The two weighted levels rank on an estimated one-rep max, like a lift. Logged Weighted Tuck lifts move to the Weighted Tuck level on the same estimate.
+
+### Added
+- **Thirteen events:** Weighted Chinup (Strength), 1 Arm Chinup and Handstand Pushup (Calisthenics, one unbroken set; the pushup levels sit under the handstand ones), 50m, 100m and 200m Sprint and Sport Stacking (Speed, timed to a tenth), Crucifix Hold and Horse Stance (Stamina), Breath Hold, Sled Push and Kettlebell Snatch (Endurance), Hula Hoop (Control, played like Poi with a Game level). Breath Hold and the sprints came back on their old slugs, so Breath Hold's 21 old results count again.
+- Nine new event icons, drawn as simple silhouettes (Tāne may want to replace them).
+- Timed levels under a minute (the sprints, Sport Stacking) show tenths ("12.4s"), and the seconds box on a phone offers a decimal point for them.
+
+### Removed
+- **Pushups, Overhead Raise, Leapfrog, Sprint Race, Scooting, Walking, Obstacle Course and Underwater Swim** leave the roster. Their results and colours stay; a new score on them is refused.
+
+### Fixed
+- The Toes 2 Bar (Weighted Tuck) icon showed as a solid block: its picture had a white background, and icons are drawn from their see-through parts only.
+
+### For the database
+- Migration `20261220204926_roster_159.sql`: re-seeds `event_domains` (159 rows), redefines `enforce_relevelled_ladders`, `enforce_lift_estimate`, `guard_workout_entries_write` and `record_entry_match` from their live definitions, moves Chinups and Weighted Tuck rows onto their new levels and re-encodes the four June 2026 50m Sprint rows as timed levels (pre-images behind RLS), repoints log words (push ups to Handstand Pushup, sprint to 100m Sprint, kettlebell snatch to Kettlebell Snatch), renames past draws and sets domain 1 to Strength, and ends in assertions. Rehearsed against live data in a rolled-back transaction on 21 Dec 2026. **Deploy the code first, then apply it, then refresh the season board.**
+- `GRADING_RULES_VERSION` is `2026-12-21-roster-159`, so every player is rechecked.
+
 ## [0.78.1.2] - 2026-12-16
 
 ### Fixed

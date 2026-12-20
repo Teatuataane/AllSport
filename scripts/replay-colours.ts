@@ -38,7 +38,7 @@ if (!hasServiceKey()) {
 
 const db = createSupabaseAdminClient()
 const now = new Date().toISOString()
-const DOMAINS = ['Maximal Strength', 'Calisthenics', 'Power', 'Speed', 'Stamina',
+const DOMAINS = ['Strength', 'Calisthenics', 'Power', 'Speed', 'Stamina',
   'Endurance', 'Flexibility', 'Control', 'Coordination', 'Aim']
 const day = (iso: string) => new Date(iso).toLocaleDateString('en-NZ', { timeZone: 'Pacific/Auckland', day: 'numeric', month: 'short', year: 'numeric' })
 

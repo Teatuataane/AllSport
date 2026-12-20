@@ -48,14 +48,18 @@ describe('pure contests (5 Oct 2026)', () => {
   const ADDED_OCT_6 = ['Mas Wrestling', '400m Sprint', '800m Sprint', 'Obstacle Course']
   const ADDED_NOV_3 = ['Sprint Race', 'Hurdles']
 
+  // Left the roster 21 Dec 2026 (roster 159).
+  const LEFT_DEC_21 = ['Sprint Race', 'Obstacle Course']
+
   it('are, with Wrestling and the 6 Oct additions, every event on plain win/draw/loss', () => {
     expect(EVENTS.filter(e => e.inputMode === 'sport').map(e => e.name).sort())
-      .toEqual([...PURE_CONTESTS, 'Wrestling', ...ADDED_OCT_6, ...ADDED_NOV_3].filter(n => !RETIRED_SPRINTS.includes(n)).sort())
+      .toEqual([...PURE_CONTESTS, 'Wrestling', ...ADDED_OCT_6, ...ADDED_NOV_3]
+        .filter(n => !RETIRED_SPRINTS.includes(n) && !LEFT_DEC_21.includes(n)).sort())
   })
 
   it('record a time alongside exactly when they are raced', () => {
-    const raced = ['Sprint Race', 'Hurdles', 'Tag', 'T-Race', 'Beach Flags', 'Rats & Rabbits',
-      'Capture the Flag', 'Kabaddi', 'Obstacle Course']
+    const raced = ['Hurdles', 'Tag', 'T-Race', 'Beach Flags', 'Rats & Rabbits',
+      'Capture the Flag', 'Kabaddi']
     expect(EVENTS.filter(e => e.recordsTime).map(e => e.name).sort()).toEqual(raced.sort())
   })
 })
@@ -105,7 +109,9 @@ describe('the 5 Oct 2026 history migration agrees with the ladders', () => {
     const rows = [...valuesOf(OCT, 'effort').matchAll(/\('([^']+)', '([^']+)'\)/g)]
     expect(rows).toHaveLength(5)
     for (const m of rows) {
-      const e = getEventBySlug(m[2])!
+      const e = getEventBySlug(m[2])
+      // Scooting left the roster 21 Dec 2026; the frozen file still names it.
+      if (!e) { expect(m[2]).toBe('scooting'); continue }
       expect(e.name).toBe(m[1])
       expect(e.inputMode).toBe('distance+time')
       expect(e.referenceMetres, m[1]).toBe(1000)

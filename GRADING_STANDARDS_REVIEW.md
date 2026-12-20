@@ -15,7 +15,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 
 ---
 
-## 1. Maximal Strength
+## 1. Strength
 
 ### 1. 1A Press
 
@@ -321,28 +321,47 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: 0.45× BW · 30s
 - Taniwha: 0.5× BW · 30s
 
-### 17. Weighted Tuck
+### 17. Toes 2 Bar
 
-*Scored by: heaviest weight lifted, as a ratio of bodyweight*
+*Scored by: difficulty level, then most reps; weighted levels by estimated one-rep max*
 
 **Everyone**
 
-- Kiwikiwi: empty bar
-- Whero: 0.05× BW
-- Karaka: 0.1× BW
-- Kōwhai: 0.15× BW
-- Kākāriki: 0.175× BW
-- Kahurangi: 0.2× BW
-- Poroporo: 0.25× BW
-- Parahi: 0.3× BW
-- Hiriwa: 0.35× BW
-- Kōura: 0.4× BW
-- Uenuku: 0.45× BW
-- Taniwha: 0.5× BW
+- Kiwikiwi: D1 · any
+- Whero: D1 · 5
+- Karaka: D1 · 10
+- Kōwhai: D2 · any
+- Kākāriki: D2 · 0.1× BW
+- Kahurangi: D2 · 0.2× BW
+- Poroporo: D3 · any
+- Parahi: D3 · 5
+- Hiriwa: D3 · 10
+- Kōura: D4 · 0.1× BW
+- Uenuku: D4 · 0.2× BW
+- Taniwha: D4 · 0.3× BW
+
+### 18. Weighted Chinup
+
+*Scored by: difficulty level, then most reps; weighted level by estimated one-rep max*
+
+**Everyone**
+
+- Kiwikiwi: D1 · any
+- Whero: D1 · 5
+- Karaka: D2 · any
+- Kōwhai: D2 · 5
+- Kākāriki: D3 · any
+- Kahurangi: D3 · 5
+- Poroporo: D4 · any
+- Parahi: D4 · 5
+- Hiriwa: D5 · any
+- Kōura: D5 · 0.1× BW
+- Uenuku: D5 · 0.25× BW
+- Taniwha: D5 · 0.5× BW
 
 ## 2. Calisthenics
 
-### 1. 1 Leg Squat
+### 1. Dragon Squat
 
 *Scored by: difficulty level, then most reps*
 
@@ -551,45 +570,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: D4 · 10s
 - Taniwha: D5 · any
 
-### 12. Chinups
-
-*Scored by: difficulty level, then most reps*
-
-**Everyone**
-
-- Kiwikiwi: D1 · any
-- Whero: D2 · any
-- Karaka: D2 · 15
-- Kōwhai: D2 · 30
-- Kākāriki: D3 · any
-- Kahurangi: D3 · 10
-- Poroporo: D4 · any
-- Parahi: D4 · 10
-- Hiriwa: D5 · any
-- Kōura: D5 · 10
-- Uenuku: D6 · any
-- Taniwha: D6 · 10
-
-### 13. Pushups
-
-*Scored by: difficulty level, then most reps*
-
-**Everyone**
-
-- Kiwikiwi: D1 · any
-- Whero: D2 · any
-- Karaka: D2 · 10
-- Kōwhai: D3 · any
-- Kākāriki: D3 · 10
-- Kahurangi: D4 · any
-- Poroporo: D4 · 10
-- Parahi: D4 · 20
-- Hiriwa: D4 · 40
-- Kōura: D5 · any
-- Uenuku: D5 · 10
-- Taniwha: D5 · 20
-
-### 14. Dragon Flag
+### 12. Dragon Flag
 
 *Scored by: difficulty level, then longest hold*
 
@@ -608,7 +589,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: D6 · 10s
 - Taniwha: D6 · 30s
 
-### 15. Nordic Curl
+### 13. Nordic Curl
 
 *Scored by: difficulty level, then longest hold or most reps*
 
@@ -626,6 +607,44 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Kōura: D4 · any
 - Uenuku: D4 · 10
 - Taniwha: D5 · any
+
+### 14. 1 Arm Chinup
+
+*Scored by: difficulty level, then most reps in one unbroken set*
+
+**Everyone**
+
+- Kiwikiwi: D1 · any
+- Whero: D1 · 5
+- Karaka: D2 · any
+- Kōwhai: D2 · 5
+- Kākāriki: D3 · any
+- Kahurangi: D3 · 5
+- Poroporo: D4 · any
+- Parahi: D4 · 5
+- Hiriwa: D5 · any
+- Kōura: D5 · 5
+- Uenuku: D6 · any
+- Taniwha: D6 · 5
+
+### 15. Handstand Pushup
+
+*Scored by: difficulty level, then most reps in one unbroken set*
+
+**Everyone**
+
+- Kiwikiwi: D1 · any
+- Whero: D1 · 5
+- Karaka: D2 · any
+- Kōwhai: D2 · 5
+- Kākāriki: D3 · any
+- Kahurangi: D3 · 5
+- Poroporo: D4 · any
+- Parahi: D4 · 5
+- Hiriwa: D5 · any
+- Kōura: D5 · 5
+- Uenuku: D6 · any
+- Taniwha: D6 · 5
 
 ## 3. Power
 
@@ -914,38 +933,19 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Kākāriki: D1 · 30
 - Kahurangi: D1 · 50
 
-### 5. Leapfrog
-
-*Scored by: height, then fastest time*
-
-**Everyone**
-
-- Kiwikiwi: D1 · any
-- Whero: D1 · ≤ 20s
-- Karaka: D2 · ≤ 20s
-- Kōwhai: D3 · ≤ 20s
-- Kākāriki: D4 · ≤ 20s
-- Kahurangi: D5 · ≤ 20s
-- Poroporo: D6 · any
-- Parahi: D6 · ≤ 20s
-- Hiriwa: D7 · any
-- Kōura: D7 · ≤ 20s
-- Uenuku: D8 · any
-- Taniwha: D8 · ≤ 20s
-
-### 6. Rats & Rabbits
+### 5. Rats & Rabbits
 
 *Scored by: win, draw or loss against another player*
 
 **Rating only.**
 
-### 7. Speed Chess
+### 6. Speed Chess
 
 *Scored by: win, draw or loss against another player*
 
 **Rating only.**
 
-### 8. American Football
+### 7. American Football
 
 *Scored by: difficulty level, then most reps*
 
@@ -958,19 +958,19 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Kākāriki: D1 · 30
 - Kahurangi: D1 · 50
 
-### 9. Capture the Flag
+### 8. Capture the Flag
 
 *Scored by: win, draw or loss against another player*
 
 **Rating only.**
 
-### 10. Kabaddi
+### 9. Kabaddi
 
 *Scored by: win, draw or loss against another player*
 
 **Rating only.**
 
-### 11. Australian Football
+### 10. Australian Football
 
 *Scored by: difficulty level, then most reps*
 
@@ -983,17 +983,87 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Kākāriki: D1 · 10
 - Kahurangi: D1 · 15
 
-### 12. Sprint Race
+### 11. Hurdles
 
 *Scored by: win, draw or loss against another player*
 
 **Rating only.**
 
-### 13. Hurdles
+### 12. 50m Sprint
 
-*Scored by: win, draw or loss against another player*
+*Scored by: fastest time*
 
-**Rating only.**
+**Everyone**
+
+- Kiwikiwi: D1 · finish
+- Whero: D1 · ≤ 13s
+- Karaka: D1 · ≤ 11.5s
+- Kōwhai: D1 · ≤ 10s
+- Kākāriki: D1 · ≤ 9.2s
+- Kahurangi: D1 · ≤ 8.7s
+- Poroporo: D1 · ≤ 8.2s
+- Parahi: D1 · ≤ 7.9s
+- Hiriwa: D1 · ≤ 7.6s
+- Kōura: D1 · ≤ 7.3s
+- Uenuku: D1 · ≤ 7s
+- Taniwha: D1 · ≤ 6.8s
+
+### 13. 100m Sprint
+
+*Scored by: fastest time*
+
+**Everyone**
+
+- Kiwikiwi: D1 · finish
+- Whero: D1 · ≤ 25s
+- Karaka: D1 · ≤ 21s
+- Kōwhai: D1 · ≤ 18s
+- Kākāriki: D1 · ≤ 16.5s
+- Kahurangi: D1 · ≤ 15.5s
+- Poroporo: D1 · ≤ 14.5s
+- Parahi: D1 · ≤ 14s
+- Hiriwa: D1 · ≤ 13.5s
+- Kōura: D1 · ≤ 13s
+- Uenuku: D1 · ≤ 12.5s
+- Taniwha: D1 · ≤ 12s
+
+### 14. 200m Sprint
+
+*Scored by: fastest time*
+
+**Everyone**
+
+- Kiwikiwi: D1 · finish
+- Whero: D1 · ≤ 60s
+- Karaka: D1 · ≤ 50s
+- Kōwhai: D1 · ≤ 42s
+- Kākāriki: D1 · ≤ 37s
+- Kahurangi: D1 · ≤ 34s
+- Poroporo: D1 · ≤ 32s
+- Parahi: D1 · ≤ 30.5s
+- Hiriwa: D1 · ≤ 29s
+- Kōura: D1 · ≤ 28s
+- Uenuku: D1 · ≤ 27s
+- Taniwha: D1 · ≤ 26s
+
+### 15. Sport Stacking
+
+*Scored by: difficulty level, then fastest time*
+
+**Everyone**
+
+- Kiwikiwi: D1 · finish
+- Whero: D1 · ≤ 6s
+- Karaka: D1 · ≤ 4s
+- Kōwhai: D2 · finish
+- Kākāriki: D2 · ≤ 5s
+- Kahurangi: D2 · ≤ 3.5s
+- Poroporo: D3 · finish
+- Parahi: D3 · ≤ 20s
+- Hiriwa: D3 · ≤ 15s
+- Kōura: D3 · ≤ 12s
+- Uenuku: D3 · ≤ 10s
+- Taniwha: D3 · ≤ 8s
 
 ## 5. Stamina
 
@@ -1244,7 +1314,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: 0.5× BW · 15
 - Taniwha: 0.5× BW · 30
 
-### 14. OH Tricep Extension
+### 14. OH Extension
 
 *Scored by: heaviest weight lifted, as a ratio of bodyweight (with an estimated 1rm)*
 
@@ -1263,26 +1333,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: 0.3× BW · 15
 - Taniwha: 0.3× BW · 30
 
-### 15. Overhead Raise
-
-*Scored by: heaviest weight lifted, as a ratio of bodyweight (with an estimated 1rm)*
-
-**Everyone**
-
-- Kiwikiwi: 0.025× BW · 15
-- Whero: 0.025× BW · 30
-- Karaka: 0.05× BW · 15
-- Kōwhai: 0.05× BW · 30
-- Kākāriki: 0.075× BW · 15
-- Kahurangi: 0.075× BW · 30
-- Poroporo: 0.1× BW · 15
-- Parahi: 0.1× BW · 30
-- Hiriwa: 0.125× BW · 15
-- Kōura: 0.125× BW · 30
-- Uenuku: 0.15× BW · 15
-- Taniwha: 0.15× BW · 30
-
-### 16. Hang
+### 15. Hang
 
 *Scored by: difficulty level, then longest hold*
 
@@ -1300,6 +1351,63 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Kōura: D3 · 15s
 - Uenuku: D3 · 30s
 - Taniwha: D3 · 1:00
+
+### 16. Muscle Ups
+
+*Scored by: difficulty level, then most reps in 2 minutes*
+
+**Everyone**
+
+- Kiwikiwi: D1 · any
+- Whero: D1 · 10
+- Karaka: D2 · any
+- Kōwhai: D2 · 10
+- Kākāriki: D3 · any
+- Kahurangi: D3 · 10
+- Poroporo: D3 · 20
+- Parahi: D4 · any
+- Hiriwa: D4 · 10
+- Kōura: D4 · 20
+- Uenuku: D5 · any
+- Taniwha: D5 · 10
+
+### 17. Crucifix Hold
+
+*Scored by: heaviest load, total of both hands, held 60 seconds*
+
+**Everyone**
+
+- Kiwikiwi: BW · 1s
+- Whero: 0.0125× BW · 60s
+- Karaka: 0.025× BW · 60s
+- Kōwhai: 0.05× BW · 60s
+- Kākāriki: 0.075× BW · 60s
+- Kahurangi: 0.1× BW · 60s
+- Poroporo: 0.125× BW · 60s
+- Parahi: 0.15× BW · 60s
+- Hiriwa: 0.175× BW · 60s
+- Kōura: 0.2× BW · 60s
+- Uenuku: 0.225× BW · 60s
+- Taniwha: 0.25× BW · 60s
+
+### 18. Horse Stance
+
+*Scored by: difficulty level, then longest hold*
+
+**Everyone**
+
+- Kiwikiwi: D1 · any
+- Whero: D1 · 15s
+- Karaka: D1 · 30s
+- Kōwhai: D1 · 1:00
+- Kākāriki: D2 · 15s
+- Kahurangi: D2 · 30s
+- Poroporo: D2 · 1:00
+- Parahi: D3 · 15s
+- Hiriwa: D3 · 30s
+- Kōura: D3 · 1:00
+- Uenuku: D3 · 1:30
+- Taniwha: D3 · 2:00
 
 ## 6. Endurance
 
@@ -1436,7 +1544,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: D4 · ≤ 2:15
 - Taniwha: D4 · ≤ 2:00
 
-### 8. Bronco
+### 8. Bronco Shuttle Test
 
 *Scored by: difficulty level, then fastest time*
 
@@ -1455,26 +1563,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: D5 · ≤ 6:30
 - Taniwha: D5 · ≤ 6:00
 
-### 9. Scooting
-
-*Scored by: best effort over any distance of at least 1000m, as its predicted 1000m time*
-
-**Everyone**
-
-- Kiwikiwi: any
-- Whero: 100m
-- Karaka: 250m
-- Kōwhai: 500m
-- Kākāriki: 1000m
-- Kahurangi: ≤ 5:00
-- Poroporo: ≤ 4:30
-- Parahi: ≤ 4:15
-- Hiriwa: ≤ 4:00
-- Kōura: ≤ 3:45
-- Uenuku: ≤ 3:30
-- Taniwha: ≤ 3:15
-
-### 10. Farmer Carry
+### 9. Farmer Carry
 
 *Scored by: heaviest load, then furthest distance, then fastest time*
 
@@ -1493,32 +1582,26 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: 1× BW · ≤ 3:00
 - Taniwha: 1× BW · ≤ 2:00
 
-### 11. Weighted Drag
+### 10. Sled Pull
 
-*Scored by: heaviest load, then furthest distance, then fastest time*
+*Scored by: heaviest load added to the sled, then furthest distance, then fastest time*
 
 **Everyone**
 
-- Kiwikiwi: 0.1× BW · any
-- Whero: 0.1× BW · ≤ 2:00
-- Karaka: 0.25× BW · ≤ 4:00
-- Kōwhai: 0.25× BW · ≤ 2:00
-- Kākāriki: 0.5× BW · ≤ 4:00
-- Kahurangi: 0.5× BW · ≤ 2:00
-- Poroporo: 0.75× BW · ≤ 4:00
-- Parahi: 0.75× BW · ≤ 3:00
-- Hiriwa: 0.75× BW · ≤ 2:00
-- Kōura: 1× BW · ≤ 4:00
-- Uenuku: 1× BW · ≤ 3:00
-- Taniwha: 1× BW · ≤ 2:00
+- Kiwikiwi: 0× BW · any
+- Whero: 0× BW · ≤ 4:00
+- Karaka: 0× BW · ≤ 3:00
+- Kōwhai: 0× BW · ≤ 2:00
+- Kākāriki: 0.25× BW · ≤ 4:00
+- Kahurangi: 0.25× BW · ≤ 3:00
+- Poroporo: 0.25× BW · ≤ 2:00
+- Parahi: 0.5× BW · ≤ 6:00
+- Hiriwa: 0.5× BW · ≤ 5:00
+- Kōura: 0.5× BW · ≤ 4:00
+- Uenuku: 0.5× BW · ≤ 3:00
+- Taniwha: 0.5× BW · ≤ 2:00
 
-### 12. Obstacle Course
-
-*Scored by: win, draw or loss against another player; the time is recorded alongside when one is taken*
-
-**Rating only.**
-
-### 13. Swim
+### 11. Swim
 
 *Scored by: best effort over any distance of at least 400m, as its predicted 400m time*
 
@@ -1537,26 +1620,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: ≤ 8:30
 - Taniwha: ≤ 8:00
 
-### 14. Walking
-
-*Scored by: best effort over any distance of at least 500m, as its predicted 500m time*
-
-**Everyone**
-
-- Kiwikiwi: any
-- Whero: 100m
-- Karaka: 250m
-- Kōwhai: 500m
-- Kākāriki: ≤ 5:30
-- Kahurangi: ≤ 5:00
-- Poroporo: ≤ 4:30
-- Parahi: ≤ 4:15
-- Hiriwa: ≤ 4:00
-- Kōura: ≤ 3:45
-- Uenuku: ≤ 3:30
-- Taniwha: ≤ 3:15
-
-### 15. Skipping Rope
+### 12. Skipping Rope
 
 *Scored by: difficulty level, then longest unbroken time*
 
@@ -1575,24 +1639,62 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Uenuku: D2 · 1:30
 - Taniwha: D2 · 2:00
 
-### 16. Underwater Swim
+### 13. Breath Hold
 
-*Scored by: furthest distance on one breath*
+*Scored by: longest hold*
 
 **Everyone**
 
 - Kiwikiwi: any
-- Whero: 5m
-- Karaka: 7m
-- Kōwhai: 10m
-- Kākāriki: 15m
-- Kahurangi: 20m
-- Poroporo: 25m
-- Parahi: 30m
-- Hiriwa: 35m
-- Kōura: 40m
-- Uenuku: 45m
-- Taniwha: 50m
+- Whero: 10s
+- Karaka: 20s
+- Kōwhai: 30s
+- Kākāriki: 40s
+- Kahurangi: 50s
+- Poroporo: 1:00
+- Parahi: 1:10
+- Hiriwa: 1:20
+- Kōura: 1:30
+- Uenuku: 1:40
+- Taniwha: 1:50
+
+### 14. Sled Push
+
+*Scored by: heaviest load, then furthest distance, then fastest time*
+
+**Everyone**
+
+- Kiwikiwi: 0× BW · any
+- Whero: 0× BW · ≤ 4:00
+- Karaka: 0× BW · ≤ 3:00
+- Kōwhai: 0× BW · ≤ 2:00
+- Kākāriki: 0.25× BW · ≤ 4:00
+- Kahurangi: 0.25× BW · ≤ 3:00
+- Poroporo: 0.25× BW · ≤ 2:00
+- Parahi: 0.5× BW · ≤ 6:00
+- Hiriwa: 0.5× BW · ≤ 5:00
+- Kōura: 0.5× BW · ≤ 4:00
+- Uenuku: 0.5× BW · ≤ 3:00
+- Taniwha: 0.5× BW · ≤ 2:00
+
+### 15. Kettlebell Snatch
+
+*Scored by: heaviest bell, then most reps in 5 minutes*
+
+**Everyone**
+
+- Kiwikiwi: 4kg · 1
+- Whero: 4kg · 20
+- Karaka: 8kg · 1
+- Kōwhai: 8kg · 20
+- Kākāriki: 8kg · 40
+- Kahurangi: 8kg · 60
+- Poroporo: 16kg · 20
+- Parahi: 16kg · 40
+- Hiriwa: 16kg · 80
+- Kōura: 24kg · 20
+- Uenuku: 24kg · 40
+- Taniwha: 24kg · 80
 
 ## 7. Flexibility
 
@@ -1998,7 +2100,7 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Kākāriki: D1 · 50
 - Kahurangi: D1 · 100
 
-### 6. Gymnastics
+### 6. Floor Gymnastics
 
 *Scored by: difficulty level, then most reps*
 
@@ -2126,6 +2228,19 @@ Each colour must be harder than the one before. Game events list six colours; th
 - Kōura: D5 · 1
 - Uenuku: D5 · 2
 - Taniwha: D5 · 3
+
+### 16. Hula Hoop
+
+*Scored by: difficulty level, then longest spin*
+
+**Everyone**
+
+- Kiwikiwi: D1 · any
+- Whero: D1 · 1:00
+- Karaka: D2 · any
+- Kōwhai: D2 · 1:00
+- Kākāriki: D3 · any
+- Kahurangi: D3 · 1:00
 
 ## 9. Coordination
 

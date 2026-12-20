@@ -160,7 +160,7 @@ describe('the deploy order this file depends on', () => {
   it('seeds history from the bands, at the midpoints lib/grading.ts defines', () => {
     // Without the seed, every historical lift becomes undeclared the moment the
     // engine stops reading bands, and the history replay would confer nothing
-    // in Maximal Strength for anybody.
+    // in Strength for anybody.
     const seed = code.match(/CASE b\.band([\s\S]*?)END/)![1]
     for (const b of BODYWEIGHT_BANDS) {
       expect(seed).toContain(`WHEN '${b.label}'`)

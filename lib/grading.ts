@@ -167,7 +167,7 @@ export const TOP_RUNG = 12
  * conferred one. HOME forces one full recheck per player when this differs
  * from the version it last checked under (lib/useNewColours.ts).
  */
-export const GRADING_RULES_VERSION = '2026-11-11-solo-drills-skipping'
+export const GRADING_RULES_VERSION = '2026-12-21-roster-159'
 export const DOMAIN_COUNT = 10
 
 /**
@@ -919,7 +919,7 @@ export function gameEventRung(drillRung: number, ratingColour: number): number {
 //
 // No declaration means the lift cannot be graded, but the event STAYS in its
 // domain's denominator and scores 0 — see domainGrade. Dropping it made
-// skipping the question the winning move: 12 of Maximal Strength's 14 events
+// skipping the question the winning move: 12 of Strength's 14 events
 // are ratio standards, so an undeclared player had the domain judged on 2
 // events needing 1, while a declared player needed 6 of 14.
 //

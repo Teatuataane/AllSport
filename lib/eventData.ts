@@ -99,11 +99,11 @@ export const LONG_RECORD_DISTANCES: readonly number[] = [250, 500, 1000, 2000, 5
 export const SHORT_RECORD_DISTANCES: readonly number[] = [25, 50, 100, 200, 500]
 
 export const EVENTS: EventData[] = [
-  // ─── Domain 1: Maximal Strength ───
+  // ─── Domain 1: Strength (Strength until Dec 2026) ───
   {
     slug: 'one-arm-press',
     name: '1A Press',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -116,7 +116,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'deadlift',
     name: 'Deadlift',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -128,7 +128,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'pause-dips',
     name: 'Pause Dips',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'difficulty+reps',
     hasDifficultyTiers: true,
@@ -148,7 +148,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'pause-squat',
     name: 'Pause Back Squat',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -161,7 +161,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'zercher-deadlift',
     name: 'Zercher Dead',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -174,7 +174,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'pause-bench',
     name: 'Pause Bench',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -187,7 +187,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'turkish-get-up',
     name: 'Turkish Getup',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -200,7 +200,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'arthur-lift',
     name: 'Arthur Lift',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -215,7 +215,7 @@ export const EVENTS: EventData[] = [
     // name went with it. The slug stays 'pause-row' (results, entries, plans,
     // awards and aliases are all keyed on it).
     name: 'Bent Row',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -227,7 +227,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'pause-front-squat',
     name: 'Pause Front Squat',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -241,7 +241,7 @@ export const EVENTS: EventData[] = [
     // Lunges ladder it sat beside was removed from Stamina in Sept 2026.
     slug: 'loaded-lunge',
     name: 'Loaded Lunge',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -253,7 +253,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'steinborn',
     name: 'Steinborn Lift',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -265,7 +265,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'glute-thrust',
     name: 'Glute Thrust',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     // A weighted hold (Tāne, 6 Oct 2026): heavier wins, the longest hold breaks
     // the tie, the same scoring as Leg Ext Hold. Not the Glute Thrust level of
@@ -280,7 +280,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'overhead-press',
     name: 'Overhead Press',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'strength',
     hasDifficultyTiers: false,
@@ -292,7 +292,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'wrestler-pullover',
     name: 'Wrestler Pullover',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'difficulty+reps',
     hasDifficultyTiers: true,
@@ -310,7 +310,7 @@ export const EVENTS: EventData[] = [
   {
     slug: 'plate-hold',
     name: 'Plate Hold',
-    domain: 'Maximal Strength',
+    domain: 'Strength',
     domainNumber: 1,
     inputMode: 'weight+time',
     hasDifficultyTiers: false,
@@ -321,20 +321,45 @@ export const EVENTS: EventData[] = [
   },
   {
     slug: 'weighted-tuck',
-    name: 'Weighted Tuck',
-    domain: 'Maximal Strength',
+    name: 'Toes 2 Bar',
+    domain: 'Strength',
     domainNumber: 1,
-    inputMode: 'strength',
-    hasDifficultyTiers: false,
-    howToPerform: "Hang from a bar with straight arms, a dumbbell held between your feet. Bring your knees up until they touch your chest, then lower until your legs are straight again. That is one rep.",
-    rules: "Start and finish every rep from a still, straight-legged hang. The knees must touch the chest. No swinging or kipping. The load is the dumbbell or ankle weights only, not your bodyweight. A dropped weight ends the set. Reps past 10 count as 10 in the estimate.",
+    inputMode: 'difficulty+reps',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: 'Hanging Tuck', detail: 'Hang with straight arms, knees to the chest' },
+      { level: 2, name: 'Weighted Tuck', detail: 'As D1 with a dumbbell between the feet', scoring: 'weight', records: 'reps', estimate: true },
+      { level: 3, name: 'Toes 2 Bar', detail: 'Hang with straight arms, toes touch the bar' },
+      { level: 4, name: 'Weighted Toes 2 Bar', detail: 'As D3 with a dumbbell between the feet', scoring: 'weight', records: 'reps', estimate: true },
+    ],
+    howToPerform: "Choose your level. Hang from a bar with straight arms and bring your knees to your chest (the tuck levels) or your toes to the bar (the Toes 2 Bar levels), then lower until your legs are straight again. That is one rep. On a weighted level, hold a dumbbell between your feet.",
+    rules: "Declare your level before starting. Start and finish every rep from a still, straight-legged hang. On a tuck level the knees touch the chest; on a Toes 2 Bar level the toes touch the bar. No swinging or kipping. On a weighted level the load is the dumbbell only, not your bodyweight, and weight and reps give an estimated one-rep max (reps past 10 count as 10). A dropped weight ends the set. A higher level always outranks a lower one.",
     videoPlaceholder: true,
     emoji: '🦵',
+  },
+  {
+    slug: 'weighted-chinup',
+    name: 'Weighted Chinup',
+    domain: 'Strength',
+    domainNumber: 1,
+    inputMode: 'difficulty+reps',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: 'Ring Row' },
+      { level: 2, name: 'Elevated Ring Row', detail: 'Feet raised on a box' },
+      { level: 3, name: 'Banded Chinup' },
+      { level: 4, name: 'Chinup' },
+      { level: 5, name: 'Weighted Chinup', detail: 'Load on a belt or vest, or a dumbbell between the feet', scoring: 'weight', records: 'reps', estimate: true },
+    ],
+    howToPerform: "Choose your level, from ring rows up to the weighted chinup. Start each rep with straight arms and pull until your chin clears the bar (your chest reaches the rings on a row), then lower back to straight arms. On the weighted level, add load on a belt or vest, or hold a dumbbell between your feet.",
+    rules: "Declare your level before starting. Palms facing you on the chinup levels. Straight arms at the bottom of every rep, chin over the bar at the top. No kipping or leg swing. The bodyweight levels count the most reps in one set. On the weighted level, weight and reps give an estimated one-rep max of the added load (reps past 10 count as 10). A higher level always outranks a lower one.",
+    videoPlaceholder: true,
+    emoji: '💪',
   },
   // ─── Domain 2: Calisthenics ───
   {
     slug: '1-leg-squat',
-    name: '1 Leg Squat',
+    name: 'Dragon Squat',
     domain: 'Calisthenics',
     domainNumber: 2,
     inputMode: 'difficulty+reps',
@@ -568,46 +593,6 @@ export const EVENTS: EventData[] = [
     emoji: '🤸',
   },
   {
-    slug: 'chin-up-contest',
-    name: 'Chinups',
-    domain: 'Calisthenics',
-    domainNumber: 2,
-    inputMode: 'difficulty+reps',
-    hasDifficultyTiers: true,
-    difficultyTiers: [
-      { level: 1, name: 'High Ring Row' },
-      { level: 2, name: 'Low Ring Row' },
-      { level: 3, name: 'Elevated Ring Row' },
-      { level: 4, name: 'Banded Chinup' },
-      { level: 5, name: 'Chin Up' },
-      { level: 6, name: 'Muscle Up' },
-    ],
-    howToPerform: 'Start from a dead hang with palms facing you (supinated grip), hands shoulder-width apart. Pull your chin above the bar on every rep. Return to full dead hang between reps. Count total reps completed without stopping.',
-    rules: 'Palms facing toward you (supinated grip). Full dead hang at the bottom of each rep — elbows fully extended. Chin must clear the bar on every rep. Kipping not allowed. No momentum from legs. You have 2 minutes: most reps inside 2 minutes wins.',
-    videoPlaceholder: true,
-    emoji: '💪',
-  },
-  {
-    // Renamed from Pushup Contest (Sept 2026). Slug stays 'push-up-contest' so its history stays attached.
-    slug: 'push-up-contest',
-    name: 'Pushups',
-    domain: 'Calisthenics',
-    domainNumber: 2,
-    inputMode: 'difficulty+reps',
-    hasDifficultyTiers: true,
-    difficultyTiers: [
-      { level: 1, name: 'Elevated Knee Pushup', detail: 'On the knees, hands raised on a box or bench' },
-      { level: 2, name: 'Knee Pushup' },
-      { level: 3, name: 'Elevated Pushup', detail: 'Full pushup with the hands raised on a box or bench' },
-      { level: 4, name: 'Pushup' },
-      { level: 5, name: '1 Arm Pushup' },
-    ],
-    howToPerform: 'Choose your level and set up in the pushup position for it. Lower until your chest reaches the floor, or the box on an elevated level, then press back to full lockout with your body in one straight line. Repeat for max reps without resting on the floor.',
-    rules: 'Declare your level before starting. Chest touches the floor, or the box on an elevated level, every rep; full elbow lockout at the top; hips stay in line, no sagging or piking. Resting is allowed in the top position only. Two minutes on the clock: most reps at your level inside two minutes wins, and a higher level always outranks a lower one.',
-    videoPlaceholder: true,
-    emoji: '💪',
-  },
-  {
     // Added Sept 2026 (Tāne). A hold: longest wins.
     slug: 'hollow-hold',
     name: 'Dragon Flag',
@@ -646,6 +631,47 @@ export const EVENTS: EventData[] = [
     rules: "Hips stay straight throughout: no bending at the waist. A rep counts only at your level's depth and back to upright. A hold stops when the line breaks.",
     videoPlaceholder: true,
     emoji: '🧎',
+  },
+  {
+    slug: '1-arm-chinup',
+    name: '1 Arm Chinup',
+    domain: 'Calisthenics',
+    domainNumber: 2,
+    inputMode: 'difficulty+reps',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: 'Ring Row' },
+      { level: 2, name: 'Elevated Ring Row', detail: 'Feet raised on a box' },
+      { level: 3, name: 'Banded Chinup' },
+      { level: 4, name: 'Chinup' },
+      { level: 5, name: 'Archer Chinup', detail: 'Pull up to one hand with the other arm straight along the bar; one each side is a rep' },
+      { level: 6, name: '1 Arm Negative', detail: 'Start with the chin over the bar on one hand and lower as slowly as you can, at least 3 seconds' },
+      { level: 7, name: '1 Arm Chinup', detail: 'One hand on the bar, the free hand does not touch the working arm' },
+    ],
+    howToPerform: "Choose your level, from ring rows up to the one arm chinup. Start each rep with straight arms, pull until your chin clears the bar (your chest reaches the rings on a row), then lower back to straight arms. Do as many as you can in one unbroken set.",
+    rules: "Declare your level before starting. Straight arms at the bottom of every rep, chin over the bar at the top. No kipping or leg swing. Archer Chinup: pull up to one hand with the other arm straight along the bar; one each side is a rep. 1 Arm Negative: start with your chin over the bar on one hand and lower as slowly as you can, taking at least 3 seconds. 1 Arm Chinup: the free hand does not touch the working arm. One unbroken set: letting go or touching the floor ends it. Most reps at your level wins; a higher level always outranks a lower one.",
+    videoPlaceholder: true,
+    emoji: '💪',
+  },
+  {
+    slug: 'handstand-pushup',
+    name: 'Handstand Pushup',
+    domain: 'Calisthenics',
+    domainNumber: 2,
+    inputMode: 'difficulty+reps',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: 'Elevated Knee Pushup', detail: 'On the knees, hands raised on a box or bench' },
+      { level: 2, name: 'Knee Pushup' },
+      { level: 3, name: 'Elevated Pushup', detail: 'Full pushup with the hands raised on a box or bench' },
+      { level: 4, name: 'Pushup' },
+      { level: 5, name: 'Wall Handstand Pushup', detail: 'Back to the wall, lower until the head touches a pad, press to straight arms' },
+      { level: 6, name: 'Freestanding Handstand Pushup' },
+    ],
+    howToPerform: "Choose your level, from pushups on the knees up to the freestanding handstand pushup. Lower under control until your chest touches the floor (or the box), or your head touches the pad on a handstand level, then press back to straight arms. Do as many as you can in one unbroken set.",
+    rules: "Declare your level before starting. Full range every rep: chest to the floor or box on a pushup level, head to the pad on a handstand level, and straight arms at the top. Body in one straight line, no sagging or piking. Wall Handstand Pushup: back to the wall. One unbroken set: resting on the floor or coming down from the handstand ends it. Most reps at your level wins; a higher level always outranks a lower one.",
+    videoPlaceholder: true,
+    emoji: '🤸',
   },
   // ─── Domain 3: Power ───
   {
@@ -923,29 +949,6 @@ export const EVENTS: EventData[] = [
     emoji: '🏉',
   },
   {
-    slug: 'repeat-high-jump',
-    name: 'Leapfrog',
-    domain: 'Speed',
-    domainNumber: 4,
-    inputMode: 'difficulty+time',
-    hasDifficultyTiers: true,
-    difficultyTiers: [
-      { level: 1, name: '25cm' },
-      { level: 2, name: '50cm' },
-      { level: 3, name: '75cm' },
-      { level: 4, name: '100cm' },
-      { level: 5, name: '125cm' },
-      { level: 6, name: '150cm' },
-      { level: 7, name: '175cm' },
-      { level: 8, name: '200cm' },
-    ],
-    howToPerform: "Choose your bar height, from 25cm up to 200cm. On the signal, leapfrog the bar 10 times, back and forth side to side, as fast as you can. Put a hand on the bar and clear it any way you like: a speed vault, lazy vault, step vault or two-handed vault.",
-    rules: "Declare your height before starting. An attempt is 10 vaults, timed from the signal until you land the tenth. Every vault must be made with at least one hand on the bar; any vault style counts, and you may change style between reps. Clipping or knocking the bar off means resetting it before you continue, with the clock running. Fastest time for 10 vaults at your height wins; a higher bar always outranks a lower one.",
-
-    videoPlaceholder: true,
-    emoji: '⬆️',
-  },
-  {
     slug: 'rats-and-rabbits',
     name: 'Rats & Rabbits',
     domain: 'Speed',
@@ -1021,7 +1024,7 @@ export const EVENTS: EventData[] = [
     inputMode: 'difficulty+reps',
     hasDifficultyTiers: true,
     difficultyTiers: [
-      { level: 1, name: 'Passing Drill', detail: 'Drop kick 20m to a partner, or into a wall, and catch it on the full; count how many in a row, and a drop or a miss ends the count' },
+      { level: 1, name: 'Passing Drill', detail: 'Count clean passes with a partner; a dropped pass ends the count' },
       { level: 2, name: 'Game', scoring: 'sport' },
     ],
     howToPerform: "Play a short-format game built on Australian Football skills — kicking, marking, and handballing. The Kaiārahi sets the format on the day to suit numbers and space (kick-to-kick marking contests, or a small-sided game).",
@@ -1029,19 +1032,6 @@ export const EVENTS: EventData[] = [
 
     videoPlaceholder: true,
     emoji: '🏉',
-  },
-  {
-    slug: 'sprint-race',
-    name: 'Sprint Race',
-    domain: 'Speed',
-    domainNumber: 4,
-    inputMode: 'sport',
-    hasDifficultyTiers: false,
-    howToPerform: "Race the other players over the distance the Kaiārahi sets on the day, from 50m to 800m.",
-    rules: "Start from standing on the call. Stay in your lane on a track, or your line on grass. First across the line wins. Log your result as a win, draw or loss; a time may be recorded alongside.",
-    videoPlaceholder: true,
-    emoji: '🏃',
-    recordsTime: true,
   },
   {
     slug: 'hurdles',
@@ -1055,6 +1045,68 @@ export const EVENTS: EventData[] = [
     videoPlaceholder: true,
     emoji: '🏃',
     recordsTime: true,
+  },
+  {
+    slug: '50m-sprint',
+    name: '50m Sprint',
+    domain: 'Speed',
+    domainNumber: 4,
+    inputMode: 'difficulty+time',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: '50m' },
+    ],
+    howToPerform: "Sprint 50m from a standing start, on your own or in a race, as fast as you can.",
+    rules: "Standing start, no blocks. Timed from your first movement to your chest crossing the line, by a Kaiārahi with a stopwatch or from phone video, to a tenth of a second. Stay in your lane or your line. Everyone in a race logs their own time. Fastest time wins.",
+    videoPlaceholder: true,
+    emoji: '🏃',
+  },
+  {
+    slug: '100m-sprint',
+    name: '100m Sprint',
+    domain: 'Speed',
+    domainNumber: 4,
+    inputMode: 'difficulty+time',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: '100m' },
+    ],
+    howToPerform: "Sprint 100m from a standing start, on your own or in a race, as fast as you can.",
+    rules: "Standing start, no blocks. Timed from your first movement to your chest crossing the line, by a Kaiārahi with a stopwatch or from phone video, to a tenth of a second. Stay in your lane or your line. Everyone in a race logs their own time. Fastest time wins.",
+    videoPlaceholder: true,
+    emoji: '🏃',
+  },
+  {
+    slug: '200m-sprint',
+    name: '200m Sprint',
+    domain: 'Speed',
+    domainNumber: 4,
+    inputMode: 'difficulty+time',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: '200m' },
+    ],
+    howToPerform: "Sprint 200m from a standing start, on your own or in a race, as fast as you can.",
+    rules: "Standing start, no blocks. Timed from your first movement to your chest crossing the line, by a Kaiārahi with a stopwatch or from phone video, to a tenth of a second. Stay in your lane or your line. Everyone in a race logs their own time. Fastest time wins.",
+    videoPlaceholder: true,
+    emoji: '🏃',
+  },
+  {
+    slug: 'sport-stacking',
+    name: 'Sport Stacking',
+    domain: 'Speed',
+    domainNumber: 4,
+    inputMode: 'difficulty+time',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: '3-3-3', detail: 'Three pyramids of three' },
+      { level: 2, name: '3-6-3', detail: 'Pyramids of three, six and three' },
+      { level: 3, name: 'Cycle', detail: '3-6-3, then 6-6, then 1-10-1, finishing back in 3-6-3' },
+    ],
+    howToPerform: "Choose your level and set out twelve stacking cups. Build the level's pattern up into pyramids and back down into stacks, left to right, as fast as you can. 3-3-3 is three pyramids of three; 3-6-3 is pyramids of three, six and three; the Cycle is 3-6-3, then 6-6, then 1-10-1, finishing back in 3-6-3.",
+    rules: "Declare your level before starting. Timed from your first touch to the last cup down. Build and take down left to right. A pyramid that falls must be fixed before you move on. Fastest time at your level wins; a higher level always outranks a lower one.",
+    videoPlaceholder: true,
+    emoji: '🥤',
   },
   // ─── Domain 5: Stamina (Anaerobic Endurance until Sept 2026) ───
   {
@@ -1261,25 +1313,13 @@ export const EVENTS: EventData[] = [
   },
   {
     slug: 'overhead-tricep-extension',
-    name: 'OH Tricep Extension',
+    name: 'OH Extension',
     domain: 'Stamina',
     domainNumber: 5,
     inputMode: 'weight+reps',
     hasDifficultyTiers: false,
     howToPerform: "Sit or stand tall holding the load overhead with straight arms. Keeping your upper arms beside your ears, bend at the elbows to lower the load behind your head, then press it back up to straight arms. Keep going for 2 minutes.",
     rules: "Declare your load before you start and stay on it for the whole set; enter the total load lifted (any kit: dumbbells, bar or cable) and your reps. Upper arms stay up beside the head and only the elbows move. Full range every rep: elbows fully bent at the bottom, arms locked out overhead at the top, or it does not count. You have 2 minutes. A heavier load always outranks a lighter one, and at the same load the most reps wins.",
-    videoPlaceholder: true,
-    emoji: '💪',
-  },
-  {
-    slug: 'overhead-raise',
-    name: 'Overhead Raise',
-    domain: 'Stamina',
-    domainNumber: 5,
-    inputMode: 'weight+reps',
-    hasDifficultyTiers: false,
-    howToPerform: "Stand tall holding the load at your thighs with straight arms. Keeping your arms straight, raise it in front of you all the way up to overhead, then lower it back to your thighs under control. Keep going for 2 minutes.",
-    rules: "Declare your load before you start and stay on it for the whole set; enter the total load lifted (any kit: a plate, dumbbells or a bar) and your reps. Arms stay straight, no swing or lean back. Full range every rep: load at the thighs at the bottom, arms straight overhead at the top, or it does not count. You have 2 minutes. A heavier load always outranks a lighter one, and at the same load the most reps wins.",
     videoPlaceholder: true,
     emoji: '💪',
   },
@@ -1299,6 +1339,54 @@ export const EVENTS: EventData[] = [
     rules: "Overhand grip. Chalk is fine, straps are not. The timer stops when a hand leaves the bar or the feet take more than light support. Longest hold at your level wins; a higher level always outranks a lower one.",
     videoPlaceholder: true,
     emoji: '🙌',
+  },
+  {
+    slug: 'chin-up-contest',
+    name: 'Muscle Ups',
+    domain: 'Stamina',
+    domainNumber: 5,
+    inputMode: 'difficulty+reps',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: 'Ring Row' },
+      { level: 2, name: 'Elevated Ring Row', detail: 'Feet raised on a box' },
+      { level: 3, name: 'Banded Chinup' },
+      { level: 4, name: 'Chinup' },
+      { level: 5, name: 'Muscle Up' },
+    ],
+    howToPerform: "Choose your level, from ring rows up to the muscle up. Start each rep from a straight-arm hang (or straight arms under the rings on a row), pull until your chin clears the bar (your chest reaches the rings on a row, or you press out over the bar on a muscle up), then lower back to straight arms. Keep going for 2 minutes.",
+    rules: "Declare your level before starting. Palms facing you on the chinup levels. Straight arms at the bottom of every rep; chin over the bar at the top (chest to the rings on a row, arms locked out over the bar on a muscle up). No kipping or leg swing below the muscle up. You have 2 minutes: most reps at your level inside 2 minutes wins, and a higher level always outranks a lower one.",
+    videoPlaceholder: true,
+    emoji: '💪',
+  },
+  {
+    slug: 'crucifix-hold',
+    name: 'Crucifix Hold',
+    domain: 'Stamina',
+    domainNumber: 5,
+    inputMode: 'weight+time',
+    hasDifficultyTiers: false,
+    howToPerform: "Stand tall with a dumbbell or plate in each hand. Raise your arms straight out to the sides to shoulder height, palms down, and hold.",
+    rules: "Record the TOTAL load in both hands. The timer starts when both arms reach shoulder height and stops the moment either hand drops below the shoulder or an elbow bends. No leaning back. Heaviest load wins; within a load, the longest hold wins.",
+    videoPlaceholder: true,
+    emoji: '✝️',
+  },
+  {
+    slug: 'horse-stance',
+    name: 'Horse Stance',
+    domain: 'Stamina',
+    domainNumber: 5,
+    inputMode: 'difficulty+time',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: '3 Step', detail: 'Feet three foot-lengths apart: lay a foot sideways across the gap three times' },
+      { level: 2, name: '5 Step', detail: 'Feet five foot-lengths apart' },
+      { level: 3, name: '7 Step', detail: 'Feet seven foot-lengths apart' },
+    ],
+    howToPerform: "Choose your level and set your feet that many steps apart (a step is one foot turned sideways across the gap). Toes forward, sink until your thighs are level with the floor, back upright, and hold.",
+    rules: "Declare your level and measure the gap before starting: lay a foot sideways across it, heel to toe, that many times. The timer starts when the thighs reach level and stops when the hips rise above it. Back upright, hands off the legs. Longest hold at your level wins; a higher level always outranks a lower one.",
+    videoPlaceholder: true,
+    emoji: '🐎',
   },
   // ─── Domain 6: Endurance ───
   {
@@ -1409,7 +1497,7 @@ export const EVENTS: EventData[] = [
   },
   {
     slug: 'bronco',
-    name: 'Bronco',
+    name: 'Bronco Shuttle Test',
     domain: 'Endurance',
     domainNumber: 6,
     inputMode: 'difficulty+time',
@@ -1427,20 +1515,6 @@ export const EVENTS: EventData[] = [
     emoji: '🏃',
   },
   {
-    slug: 'scooting',
-    name: 'Scooting',
-    domain: 'Endurance',
-    domainNumber: 6,
-    inputMode: 'distance+time',
-    hasDifficultyTiers: false,
-    howToPerform: "Scoot any distance of 1000m or more seated on the ground, driving with your legs and arms, as fast as you can hold.",
-    rules: "Stay seated on the ground for the whole distance; standing or crawling on hands and knees voids the attempt. Enter the distance you covered and your time. Any distance of at least 1000m counts. Your effort is ranked on the 1000m time it predicts (Riegel's formula, the standard endurance prediction), so a faster pace over a longer distance is a better effort: a 4:00 km beats a 15:00 3km, which predicts about 4:41.",
-    videoPlaceholder: true,
-    emoji: '🧎',
-    referenceMetres: 1000,
-    recordDistances: LONG_RECORD_DISTANCES,
-  },
-  {
     slug: 'farmer-carry',
     name: 'Farmer Carry',
     domain: 'Endurance',
@@ -1455,31 +1529,16 @@ export const EVENTS: EventData[] = [
   },
   {
     slug: 'weighted-drag',
-    name: 'Weighted Drag',
+    name: 'Sled Pull',
     domain: 'Endurance',
     domainNumber: 6,
     inputMode: 'weight+distance+time',
     hasDifficultyTiers: false,
-    howToPerform: "Load the sled, take the strap or harness, and drag it as far and as fast as you can. Face forward and walk it out, or face the sled and pull hand over hand — either is allowed. You may stop to regrip; the clock keeps running.",
-    rules: "The load is DRAGGED on the ground for the whole distance — lifting or carrying any part of it voids the attempt. The load entered is what is on the sled; spilling it means reloading before you carry on. Timed from the start signal to the end of your distance. Enter the combined load, the distance you covered, and your time. Heavier always wins; at the same load the longer distance wins, and at the same load and distance the faster time wins. Setting the load down is allowed, but the clock never stops. The official distance is 200m: a colour needs the full 200m, carrying a load of at least the colour's share of your bodyweight, inside its time.",
+    howToPerform: "Load the sled, take the strap or harness, and pull it 200m as fast as you can. Face forward and walk it out, or face the sled and pull hand over hand: either is allowed. You may stop to regrip; the clock keeps running.",
+    rules: "The sled is DRAGGED on the ground for the whole distance: lifting or carrying any part of it voids the attempt. The load is the weight ADDED to the sled (0 for the empty sled), not the sled itself, so use the same sled each time. Timed from the start signal to the end of your distance. Enter the added load, the distance you covered, and your time. Heavier always wins; at the same load the longer distance wins, and at the same load and distance the faster time wins. Stopping is allowed, but the clock never stops. The official distance is 200m: a colour needs the full 200m, with at least the colour's share of your bodyweight added, inside its time.",
     videoPlaceholder: true,
     emoji: '🛷',
     recordDistances: SHORT_RECORD_DISTANCES,
-  },
-  {
-    slug: 'obstacle-course',
-    name: 'Obstacle Course',
-    domain: 'Endurance',
-    domainNumber: 6,
-    // Win/draw/loss: the course is built fresh each time, so times from
-    // different days do not compare. A time is kept for the record only.
-    inputMode: 'sport',
-    hasDifficultyTiers: false,
-    howToPerform: "Race your opponent through the obstacle course set up for the session: over, under and through each obstacle in order, from the start line to the finish.",
-    rules: "The course and its order are set by the Kaiārahi and walked through before the race. Every obstacle must be completed as shown; a missed obstacle must be gone back for. First across the finish wins. Log your result as a win, draw or loss with your opponent's name; your time can be recorded alongside it but does not decide the result.",
-    videoPlaceholder: true,
-    emoji: '🏃',
-    recordsTime: true,
   },
   {
     slug: 'swim',
@@ -1498,22 +1557,6 @@ export const EVENTS: EventData[] = [
     recordDistances: SHORT_RECORD_DISTANCES,
   },
   {
-    slug: 'walking',
-    name: 'Walking',
-    domain: 'Endurance',
-    domainNumber: 6,
-    // Back 6 Oct 2026 as an open distance + time. The old Walking (retired
-    // Aug 2026) kept this slug and left no scores, only four empty draws.
-    inputMode: 'distance+time',
-    hasDifficultyTiers: false,
-    howToPerform: "Walk any distance of 1000m or more on a measured course or a GPS watch, as fast as you can while still walking.",
-    rules: "Walking only: one foot is on the ground at all times and the front leg straightens as it lands. Breaking into a run voids the effort. Enter the distance you covered and your time. Any distance of at least 1000m counts. Your effort is ranked on the 1000m time it predicts (Riegel's formula).",
-    videoPlaceholder: true,
-    emoji: '🚶',
-    referenceMetres: 1000,
-    recordDistances: LONG_RECORD_DISTANCES,
-  },
-  {
     slug: 'skipping-rope',
     name: 'Skipping Rope',
     domain: 'Endurance',
@@ -1530,16 +1573,41 @@ export const EVENTS: EventData[] = [
     emoji: '🪢',
   },
   {
-    slug: 'underwater-swim',
-    name: 'Underwater Swim',
+    slug: 'breath-hold',
+    name: 'Breath Hold',
     domain: 'Endurance',
     domainNumber: 6,
-    inputMode: 'distance',
+    inputMode: 'hold',
     hasDifficultyTiers: false,
-    howToPerform: "Push off the wall and swim underwater as far as you can on a single breath.",
-    rules: "No fins. A Kaiārahi or buddy must watch from the edge the whole time. The distance ends where your head first breaks the surface. No hyperventilating before the swim: take at most three normal breaths.",
+    howToPerform: "Sit or lie down on land, with a partner beside you. Breathe normally, then take one full breath in and hold it for as long as you can.",
+    rules: "NEVER in or near water. Seated or lying down only. No fast or forced breathing before the hold. A partner stays beside you for the whole hold. Timed from the last breath in to the next breath out or in. Longest hold wins.",
     videoPlaceholder: true,
-    emoji: '🤿',
+    emoji: '🫁',
+  },
+  {
+    slug: 'sled-push',
+    name: 'Sled Push',
+    domain: 'Endurance',
+    domainNumber: 6,
+    inputMode: 'weight+distance+time',
+    hasDifficultyTiers: false,
+    howToPerform: "Load the sled, hands on the posts, and push it 200m as fast as you can. Arms straight or bent. You may stop; the clock keeps running.",
+    rules: "The sled stays on the ground for the whole distance. The load is the weight ADDED to the sled (0 for the empty sled), not the sled itself, so use the same sled each time. Timed from the start signal to the end of your distance. Enter the added load, the distance you covered, and your time. Heavier always wins; at the same load the longer distance wins, and at the same load and distance the faster time wins. The official distance is 200m: a colour needs the full 200m, with at least the colour's share of your bodyweight added, inside its time.",
+    videoPlaceholder: true,
+    emoji: '🛷',
+    recordDistances: SHORT_RECORD_DISTANCES,
+  },
+  {
+    slug: 'kettlebell-snatch',
+    name: 'Kettlebell Snatch',
+    domain: 'Endurance',
+    domainNumber: 6,
+    inputMode: 'weight+reps',
+    hasDifficultyTiers: false,
+    howToPerform: "One kettlebell, 5 minutes. Swing it from between your legs to straight arm overhead in one movement and lock it out: that is a rep. Switch hands as often as you like.",
+    rules: "Declare your bell before you start and stay on it; enter its weight and your reps. Every rep finishes with the arm straight and still overhead. The bell may rest overhead or in the rack, never on the floor: setting it down ends the set. You have 5 minutes. A heavier bell always outranks a lighter one, and with the same bell the most reps wins.",
+    videoPlaceholder: true,
+    emoji: '🏋️',
   },
   // ─── Domain 7: Flexibility ───
   {
@@ -1995,7 +2063,7 @@ export const EVENTS: EventData[] = [
   },
   {
     slug: 'gymnastics',
-    name: 'Gymnastics',
+    name: 'Floor Gymnastics',
     domain: 'Control',
     domainNumber: 8,
     inputMode: 'difficulty+reps',
@@ -2176,6 +2244,24 @@ export const EVENTS: EventData[] = [
     rules: "A round counts only if every stick is caught and the rhythm holds. At D2 and up the score is shared by the partners or the group.",
     videoPlaceholder: true,
     emoji: '🥢',
+  },
+  {
+    slug: 'hula-hoop',
+    name: 'Hula Hoop',
+    domain: 'Control',
+    domainNumber: 8,
+    inputMode: 'difficulty+time',
+    hasDifficultyTiers: true,
+    difficultyTiers: [
+      { level: 1, name: 'Wrist Spin' },
+      { level: 2, name: 'Wrist to Wrist' },
+      { level: 3, name: 'Behind the Back Wrist to Wrist' },
+      { level: 4, name: 'Game', detail: 'Side by side, same pattern; the last hoop still going wins', scoring: 'sport' },
+    ],
+    howToPerform: "Choose your level and keep the hoop going as long as you can: spinning on one wrist, passed from wrist to wrist, or passed wrist to wrist behind your back. The attempt ends when the hoop drops or stops.",
+    rules: "Declare your level before starting. Timer starts with the first full turn and stops when the pattern breaks. Longest continuous spin at your level wins; a higher level always outranks a lower one. Game: side by side, same pattern; the last hoop still going wins.",
+    videoPlaceholder: true,
+    emoji: '⭕',
   },
   // ─── Domain 9: Coordination ───
   {
@@ -2523,7 +2609,7 @@ export const EVENTS: EventData[] = [
     inputMode: 'difficulty+reps',
     hasDifficultyTiers: true,
     difficultyTiers: [
-      { level: 1, name: 'Shooting Drill', detail: 'Darts at the target from a set distance; count how many land in a row, and a miss ends the count. Six in a row is the top' },
+      { level: 1, name: 'Shooting Drill', detail: 'Shots at the target from a set distance; count the ones that land' },
       { level: 2, name: 'Game', scoring: 'sport' },
     ],
     howToPerform: "Play a darts match from the oche — 301 or 501, as set on the day. Score with each three-dart visit and work your way down to a finish.",
@@ -2540,7 +2626,7 @@ export const EVENTS: EventData[] = [
     inputMode: 'difficulty+reps',
     hasDifficultyTiers: true,
     difficultyTiers: [
-      { level: 1, name: 'Shooting Drill', detail: 'Throws at the target from a set distance; count how many land in a row, and a miss ends the count. Six in a row is the top' },
+      { level: 1, name: 'Shooting Drill', detail: 'Shots at the target from a set distance; count the ones that land' },
       { level: 2, name: 'Game', scoring: 'sport', records: 'strokes' },
     ],
     howToPerform: "Play a round of disc golf. Tee off from the marked tee, throw from where the disc lands, and finish each hole by hitting the basket or target. Count every throw.",
@@ -2556,7 +2642,7 @@ export const EVENTS: EventData[] = [
     inputMode: 'difficulty+reps',
     hasDifficultyTiers: true,
     difficultyTiers: [
-      { level: 1, name: 'Shooting Drill', detail: 'Shots at the target from a set distance; count how many land in a row, and a miss ends the count. Six in a row is the top' },
+      { level: 1, name: 'Shooting Drill', detail: 'Shots at the target from a set distance; count the ones that land' },
       { level: 2, name: 'Game', scoring: 'sport', records: 'strokes' },
     ],
     howToPerform: "Play a round of golf on the course set out for the session. Tee off, play the ball as it lies, and hole out on each green. Count every stroke.",
@@ -2671,7 +2757,10 @@ export const DT_CAP = 10000
 // Events where finishing FASTER is better (timed efforts), not holding LONGER.
 // Duck Walk joined July 2026 when its tiers became all-walk (holds removed).
 export const TIMED_EFFORT_SLUGS = new Set<string>([
+  // repeat-high-jump (Leapfrog) left the roster 21 Dec 2026; it stays so its
+  // 11 stored times still read back the right way round.
   'bronco', 'rope-climb', 'repeat-high-jump',
+  '50m-sprint', '100m-sprint', '200m-sprint', 'sport-stacking',
   'duck-walk', 'backwards-walk',
 ])
 // NOTE: 'backwards-walk' and 'duck-walk' are retired events (removed from
@@ -2782,7 +2871,10 @@ export function decodeDistanceEffort(raw: number): { tierIdx: number; secs: numb
 export function decodeDiffTime(rawScore: number, fasterWins: boolean): { tierIdx: number; secs: number } {
   const tierIdx = Math.floor(rawScore / DT_CAP)
   const rem = rawScore % DT_CAP
-  return { tierIdx, secs: fasterWins ? DT_CAP - rem : rem }
+  // To the hundredth: a timed tenth (10000 − 8.7 = 9991.3) comes back as
+  // 8.699999… in floating point, and would print that way.
+  const secs = fasterWins ? DT_CAP - rem : rem
+  return { tierIdx, secs: Math.round(secs * 100) / 100 }
 }
 
 export function getEventsByDomain(): Record<string, EventData[]> {
@@ -2965,7 +3057,7 @@ export function getBonusTargets(
 
 // Ordered domain list for consistent display
 export const DOMAIN_ORDER = [
-  'Maximal Strength',
+  'Strength',
   'Calisthenics',
   'Power',
   'Speed',

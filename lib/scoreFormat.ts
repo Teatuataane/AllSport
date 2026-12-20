@@ -4,7 +4,7 @@
 // as lib/colourDisplay.ts can call it without pulling the play-screen UI into
 // every bundle that imports them. chrome.tsx re-exports it.
 
-import { fmtTime, tierScoring, decodeCarry, fmtDistance } from '@/lib/scoring'
+import { fmtTime, fmtEffortTime, tierScoring, decodeCarry, fmtDistance } from '@/lib/scoring'
 import { decodeDiffTime, decodeDistanceEffort, isTimedEffort, type EventData } from '@/lib/eventData'
 
 export function formatPR(rawScore: number, inputMode: string, slug?: string, eventData?: EventData): string {
@@ -25,8 +25,9 @@ export function formatPR(rawScore: number, inputMode: string, slug?: string, eve
         const term = rawScore % 10000
         return `D${bandIdx + 1} · ${term === 2 ? 'Win' : term === 1 ? 'Draw' : 'Loss'}`
       }
-      const { tierIdx, secs } = decodeDiffTime(rawScore, isTimedEffort(slug))
-      return `D${tierIdx + 1} · ${fmtTime(secs)}`
+      const timed = isTimedEffort(slug)
+      const { tierIdx, secs } = decodeDiffTime(rawScore, timed)
+      return `D${tierIdx + 1} · ${timed ? fmtEffortTime(secs) : fmtTime(secs)}`
     }
     case 'difficulty+reps': {
       const tierIdx = Math.floor(rawScore / 10000)

@@ -265,6 +265,15 @@ export function decodeCarry(raw: number): { weightKg: number; metres: number; se
   return { weightKg: kgT / 10, metres: m, secs: DT_CAP - (rest - m * CARRY_M_KEY) }
 }
 
+/**
+ * A timed level (faster wins) under a minute, to a tenth: "12.4s". The sprints
+ * and Sport Stacking are timed to a tenth (roster 159, Dec 2026), and fmtTime
+ * would round 12.4s to "0:12". A minute and over reads as fmtTime.
+ */
+export function fmtEffortTime(secs: number): string {
+  return secs < 60 ? `${Math.round(secs * 10) / 10}s` : fmtTime(secs)
+}
+
 /** A raced contest's optional time: "12.34s" under a minute, "1:05" past it. */
 export function fmtRaceTime(secs: number): string {
   return secs < 60 ? `${Math.round(secs * 100) / 100}s` : fmtTime(secs)
@@ -327,8 +336,9 @@ export function computeScoreVals(
       return { raw_score: tierIdx * TIER_BAND + term, score_label: l }
     }
     if (totalSecs <= 0 || totalSecs >= TIER_BAND) return null
-    const rawScore = encodeDiffTime(tierIdx, totalSecs, isTimedEffort(eventData?.slug))
-    return { raw_score: rawScore, score_label: `D${tierIdx + 1} ${v.difficultyTier} · ${fmtTime(totalSecs)}` }
+    const timed = isTimedEffort(eventData?.slug)
+    const rawScore = encodeDiffTime(tierIdx, totalSecs, timed)
+    return { raw_score: rawScore, score_label: `D${tierIdx + 1} ${v.difficultyTier} · ${timed ? fmtEffortTime(totalSecs) : fmtTime(totalSecs)}` }
   }
   if (mode === 'difficulty+reps') {
     if (!v.difficultyTier) return null

@@ -140,7 +140,7 @@ describe('scoreColumns writes exactly what the live session used to write', () =
   })
 
   it('matches in every mode, including the ones only historical rows still use (time, sprint, score, reps)', () => {
-    const sample = ['Deadlift', 'Tennis', 'Pause Dips', 'Javelin', 'Cycling', 'Sprint Race', 'Leg Extension Hold', 'Golf', 'Wrestling', 'Wall Sit', 'High Jump']
+    const sample = ['Deadlift', 'Tennis', 'Pause Dips', 'Javelin', 'Cycling', 'Hurdles', 'Leg Extension Hold', 'Golf', 'Wrestling', 'Wall Sit', 'High Jump']
       .map(ev)
     // No roster event carries weightVariations any more; the reps branch still reads them.
     const withVariation = { ...ev('Deadlift'), inputMode: 'reps', weightVariations: ['Weighted'] } as EventData
@@ -308,7 +308,7 @@ describe('fitting and suggesting activities', () => {
     expect(suggestEvents('jog', new Map([['jog', 'running']]))[0].slug).toBe('running')
     expect(suggestEvents('running', new Map())[0].slug).toBe('running')
     const sprints = suggestEvents('sprint', new Map()).map(e => e.slug)
-    expect(sprints).toContain('sprint-race')
+    expect(sprints).toContain('100m-sprint')
   })
 
   it('respects the limit and drops aliases that name no event', () => {

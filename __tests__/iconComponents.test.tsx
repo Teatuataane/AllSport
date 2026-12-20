@@ -62,7 +62,7 @@ describe('EventIcon', () => {
 describe('DomainIcon', () => {
   it('renders the mask on first paint, not the domain-number fallback', () => {
     const { container } = render(
-      <DomainIcon domainName="Maximal Strength" domainNumber={1} />
+      <DomainIcon domainName="Strength" domainNumber={1} />
     )
     const layer = maskLayer(container)
     expect(layer).not.toBeNull()

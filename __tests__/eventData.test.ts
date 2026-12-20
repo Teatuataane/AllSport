@@ -15,8 +15,8 @@ import {
 // ─── EVENTS array integrity ───────────────────────────────────────────────────
 
 describe('EVENTS array', () => {
-  it('contains exactly 154 events', () => {
-    expect(EVENTS).toHaveLength(154)
+  it('contains exactly 159 events', () => {
+    expect(EVENTS).toHaveLength(159)
   })
 
   it('every event has a unique slug', () => {
@@ -61,8 +61,8 @@ describe('DOMAIN_ORDER', () => {
     expect(DOMAIN_ORDER).toHaveLength(10)
   })
 
-  it('first domain is Maximal Strength', () => {
-    expect(DOMAIN_ORDER[0]).toBe('Maximal Strength')
+  it('first domain is Strength', () => {
+    expect(DOMAIN_ORDER[0]).toBe('Strength')
   })
 
   it('last domain is Aim', () => {
@@ -153,8 +153,15 @@ describe('getEventByName', () => {
     ['Leg Extension Hold', 'leg-extension'],
     ['Steinborn Lift', 'steinborn'],
     ['Dragon Flag', 'hollow-hold'],
-    ['Leapfrog', 'repeat-high-jump'],
     ['Wrist Extension', 'wrist-extension'],
+    // Roster 159, 21 Dec 2026: renamed with their slugs and history kept.
+    ['Toes 2 Bar', 'weighted-tuck'],
+    ['Dragon Squat', '1-leg-squat'],
+    ['OH Extension', 'overhead-tricep-extension'],
+    ['Sled Pull', 'weighted-drag'],
+    ['Bronco Shuttle Test', 'bronco'],
+    ['Floor Gymnastics', 'gymnastics'],
+    ['Muscle Ups', 'chin-up-contest'],
     ['Airsoft/Nerf', 'airsoft'],
   ])('renamed %s keeps slug %s', (name, slug) => {
     const e = getEventByName(name)
@@ -170,6 +177,8 @@ describe('getEventByName', () => {
     // Moved 6 Oct 2026, slugs kept so their results move with them.
     ['Wrestling', 'Power', 3],
     ['Australian Football', 'Speed', 4],
+    // Moved 21 Dec 2026, tested as most reps in two minutes.
+    ['Muscle Ups', 'Stamina', 5],
   ])('moved %s now sits in %s', (name, domain, domainNumber) => {
     const e = getEventByName(name)
     expect(e).toBeDefined()
@@ -179,19 +188,23 @@ describe('getEventByName', () => {
 
   it.each([
     'Arm Wrestling', 'Tug of War', 'Capture the Flag', 'Kabaddi',
-    'Farmer Carry', 'Weighted Drag', 'Kubb',
+    'Farmer Carry', 'Sled Pull', 'Kubb',
     // Added Sept 2026
     'Loaded Lunge', 'Calf Raises',
     'Seiza',
     'Back Extension', 'Dragon Flag', 'Reverse Maltese',
     // Added 6 Oct 2026
     'Steinborn Lift', 'Glute Thrust', 'Wrist Extension', 'Clap Pushups', 'Triple Jump',
-    'Mas Wrestling', 'Obstacle Course', 'Swim', 'Walking',
+    'Mas Wrestling', 'Swim',
     'Diving', 'Poi', 'Water Polo', 'Cornhole', 'Airsoft/Nerf',
     // Added 3 Nov 2026
-    'Overhead Press', 'Wrestler Pullover', 'Plate Hold', 'Weighted Tuck', 'Nordic Curl', 'Discus', 'Sprint Race',
-    'Hurdles', 'Hang', 'Skipping Rope', 'Underwater Swim', 'Cobra Pose', 'Butterfly Pose', 'Deep Squat',
+    'Overhead Press', 'Wrestler Pullover', 'Plate Hold', 'Toes 2 Bar', 'Nordic Curl', 'Discus',
+    'Hurdles', 'Hang', 'Skipping Rope', 'Cobra Pose', 'Butterfly Pose', 'Deep Squat',
     'Bent Wrist Stretch', 'Shoulder Dislocate', 'Cheststand', 'Tī Rākau', 'Goal Kicking',
+    // Added 21 Dec 2026 (roster 159). The sprints and Breath Hold came back on
+    // their old slugs.
+    'Weighted Chinup', '1 Arm Chinup', 'Handstand Pushup', '50m Sprint', '100m Sprint', '200m Sprint',
+    'Sport Stacking', 'Crucifix Hold', 'Horse Stance', 'Breath Hold', 'Sled Push', 'Kettlebell Snatch', 'Hula Hoop',
   ])('new event %s is defined with real content', (name) => {
     const e = getEventByName(name)
     expect(e).toBeDefined()
@@ -201,7 +214,7 @@ describe('getEventByName', () => {
 
   it.each([
     // Triple Jump, Walking and Airsoft were here until they came back, 6 Oct 2026.
-    'Reverse Hyper', '400m Race', '50m Sprint',
+    'Reverse Hyper', '400m Race',
     'Football Dribble', 'Hockey Dribble', 'Backwards Walk',
     // Replaced by Lunges, August 2026. A different movement, so its history is
     // deliberately NOT swept onto the new slug — see the Lunges test below.
@@ -210,7 +223,11 @@ describe('getEventByName', () => {
     'Lunges', 'Ab Rollout',
     // Removed 3 Nov 2026. Their scores and colours stay.
     'Clean & Press', 'Pause Chinup', 'Pullover & Press', 'Skull Hang', 'Hamstring Curl', 'Plie Squat',
-    'Internal Wrist Stretch', 'External Wrist Stretch', 'Breath Hold', '100m Sprint', '200m Sprint', '400m Sprint', '800m Sprint',
+    'Internal Wrist Stretch', 'External Wrist Stretch', '400m Sprint', '800m Sprint',
+    // Removed 21 Dec 2026 (roster 159). Their scores stay; new ones are refused.
+    'Pushups', 'Overhead Raise', 'Leapfrog', 'Sprint Race', 'Scooting', 'Walking', 'Obstacle Course', 'Underwater Swim',
+    // Renamed 21 Dec 2026; the slugs live on under the new names.
+    'Weighted Tuck', '1 Leg Squat', 'OH Tricep Extension', 'Weighted Drag', 'Bronco', 'Gymnastics', 'Chinups',
   ])('removed event %s is gone from the roster', (name) => {
     expect(getEventByName(name)).toBeUndefined()
   })
@@ -220,10 +237,8 @@ describe('getEventByName', () => {
   it.each([
     // L-Sit Hold -> Compression (30 Sept) -> L-Sit (5 Oct 2026), one slug throughout.
     ['L-Sit', 'l-sit-hold', 'Compression'],
-    ['Pushups', 'push-up-contest', 'Pushup Contest'],
-    // 5 Oct 2026, same ladders.
-    ['Leapfrog', 'repeat-high-jump', 'Repeat Vault'],
-    ['Chinups', 'chin-up-contest', 'Chinup Contest'],
+    // Chinups was renamed again 21 Dec 2026 (Muscle Ups, in Stamina).
+    ['Muscle Ups', 'chin-up-contest', 'Chinup Contest'],
   ])('%s keeps the slug %s, and %s is gone', (name, slug, old) => {
     expect(getEventByName(name)!.slug).toBe(slug)
     expect(getEventByName(old)).toBeUndefined()
@@ -256,7 +271,8 @@ describe('getEventByName', () => {
   it('the three carries are an open load, distance and time', () => {
     // 5 Oct 2026: the bodyweight-fraction ladders went, and the load, distance
     // and time are entered as done. Heaviest wins, then furthest, then fastest.
-    for (const name of ['Sandbag Carry', 'Farmer Carry', 'Weighted Drag']) {
+    // Sled Pull (Weighted Drag until 21 Dec 2026) and Sled Push share the shape.
+    for (const name of ['Sandbag Carry', 'Farmer Carry', 'Sled Pull', 'Sled Push']) {
       const e = getEventByName(name)!
       expect(e.inputMode).toBe('weight+distance+time')
       expect(e.hasDifficultyTiers).toBe(false)
@@ -277,9 +293,9 @@ describe('getEventsByDomain', () => {
     expect(Object.keys(map)).toHaveLength(10)
   })
 
-  it('Maximal Strength has 17 events', () => {
+  it('Strength has 18 events', () => {
     const map = getEventsByDomain()
-    expect(map['Maximal Strength']).toHaveLength(17)
+    expect(map['Strength']).toHaveLength(18)
   })
 
   it('every event appears in exactly one domain bucket', () => {
@@ -296,9 +312,9 @@ describe('getEventsByDomain', () => {
   it('holds at least 12 events in every domain, and the expected count in each', () => {
     const map = getEventsByDomain()
     const expected: Record<string, number> = {
-      'Maximal Strength': 17, 'Calisthenics': 15, 'Power': 16, 'Speed': 13,
-      'Stamina': 16, 'Endurance': 16, 'Flexibility': 18,
-      'Control': 15, 'Coordination': 14, 'Aim': 14,
+      'Strength': 18, 'Calisthenics': 15, 'Power': 16, 'Speed': 15,
+      'Stamina': 18, 'Endurance': 15, 'Flexibility': 18,
+      'Control': 16, 'Coordination': 14, 'Aim': 14,
     }
     for (const [domain, events] of Object.entries(map)) {
       expect(events.length, `${domain} should hold at least 12 events`).toBeGreaterThanOrEqual(12)
@@ -308,7 +324,7 @@ describe('getEventsByDomain', () => {
 
   it('domain buckets contain the correct event objects (spot-check Deadlift)', () => {
     const map = getEventsByDomain()
-    const maxStr = map['Maximal Strength']
+    const maxStr = map['Strength']
     expect(maxStr.some(e => e.slug === 'deadlift')).toBe(true)
   })
 
@@ -336,8 +352,11 @@ describe('getEventsByDomain', () => {
     expect(slugs).not.toContain('30-15-test')
     // Retired Aug 2026 — still in TIMED_EFFORT_SLUGS for historical decode
     expect(slugs).not.toContain('backwards-walk')
-    // Walking came back 6 Oct 2026 on its old slug as an open distance + time.
-    expect(slugs).toContain('walking')
+    // Walking left again 21 Dec 2026; Breath Hold came back on its old slug.
+    expect(slugs).not.toContain('walking')
+    expect(slugs).toContain('breath-hold')
+    expect(slugs).toContain('sled-push')
+    expect(slugs).toContain('kettlebell-snatch')
     expect(slugs).toContain('swim')
   })
 
@@ -357,13 +376,16 @@ describe('getEventsByDomain', () => {
     }
   )
 
-  // 'walking' left the set 6 Oct 2026, when Walking came back as an open
-  // distance + time on its old slug. Production held no stored score under it,
-  // so no row was ever inverted-encoded; keeping it would misdecode the new one.
-  it('Walking is back as an open distance + time, and no longer a timed effort', () => {
-    const walking = getEventBySlug('walking')!
-    expect(walking.inputMode).toBe('distance+time')
-    expect(walking.referenceMetres).toBe(1000)
+  // 21 Dec 2026: the sprints and Sport Stacking are timed levels (faster
+  // wins), to a tenth. Walking left the roster again and was never a timed
+  // effort under its slug, so it is not in the set.
+  it('the sprints and Sport Stacking are timed levels, to a tenth', () => {
+    for (const slug of ['50m-sprint', '100m-sprint', '200m-sprint', 'sport-stacking']) {
+      expect(getEventBySlug(slug)!.inputMode, slug).toBe('difficulty+time')
+      expect(isTimedEffort(slug), slug).toBe(true)
+    }
+    const raw = encodeDiffTime(0, 12.4, true)
+    expect(decodeDiffTime(raw, true)).toEqual({ tierIdx: 0, secs: 12.4 })
     expect(isTimedEffort('walking')).toBe(false)
     // 200m, the official race, since 12 Oct 2026.
     expect(getEventBySlug('swim')!.referenceMetres).toBe(400)
@@ -398,7 +420,7 @@ describe('effectiveScore logic', () => {
 
 describe('getBonusTargets', () => {
   const deadlift = EVENTS.find(e => e.slug === 'deadlift')!
-  const sprint100 = EVENTS.find(e => e.slug === 'sprint-race')!
+  const sprint100 = EVENTS.find(e => e.slug === '100m-sprint')!
   const lSitHold = EVENTS.find(e => e.slug === 'l-sit-hold')!
   const tennis = EVENTS.find(e => e.slug === 'tennis')!
   const chinupContest = EVENTS.find(e => e.slug === 'chin-up-contest')!
@@ -415,7 +437,7 @@ describe('getBonusTargets', () => {
     expect(wrestling.inputMode).toBe('sport')
     expect(EVENTS.filter(e => e.inputMode === 'sport').map(e => e.slug).sort()).toEqual([
       'arm-wrestling', 'beach-flags', 'capture-the-flag', 'fencing', 'hurdles', 'kabaddi', 'mas-wrestling',
-      'obstacle-course', 'rats-and-rabbits', 'speed-chess', 'sprint-race', 't-race', 'tae-kwon-do', 'tag',
+      'rats-and-rabbits', 'speed-chess', 't-race', 'tae-kwon-do', 'tag',
       'tug-of-war', 'wrestling',
     ])
     const targets = getBonusTargets(wrestling, null)
@@ -460,10 +482,10 @@ describe('getBonusTargets', () => {
     expect(getBonusTargets(deadlift, 0)).toEqual([])
   })
 
-  it('Sprint Race is plain win/draw/loss, a time recorded alongside', () => {
-    expect(sprint100.inputMode).toBe('sport')
-    expect(sprint100.recordsTime).toBe(true)
-    expect(sprint100.hasDifficultyTiers).toBe(false)
+  it('100m Sprint is one timed level, faster wins (Sprint Race left 21 Dec 2026)', () => {
+    expect(sprint100.inputMode).toBe('difficulty+time')
+    expect(sprint100.difficultyTiers!.map(t => t.name)).toEqual(['100m'])
+    expect(getEventBySlug('sprint-race')).toBeUndefined()
   })
 
   it('difficulty+time event at D5 (raw_score=40060) → 1 hold target at D4', () => {
@@ -485,7 +507,7 @@ describe('getBonusTargets', () => {
     // D1, 20 reps → 80% = 16 reps
     const targets = getBonusTargets(chinupContest, 20)
     expect(targets).toHaveLength(1)
-    expect(targets[0].label).toBe('16 reps at High Ring Row')
+    expect(targets[0].label).toBe('16 reps at Ring Row')
     expect(targets[0].points).toBe(5)
   })
 
@@ -536,7 +558,8 @@ describe('TIMED_EFFORT_SLUGS', () => {
   // Retired events kept on purpose: their historical raw_scores are
   // inverted-encoded, so decodeDiffTime must keep reading them as timed efforts
   // wherever an old session is rendered.
-  const RETIRED = new Set(['backwards-walk', 'duck-walk'])
+  // Leapfrog (repeat-high-jump) left 21 Dec 2026 with 11 timed results.
+  const RETIRED = new Set(['backwards-walk', 'duck-walk', 'repeat-high-jump'])
 
   it('every entry either names a real event or is a declared retired slug', () => {
     for (const slug of TIMED_EFFORT_SLUGS) {

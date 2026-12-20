@@ -105,8 +105,10 @@ describe('a loss is never punished', () => {
   it('a rated game cannot pull a domain colour down', () => {
     const player = { division: "Men's", ageYears: 30, gender: 'Male' }
     const none = { exemptions: new Set<string>(), games: 100 }
-    // The Speed events open to everyone, each at its Kahurangi standard.
-    const results = ['touch-rugby', 'repeat-high-jump', 'american-football', 'australian-football'].map(slug => {
+    // The Speed events open to everyone, each at its Kahurangi standard
+    // (seven since the sprints and Sport Stacking joined, 21 Dec 2026).
+    const results = ['touch-rugby', 'american-football', 'australian-football',
+      '50m-sprint', '100m-sprint', '200m-sprint', 'sport-stacking'].map(slug => {
       const ev = getEventBySlug(slug)!
       const score = STANDARDS[slug].all![5]
       return {

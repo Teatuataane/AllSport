@@ -112,9 +112,20 @@ describe('computeScoreVals: difficulty+time', () => {
   })
 })
 
+describe('computeScoreVals: a timed level to a tenth (roster 159)', () => {
+  it('ranks a faster sprint higher and labels it in tenths', () => {
+    const ev = getEventBySlug('100m-sprint')!
+    const fast = computeScoreVals('difficulty+time', ev, vals({ difficultyTier: '100m', timeSecs: '12.4' }))
+    const slow = computeScoreVals('difficulty+time', ev, vals({ difficultyTier: '100m', timeSecs: '12.5' }))
+    expect(fast!.raw_score).toBeCloseTo(10000 - 12.4, 6)
+    expect(fast!.raw_score).toBeGreaterThan(slow!.raw_score)
+    expect(fast!.score_label).toBe('D1 100m · 12.4s')
+  })
+})
+
 describe('computeScoreVals: difficulty+reps', () => {
   it('encodes tierIdx*10000 + reps', () => {
-    const ev = getEventBySlug('push-up-contest')!
+    const ev = getEventBySlug('handstand-pushup')!
     const tierName = ev.difficultyTiers![2].name // D3
     const r = computeScoreVals('difficulty+reps', ev, vals({ difficultyTier: tierName, repCount: '12' }))
     expect(r!.raw_score).toBe(2 * 10000 + 12)
@@ -218,7 +229,7 @@ describe('valsFromRaw (season PR prefill)', () => {
   })
 
   it('decodes a difficulty+reps PR back to tier + reps', () => {
-    const ev = getEventBySlug('push-up-contest')!
+    const ev = getEventBySlug('handstand-pushup')!
     const p = valsFromRaw('difficulty+reps', ev, 2 * 10000 + 12)
     expect(p.difficultyTier).toBe(ev.difficultyTiers![2].name)
     expect(p.repCount).toBe('12')
@@ -262,7 +273,7 @@ describe('computeScoreVals: rejects hostile/invalid input', () => {
   })
 
   it('difficulty+reps rejects negative and tier-band-overflow reps', () => {
-    const ev = getEventBySlug('push-up-contest')!
+    const ev = getEventBySlug('handstand-pushup')!
     const tier = ev.difficultyTiers![0].name
     expect(computeScoreVals('difficulty+reps', ev, vals({ difficultyTier: tier, repCount: '-5' }))).toBeNull()
     expect(computeScoreVals('difficulty+reps', ev, vals({ difficultyTier: tier, repCount: '10000' }))).toBeNull()

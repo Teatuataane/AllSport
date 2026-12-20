@@ -12,7 +12,7 @@ const section = (from: string, to: string) => sql.slice(sql.indexOf(from), sql.i
 // This migration is applied and frozen, so it names events as they were on
 // 30 Sept 2026. A later rename (slug kept) is mapped onto today's name here.
 const RENAMED_LATER: Record<string, string> = { Compression: 'L-Sit' } // 20261005032653
-const RETIRED = new Set(['wrist-stretch', 'reverse-wrist-stretch']) // 20261102211504
+const RETIRED = new Set(['wrist-stretch', 'reverse-wrist-stretch', 'push-up-contest']) // 20261102211504, 20261220204926
 const today = (name: string) => RENAMED_LATER[name] ?? name
 // Ladders this migration set that a LATER migration re-levelled, as they stood
 // after this one: the frozen file is checked against these, the newest guard
@@ -57,7 +57,9 @@ describe('stamina roster migration', () => {
       .map(m => ({ slug: m[1], name: m[2], oldTier: m[3], oldIdx: +m[5], newTier: m[4], newIdx: +m[6] }))
     expect(map).toHaveLength(9)
     for (const m of map) {
-      const ev = getEventBySlug(m.slug)!
+      const ev = getEventBySlug(m.slug)
+      // Pushups left the roster on 21 Dec 2026; its old levels are frozen above.
+      if (!ev) { expect(RETIRED.has(m.slug), m.slug).toBe(true); continue }
       expect(today(m.name), m.slug).toBe(ev.name)
       expect(tiersThen(m.slug)[m.newIdx], `${m.slug} ${m.newTier}`).toBe(m.newTier)
       // A typo on the OLD side would send real rows to the archive instead.
@@ -109,17 +111,19 @@ describe('stamina roster migration', () => {
     const slugs = [...new Set(guarded.map(g => g.slug))].sort()
     // Stated, not derived: dropping an event from both lists must still fail.
     expect(slugs).toEqual([
-      'airsoft', 'american-football', 'animal-crawl', 'archery', 'australian-football', 'back-lever',
-      'badminton', 'balance-ball', 'baseball', 'basketball', 'bent-wrist-stretch', 'bocce', 'bowling',
-      'breakdancing', 'bridge', 'butterfly-pose', 'calf-raises', 'carrom', 'cheststand', 'chin-hang',
+      '1-arm-chinup', '100m-sprint', '200m-sprint', '50m-sprint', 'airsoft', 'american-football',
+      'animal-crawl', 'archery', 'australian-football', 'back-lever', 'badminton', 'balance-ball',
+      'baseball', 'basketball', 'bent-wrist-stretch', 'bocce', 'bowling', 'breakdancing', 'bridge',
+      'butterfly-pose', 'calf-raises', 'carrom', 'cheststand', 'chin-hang', 'chin-up-contest',
       'clap-pushups', 'cobra-pose', 'cornhole', 'cricket', 'darts', 'deep-squat', 'disc-golf', 'diving',
       'finger-push-up', 'flag', 'foot-juggling', 'football', 'forward-fold', 'front-split',
-      'full-bound-twist', 'ghd-situp', 'goal-kicking', 'golf', 'gymnastics', 'handball', 'hang', 'hockey',
-      'iron-cross', 'jump-rope', 'kubb', 'l-sit-hold', 'lacrosse', 'middle-split', 'needle-pose', 'netball',
-      'nordic-curl', 'pancake', 'planche', 'push-up-contest', 'rear-hand-clasp', 'repeat-high-jump',
-      'rope-climb', 'seiza', 'shoulder-dislocate', 'side-bend', 'skate', 'skipping-rope', 'slackline',
-      'squash', 'table-tennis', 'tennis', 'teqball', 'ti-rakau', 'touch-rugby', 'trampolining',
-      'ultimate-frisbee', 'volleyball', 'water-polo', 'wrestler-pullover',
+      'full-bound-twist', 'ghd-situp', 'goal-kicking', 'golf', 'gymnastics', 'handball',
+      'handstand-pushup', 'hang', 'hockey', 'horse-stance', 'hula-hoop', 'iron-cross', 'jump-rope',
+      'kubb', 'l-sit-hold', 'lacrosse', 'middle-split', 'needle-pose', 'netball', 'nordic-curl',
+      'pancake', 'planche', 'rear-hand-clasp', 'rope-climb', 'seiza', 'shoulder-dislocate', 'side-bend',
+      'skate', 'skipping-rope', 'slackline', 'sport-stacking', 'squash', 'table-tennis', 'tennis',
+      'teqball', 'ti-rakau', 'touch-rugby', 'trampolining', 'ultimate-frisbee', 'volleyball',
+      'water-polo', 'weighted-chinup', 'weighted-tuck', 'wrestler-pullover',
     ])
     for (const slug of slugs) {
       const ev = getEventBySlug(slug)!
@@ -137,7 +141,8 @@ describe('stamina roster migration', () => {
 
   it('names every event it resolves by name correctly', () => {
     const REMOVED: Record<string, string> = { Lunges: 'lunges', 'Ab Rollout': 'ab-wheel-rollout', 'Pause Chinup': 'pause-chin-up' }
-    const OLD_NAMES: Record<string, string> = { 'L-Sit Hold': 'l-sit-hold', Compression: 'l-sit-hold', 'Pushup Contest': 'push-up-contest', 'Wrist Stretch': 'wrist-stretch', 'Internal Wrist Stretch': 'wrist-stretch', 'External Wrist Stretch': 'reverse-wrist-stretch', 'Reverse Wrist Stretch': 'reverse-wrist-stretch' }
+    // Pushups and Leapfrog left the roster on 21 Dec 2026; their old rows still resolve.
+    const OLD_NAMES: Record<string, string> = { Pushups: 'push-up-contest', Leapfrog: 'repeat-high-jump', 'L-Sit Hold': 'l-sit-hold', Compression: 'l-sit-hold', 'Pushup Contest': 'push-up-contest', 'Wrist Stretch': 'wrist-stretch', 'Internal Wrist Stretch': 'wrist-stretch', 'External Wrist Stretch': 'reverse-wrist-stretch', 'Reverse Wrist Stretch': 'reverse-wrist-stretch' }
     const whens = [...guardSql.matchAll(/WHEN event_name (?:IN \(([^)]*)\)|= ('[^']*')) THEN '([^']+)'/g)]
     expect(whens.length).toBeGreaterThan(0)
     for (const w of whens) {

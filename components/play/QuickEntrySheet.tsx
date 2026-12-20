@@ -189,7 +189,8 @@ export default function QuickEntrySheet({
     setTouched(true)
     setV(prev => {
       const t = Math.max(0, (parseFloat(prev.timeMins) || 0) * 60 + (parseFloat(prev.timeSecs) || 0) + delta)
-      return { ...prev, timeMins: String(Math.floor(t / 60)), timeSecs: String(Math.round(t % 60)) }
+      // Tenths kept: a sprint of 12.4s stepped by a second is 13.4s, not 13.
+      return { ...prev, timeMins: String(Math.floor(t / 60)), timeSecs: String(Math.round((t % 60) * 10) / 10) }
     })
   }
 
@@ -588,7 +589,8 @@ export default function QuickEntrySheet({
                         <StepBtn label="5 seconds less" onClick={() => bumpTime(-5)}>−</StepBtn>
                         <input type="number" {...numProps} inputMode="numeric" value={v.timeMins} onChange={e => set({ timeMins: e.target.value })} placeholder="min" style={QES_INP} />
                         <span style={{ color: 'var(--grey)', fontSize: '26px', fontFamily: 'var(--font-display)' }}>:</span>
-                        <input type="number" {...numProps} inputMode="numeric" value={v.timeSecs} onChange={e => set({ timeSecs: e.target.value })} placeholder="sec" style={QES_INP} />
+                        {/* A timed level (the sprints, Sport Stacking) is timed to a tenth, so its keypad needs a point. */}
+                        <input type="number" {...numProps} inputMode={isTimedEffort(eventData?.slug) ? 'decimal' : 'numeric'} value={v.timeSecs} onChange={e => set({ timeSecs: e.target.value })} placeholder="sec" style={QES_INP} />
                         <StepBtn label="5 seconds more" onClick={() => bumpTime(5)}>+</StepBtn>
                       </div>
                       <StepChips steps={[-1, 1]} unit="s" onStep={bumpTime} />

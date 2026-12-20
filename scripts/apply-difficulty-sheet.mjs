@@ -16,14 +16,19 @@ const byName = new Map(spec.map(r => [r.name, r]))
 // Rungs scored differently from the rest of their ladder. Keyed on the tier NAME
 // within its event, and resolved here once — the output carries the flag on the
 // tier itself, so nothing downstream matches on a name again.
+// An event may have more than one (Toes 2 Bar: a weighted tuck and a weighted
+// toes to bar, Tāne, 21 Dec 2026).
 const WEIGHT_RUNGS = {
-  'Pause Dips': 'Weighted RTO Dip',
+  'Pause Dips': ['Weighted RTO Dip'],
   // Weighted by share of bodyweight on an estimated one-rep max (3 Nov 2026).
-  'GHD Situp': 'Weighted GHD Situp',
-  'Wrestler Pullover': 'Wrestler Pullover',
+  'GHD Situp': ['Weighted GHD Situp'],
+  'Wrestler Pullover': ['Wrestler Pullover'],
+  // Roster 159 (21 Dec 2026).
+  'Toes 2 Bar': ['Weighted Tuck', 'Weighted Toes 2 Bar'],
+  'Weighted Chinup': ['Weighted Chinup'],
 }
 // Weight rungs whose score is the estimated one-rep max of the load and reps.
-const ESTIMATE_RUNGS = new Set(['GHD Situp', 'Wrestler Pullover'])
+const ESTIMATE_RUNGS = new Set(['GHD Situp', 'Wrestler Pullover', 'Toes 2 Bar', 'Weighted Chinup'])
 // Levels of a rep event that count seconds instead (Tāne, 3 Nov 2026).
 const SECONDS_RUNGS = {
   'Nordic Curl': ['Band Assisted', 'Isometric Hold'],
@@ -39,7 +44,7 @@ const q = v => `'${String(v).replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
 function tierLine(t, evName) {
   const parts = [`level: ${t.level}`, `name: ${q(t.name)}`]
   if (t.detail) parts.push(`detail: ${q(t.detail)}`)
-  if (WEIGHT_RUNGS[evName] === t.name) {
+  if (WEIGHT_RUNGS[evName]?.includes(t.name)) {
     parts.push(`scoring: 'weight'`, `records: 'reps'`)
     if (ESTIMATE_RUNGS.has(evName)) parts.push(`estimate: true`)
   }

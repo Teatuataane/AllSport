@@ -263,7 +263,7 @@ function eventGradeAt(
     // They lifted, and NOTHING they lifted carries a bodyweight. The event
     // counts as UNMET and stays in the domain's denominator — it does not leave
     // it. Dropping it is what made skipping the question the winning move: 12
-    // of Maximal Strength's 14 events are ratio standards, so an undeclared
+    // of Strength's 14 events are ratio standards, so an undeclared
     // player had the domain judged on 2 events needing 1, against a declared
     // player's 6 of 14.
     //

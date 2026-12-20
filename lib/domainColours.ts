@@ -32,7 +32,7 @@
 // domain 10 are told apart by value, which is all achromatic colours have to work
 // with on a dark ground.
 export const DOMAIN_COLORS = [
-  '#EA4742', // 1  Maximal Strength     Whero      red
+  '#EA4742', // 1  Strength     Whero      red
   '#F2852B', // 2  Calisthenics         Karaka     orange (truer orange since v0.51.0.0)
   '#F6E73A', // 3  Power                Kōwhai     yellow (cleaner lemon since v0.51.0.0)
   '#4DB26E', // 4  Speed                Kākāriki   green

@@ -131,7 +131,7 @@ describe('next time', () => {
     expect(describeRawGap(fold, 20020, 20030)).toBe('10s longer')
     expect(describeRawGap(fold, 20030, 30010)).toBe('move up to Hands to Feet')
     // Bronco is raced: the within-tier term is 10000 minus the seconds.
-    expect(describeRawGap(getEventByName('Bronco')!, 19860, 19875)).toBe('15s faster')
+    expect(describeRawGap(getEventByName('Bronco Shuttle Test')!, 19860, 19875)).toBe('15s faster')
     // Running is an open distance (5 Oct 2026), ranked on its predicted 1000m.
     expect(describeRawGap(getEventByName('Running')!, 9700, 9715)).toBe('15s faster over 1km')
     // A carry names the load and distance; a Tibialis Curl the load and reps.

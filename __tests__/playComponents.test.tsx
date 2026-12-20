@@ -153,7 +153,7 @@ describe('the live game list', () => {
   it('names the domain inside each button and puts the added event under its official one', () => {
     render(<GameEventList {...base} canAdd />)
     // No heading between events: the domain is a line inside each button.
-    expect(screen.getAllByText(/^1 · Maximal Strength/)).toHaveLength(2)
+    expect(screen.getAllByText(/^1 · Strength/)).toHaveLength(2)
     expect(screen.getAllByText(/^9 · Coordination/)).toHaveLength(1)
     const order = screen.getAllByText(/^(Deadlift|Bent Row|Tennis)$/).map(n => n.textContent)
     expect(order).toEqual(['Deadlift', 'Bent Row', 'Tennis'])
@@ -162,7 +162,7 @@ describe('the live game list', () => {
   it('opens the domain from the + on its official event', () => {
     const onAdd = vi.fn()
     render(<GameEventList {...base} canAdd onAdd={onAdd} />)
-    fireEvent.click(screen.getByLabelText('Add Maximal Strength events'))
+    fireEvent.click(screen.getByLabelText('Add Strength events'))
     expect(onAdd).toHaveBeenCalledWith(expect.objectContaining({ domainNumber: 1 }))
   })
 
@@ -178,7 +178,7 @@ describe('the live game list', () => {
 
   it('offers no + and no ✕ to a guest or after the game', () => {
     render(<GameEventList {...base} canAdd={false} />)
-    expect(screen.queryByLabelText('Add Maximal Strength events')).toBeNull()
+    expect(screen.queryByLabelText('Add Strength events')).toBeNull()
     expect(screen.queryByLabelText('Remove Bent Row')).toBeNull()
   })
 
@@ -194,7 +194,7 @@ describe('the live game list', () => {
 describe('the add events sheet', () => {
   it('lists only that domain, minus what is in play, and adds several at once', () => {
     const onAdd = vi.fn()
-    render(<AddEventsSheet domainName="Maximal Strength" domainNumber={1}
+    render(<AddEventsSheet domainName="Strength" domainNumber={1}
       exclude={['deadlift', 'pause-row']} onAdd={onAdd} onClose={vi.fn()} />)
     expect(screen.queryByText('Deadlift')).toBeNull()
     expect(screen.queryByText('Bent Row')).toBeNull()
@@ -207,7 +207,7 @@ describe('the add events sheet', () => {
 
   it('adds nothing until something is ticked', () => {
     const onAdd = vi.fn()
-    render(<AddEventsSheet domainName="Maximal Strength" domainNumber={1} exclude={[]} onAdd={onAdd} onClose={vi.fn()} />)
+    render(<AddEventsSheet domainName="Strength" domainNumber={1} exclude={[]} onAdd={onAdd} onClose={vi.fn()} />)
     fireEvent.click(screen.getByText('Choose events to add'))
     expect(onAdd).not.toHaveBeenCalled()
   })

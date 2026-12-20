@@ -56,7 +56,7 @@ import { useAvatarPhotos, type AvatarLook } from '@/lib/usePlayerAvatars'
 
 // Literal, not derived from EVENTS: importing lib/eventData.ts would ship the
 // how-to prose for every event to a page that needs ten names.
-const DOMAIN_NAMES = ['Maximal Strength', 'Calisthenics', 'Power', 'Speed', 'Stamina',
+const DOMAIN_NAMES = ['Strength', 'Calisthenics', 'Power', 'Speed', 'Stamina',
   'Endurance', 'Flexibility', 'Control', 'Coordination', 'Aim']
 
 // Its own chunk: the records need lib/eventData.ts, the whole roster with

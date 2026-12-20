@@ -21,7 +21,7 @@ Events with a number, by the age you turn this year. Made from the colour table 
 | Domains | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75+ |
 |---|---|---|---|---|---|---|---|---|---|
 | Power | 0 | 5 | 10 | 10 | 15 | 20 | 25 | 30 | 35 |
-| Maximal Strength | 0 | 0 | 5 | 10 | 10 | 15 | 20 | 25 | 30 |
+| Strength | 0 | 0 | 5 | 10 | 10 | 15 | 20 | 25 | 30 |
 | Stamina, Endurance | 0 | 0 | 5 | 5 | 10 | 10 | 15 | 20 | 25 |
 
 > To check: the only lift figure on file is McCulloch's coefficient of about 1.23 at 60, which is about 19% off (secondary sources), against 15% here.
@@ -30,7 +30,7 @@ Events with a number, by the age you turn this year. Made from the colour table 
 
 | Domains | Under 12 | 12 to 13 | 14 to 16 |
 |---|---|---|---|
-| Maximal Strength, Power | 30 | 20 | 10 |
+| Strength, Power | 30 | 20 | 10 |
 | Stamina, Endurance | 15 | 10 | 5 |
 
 ## Sex
@@ -40,10 +40,10 @@ From age 12. Under 12s share the listed standard, and "Other" stays on it.
 | Events | Women's standard |
 |---|---|
 | Deadlift, Back Squat, Front Squat, Loaded Lunge, Zercher Dead, Steinborn Lift, Arthur Lift, Glute Thrust, Leg Extension Hold, Tibialis Curl, Toe Lift, Sandbag to Shoulder, Clean & Jerk, Snatch, Kelly Snatch, 1A Snatch | 80% of the load |
-| Pause Bench, Overhead Press, Bent Row, 1A Press, Turkish Getup, Plate Hold, Weighted Tuck, Skullcrusher, Strict Curl, OH Tricep Extension, Overhead Raise, Wrist Extension, Sandbag Carry, Farmer Carry, Weighted Drag | 70% of the load |
+| Pause Bench, Overhead Press, Bent Row, 1A Press, Turkish Getup, Plate Hold, Skullcrusher, Strict Curl, OH Extension, Crucifix Hold, Wrist Extension, Sandbag Carry, Farmer Carry, Sled Pull, Sled Push, Kettlebell Snatch | 70% of the load |
 | Vertical Jump, Standing Broad Jump, Triple Jump, High Jump | 80% of the height or distance |
-| Running, Cycling, Ski Erg, Row Erg, Swim, Walking, Scooting, Burpee Broad Jump | 12% more time |
-| Pause Dips, Clap Pushups, Chinups, Pushups, Finger Pushup, Planche, Front Lever, Back Lever, Human Flag, Iron Cross, Reverse Maltese, Handstand, Chin Hang, Hang, Windshield Wipers, Wrestler Pullover | 1 colour |
+| Running, Cycling, Ski Erg, Row Erg, Swim, Burpee Broad Jump | 12% more time |
+| Pause Dips, Clap Pushups, Muscle Ups, Finger Pushup, Planche, Front Lever, Back Lever, Human Flag, Iron Cross, Reverse Maltese, Handstand, Chin Hang, Hang, Windshield Wipers, Wrestler Pullover, Toes 2 Bar, Weighted Chinup, 1 Arm Chinup, Handstand Pushup | 1 colour |
 | Everything else, including the throws on today's lighter implements | No scaling |
 
 ## Colours: adults
@@ -53,7 +53,7 @@ Events with levels, in colours.
 | Domains | 35 | 40 | 45 | 50 | 55 | 60 | 65 | 70 | 75+ |
 |---|---|---|---|---|---|---|---|---|---|
 | Speed, Power | 0 | ½ | 1 | 1 | 1½ | 2 | 2½ | 3 | 3½ |
-| Maximal Strength, Calisthenics | 0 | 0 | ½ | 1 | 1 | 1½ | 2 | 2½ | 3 |
+| Strength, Calisthenics | 0 | 0 | ½ | 1 | 1 | 1½ | 2 | 2½ | 3 |
 | Stamina, Endurance | 0 | 0 | ½ | ½ | 1 | 1 | 1½ | 2 | 2½ |
 | Flexibility, Control, Coordination, Aim | 0 | 0 | 0 | 0 | ½ | ½ | 1 | 1 | 1½ |
 
@@ -63,7 +63,7 @@ Events with levels, in colours.
 
 | Domains | Under 12 | 12 to 13 | 14 to 16 |
 |---|---|---|---|
-| Maximal Strength, Power, Speed | 3 | 2 | 1 |
+| Strength, Power, Speed | 3 | 2 | 1 |
 | Calisthenics | 2 | 1½ | ½ |
 | Control, Coordination, Aim | 2 | 1½ | ½ |
 | Stamina, Endurance | 1½ | 1 | ½ |

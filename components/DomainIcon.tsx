@@ -6,7 +6,7 @@ import { domainColor, ICON_VERSION } from './EventIcon'
 // Domain name → icon slug. Keep in sync with DOMAIN_ORDER in lib/eventData.ts.
 // Files live in public/domain-icons/{slug}.png (transparent silhouette, tinted here).
 const DOMAIN_SLUGS: Record<string, string> = {
-  'Maximal Strength': 'maximal-strength',
+  'Strength': 'maximal-strength',
   'Calisthenics': 'calisthenics',
   'Power': 'power',
   'Speed': 'speed',

@@ -28,15 +28,15 @@ describe('best event breaks a colour tie on the exact score', () => {
   it('the higher exact score wins a tie on the colour', () => {
     const events = new Map([
       ['a', { slug: slug('Deadlift'), rung: 5, exact: 5.2 }],
-      ['b', { slug: slug('Pushups'), rung: 5, exact: 5.8 }],
+      ['b', { slug: slug('Handstand Pushup'), rung: 5, exact: 5.8 }],
       ['c', { slug: slug('Javelin'), rung: 4, exact: 4.99 }],
     ])
-    expect(bestEventByColour(events)).toEqual({ slug: slug('Pushups'), rung: 5 })
+    expect(bestEventByColour(events)).toEqual({ slug: slug('Handstand Pushup'), rung: 5 })
   })
   it('a higher colour still beats any exact score below it', () => {
     const events = new Map([
       ['a', { slug: slug('Deadlift'), rung: 6 }],
-      ['b', { slug: slug('Pushups'), rung: 5, exact: 5.99 }],
+      ['b', { slug: slug('Handstand Pushup'), rung: 5, exact: 5.99 }],
     ])
     expect(bestEventByColour(events)?.slug).toBe(slug('Deadlift'))
   })

@@ -16,7 +16,7 @@ const running = getEventBySlug('running')!
 const crawl = getEventBySlug('animal-crawl')!
 const tib = getEventBySlug('tibialis-curl')!
 const farmer = getEventBySlug('farmer-carry')!
-const sprint = getEventBySlug('sprint-race')!
+const sprint = getEventBySlug('hurdles')!
 
 describe('distance + time: the best effort wins', () => {
   it('ranks a 4:00 km above a 15:00 3km, which predicts about 4:41 (the review example)', () => {

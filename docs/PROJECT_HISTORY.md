@@ -4283,3 +4283,17 @@ Erasure: `storage.protect_delete` refuses a DELETE on `storage.objects` from SQL
 Rehearsed 15 Dec 2026 in a rolled-back transaction on the live database, 17 checks: an adult uploads and saves the row; a row or upload for a junior, by an adult, the junior's parent or the junior, is refused (42501); another folder, a bad path or a row pointing at another player's file is refused; `anon` reads the row and cannot insert or execute the check; a head cannot upload for an adult but removes the row; erasure runs and removes the row.
 
 PR #266 merged and deployed 16 Dec 2026. The migration was then applied from a clean `main` worktree by `supabase db query --linked -f` plus the ledger row, and the same 17 checks were run against the live objects in a rolled-back transaction: all pass. A real signed-out call to `/rest/v1/player_avatars` answers 200 with `[]` (it was 404 before) and a signed-out insert answers 401.
+
+## Roster 159 and the Strength domain (v0.79.0.0, 21 Dec 2026)
+
+Tāne sent a new event list (19 Dec 2026) and settled it over three rounds; the agreed draft and standards are `ROSTER_159_REVIEW.md`.
+
+- Domain 1 is called Strength. Domain numbers did not move, so no colour or award moved; only `session_events.domain_name` and the display text changed. The icon file is still `maximal-strength.png`.
+- Seven renames kept their slugs so history follows: Toes 2 Bar (`weighted-tuck`), Dragon Squat (`1-leg-squat`), OH Extension (`overhead-tricep-extension`), Sled Pull (`weighted-drag`), Bronco Shuttle Test (`bronco`), Floor Gymnastics (`gymnastics`) and Muscle Ups (`chin-up-contest`, moved to Stamina as most reps in two minutes).
+- Muscle Ups merged High and Low Ring Row into Ring Row. Toes 2 Bar got two weighted levels; the compiler's `WEIGHT_RUNGS` now takes a list per event. The lift trigger no longer names Weighted Tuck: its two logged lifts became the Weighted Tuck level on the same estimate.
+- Thirteen events joined. Breath Hold and the 50m/100m/200m Sprints came back on their old slugs; Breath Hold's 21 old results already used the same scoring. The four June 2026 50m rows were `sprint` mode (minus centiseconds) and were re-encoded as the timed level.
+- Eight left: Pushups (its levels live on under Handstand Pushup), Overhead Raise, Leapfrog (kept in `TIMED_EFFORT_SLUGS` so its 11 times still decode), Sprint Race, Scooting, Walking, Obstacle Course and Underwater Swim. Ruler Drop was drafted and dropped (easy to cheat, no game in it).
+- Timed levels under a minute show tenths (`fmtEffortTime`), and `decodeDiffTime` rounds to the hundredth so 9991.3 does not read as 8.699999s.
+- The old Weighted Tuck icon had a white background and drew as a block; fixed. Nine new icons are simple drawings.
+- The migration was rehearsed against live data in a rolled-back transaction on 21 Dec 2026; it is not applied yet.
+

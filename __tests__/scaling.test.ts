@@ -147,11 +147,11 @@ describe('AGE_ALLOWANCE_REVIEW.md is the table the code runs', () => {
   it('matches the adult percentages', () => {
     expect(PERCENT_AGES).toEqual([35, 40, 45, 50, 55, 60, 65, 70, 75])
     expect(rowOf('Power', 'Percent: adults')).toEqual([...ADULT_PERCENT.power])
-    expect(rowOf('Maximal Strength', 'Percent: adults')).toEqual([...ADULT_PERCENT.strength])
+    expect(rowOf('Strength', 'Percent: adults')).toEqual([...ADULT_PERCENT.strength])
     expect(rowOf('Stamina, Endurance', 'Percent: adults')).toEqual([...ADULT_PERCENT.stamina])
   })
   it('matches the junior percentages', () => {
-    expect(rowOf('Maximal Strength, Power', 'Percent: juniors')).toEqual([...JUNIOR_PERCENT.strength])
+    expect(rowOf('Strength, Power', 'Percent: juniors')).toEqual([...JUNIOR_PERCENT.strength])
     expect(rowOf('Stamina, Endurance', 'Percent: juniors')).toEqual([...JUNIOR_PERCENT.stamina])
   })
   it('names every event the sex scaling names', () => {
@@ -161,7 +161,7 @@ describe('AGE_ALLOWANCE_REVIEW.md is the table the code runs', () => {
     }
   })
   it('leaves no event on the roster unaccounted for', () => {
-    expect(EVENTS).toHaveLength(154)
+    expect(EVENTS).toHaveLength(159)
   })
 })
 

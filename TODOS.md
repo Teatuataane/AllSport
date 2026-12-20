@@ -1,5 +1,12 @@
 # AllSport — TODOS
 
+## Open: roster 159 (v0.79.0.0, built 21 Dec 2026)
+
+- **Deploy, then apply `20261220204926_roster_159.sql`** from a clean `main` (`db query --linked` plus the ledger row), then `scripts/refresh-leaderboard-scores.ts --apply`. Best after the last 2026 game: Muscle Ups moving to Stamina changes how this year's colours read.
+- **Verify live after applying:** 159 rows in `event_domains`; as `authenticated` (rolled back) a Muscle Ups entry at D5 and a Toes 2 Bar Weighted Tuck entry accepted, an old Chin Up level and a new Pushups score refused, a Sprint Race win refused.
+- **The nine new icons are simple drawings.** Replace them with proper silhouettes if Tāne wants (Weighted Chinup, 1 Arm Chinup, Handstand Pushup, Sport Stacking, Crucifix Hold, Horse Stance, Sled Push, Kettlebell Snatch, Hula Hoop).
+- **For Tāne to check:** the sprints have no women's or age easing in `lib/scaling.ts` beyond the per-domain age table; Sled Pull's old results were loads that included the sled; 1 Arm Chinup's D7 is above every colour.
+
 ## Open: profile pictures (v0.78.0.0, migration applied 16 Dec 2026)
 
 - **A parent cannot yet choose a child's icon.** `/profile` edits only the signed-in player; the database already allows a parent (`players_update_child`). Add the picker to each child row if Tāne wants it.

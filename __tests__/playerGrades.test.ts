@@ -40,14 +40,15 @@ describe('which ladder applies', () => {
 })
 
 describe('an event\'s colour', () => {
-  // 12 Oct 2026 review: one 1-arm push-up is men's Kōura, so Uenuku for a Master.
-  it('reproduces the review: one 1-arm push-up is Uenuku with a whole colour of allowance', () => {
-    // Pushups is Stamina, a whole colour of allowance from 55 (lib/ageAllowance.ts).
-    const g = eventGrade(ev('Pushups'), [row('Pushups', 40001, { difficulty_tier: '1 Arm Pushup' })], { ...master, ageYears: 56 })
+  // Roster 159 (Dec 2026): one wall handstand pushup is men's Hiriwa, so
+  // Kōura for a 56-year-old (a whole colour of allowance in Calisthenics).
+  it('reproduces the review: one wall handstand pushup is Kōura with a whole colour of allowance', () => {
+    const g = eventGrade(ev('Handstand Pushup'), [row('Handstand Pushup', 40001, { difficulty_tier: 'Wall Handstand Pushup' })], { ...master, ageYears: 56 })
     expect(g).toEqual({
-      slug: ev('Pushups').slug, rung: 11, gradeable: true, played: true,
-      best: { raw_score: 40001, weight_kg: null, difficulty_tier: '1 Arm Pushup' },
+      slug: ev('Handstand Pushup').slug, rung: 10, gradeable: true, played: true,
+      best: { raw_score: 40001, weight_kg: null, difficulty_tier: 'Wall Handstand Pushup' },
     })
+    expect(eventGrade(ev('Handstand Pushup'), [row('Handstand Pushup', 40001, { difficulty_tier: 'Wall Handstand Pushup' })], openMan).rung).toBe(9)
   })
 
   // Value: protects=a row stored under an old level never grading as whatever
@@ -65,13 +66,13 @@ describe('an event\'s colour', () => {
   })
 
   it('carries the score that earned the colour, for HOME to show', () => {
-    const rows = [row('Pushups', 30010), row('Pushups', 30049)]
-    expect(eventGrade(ev('Pushups'), rows, openMan).best?.raw_score).toBe(30049)
+    const rows = [row('Handstand Pushup', 30001), row('Handstand Pushup', 30005)]
+    expect(eventGrade(ev('Handstand Pushup'), rows, openMan).best?.raw_score).toBe(30005)
   })
 
   it('takes the best row, not the latest', () => {
-    const rows = [row('Pushups', 30049), row('Pushups', 30010)]
-    expect(eventGrade(ev('Pushups'), rows, openMan).rung).toBe(9)
+    const rows = [row('Handstand Pushup', 30005), row('Handstand Pushup', 30001)]
+    expect(eventGrade(ev('Handstand Pushup'), rows, openMan).rung).toBe(8)
   })
 
   it('never counts a Game-rung result as a drill', () => {
@@ -130,7 +131,7 @@ describe('a player\'s grades', () => {
   })
 
   it('KEEPS lifts in the denominator for an adult who has not declared a bodyweight', () => {
-    // The loophole this closed: they used to leave it. 12 of Maximal Strength's
+    // The loophole this closed: they used to leave it. 12 of Strength's
     // 14 events are ratio standards, so an undeclared player had the domain
     // judged on 2 events needing 1 — skipping the question was the winning
     // move, and 26 of 27 real players were on that path.
