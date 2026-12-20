@@ -20,7 +20,7 @@
 // game a player no longer has a result in is removed, as the route does.
 
 import { createSupabaseAdminClient, hasServiceKey, SERVICE_KEY_ENV } from '../lib/supabase-admin'
-import { loadGradeInputs, loadMatches, gradeStateFrom, leaderboardScoresFrom } from '../lib/loadGrades'
+import { loadGradeInputs, loadMatchData, gradeStateFrom, leaderboardScoresFrom } from '../lib/loadGrades'
 import { toNZDateString } from '../lib/dates'
 import { seasonPointsFromGames, type GameTotalRow } from '../lib/leaderboardScores'
 import { publishLeaderboardScores } from '../lib/leaderboardData'
@@ -44,7 +44,7 @@ if (error) { console.error(error.message); process.exit(1) }
 const players = (people ?? []).filter(p => !p.is_guest && p.is_active !== false)
 
 console.log(`${apply ? 'APPLYING' : 'DRY RUN'} — ${players.length} players, season ${year}\n`)
-const matches = await loadMatches(db)
+const matches = await loadMatchData(db)
 let written = 0, failed = 0
 const names = new Map(players.map(p => [p.id, String(p.display_name)]))
 // Every player's game totals for the season, ranked below exactly as the view ranks them.

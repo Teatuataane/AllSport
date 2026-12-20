@@ -36,7 +36,7 @@ import { createClient, getSessionUser } from '@/lib/supabase-browser'
 import { EVENTS } from '@/lib/eventData'
 import { gradeForRung } from '@/lib/grading'
 import { releasable, eventsBehind } from '@/lib/playerGrades'
-import { loadGradeState, loadMatches, type GradeState } from '@/lib/loadGrades'
+import { loadGradeState, loadMatchData, type GradeState } from '@/lib/loadGrades'
 import { recheckGrades, withdrawColours } from '@/lib/recheckGrades'
 import { yearOfDay } from '@/lib/seasonYear'
 import { reconcileGames, type Game, type MatchRow } from '@/lib/matches'
@@ -137,7 +137,9 @@ export default function GradeReleasePanel() {
       const players: Player[] = ((data ?? []) as (Player & { is_guest: boolean | null })[])
         .filter(p => !p.is_guest)
         .map(({ id, display_name, division }) => ({ id, display_name, division }))
-      const matches = await loadMatches(supabase)
+      // Matches and plain results, read once for every player's colours.
+      const matchData = await loadMatchData(supabase)
+      const matches = [...matchData.rows]
       if (cancelled) return
       setMatches(matches)
 
@@ -157,7 +159,7 @@ export default function GradeReleasePanel() {
       })
 
       const loaded = await inBatches(players, 5, async (p): Promise<Row | null> => {
-        const state = await loadGradeState(supabase, p.id, matches)
+        const state = await loadGradeState(supabase, p.id, matchData)
         return state ? { player: p, state } : null
       })
       if (cancelled) return
@@ -179,7 +181,7 @@ export default function GradeReleasePanel() {
       const landed = results.map((x, i) => ({ r: due[i], n: x.conferred.length })).filter(x => x.n > 0)
       if (landed.length > 0) {
         setCaught({ colours: landed.reduce((a, x) => a + x.n, 0), players: landed.length })
-        const fresh = await inBatches(landed, 5, async ({ r }) => ({ r, s: await loadGradeState(supabase, r.player.id, matches) }))
+        const fresh = await inBatches(landed, 5, async ({ r }) => ({ r, s: await loadGradeState(supabase, r.player.id, matchData) }))
         if (cancelled) return
         const byId = new Map(fresh.filter(f => f.s).map(f => [f.r.player.id, f.s!]))
         setRows(rs => rs?.map(x => {

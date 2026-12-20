@@ -46,6 +46,7 @@ import { RATING_START } from './grading'
 import { reconcileGames, type MatchRow } from './matches'
 import { contestProfilesOf, handicapPoints } from './contestHandicap'
 import { nzYear } from './seasonYear'
+import type { LadderPlace } from './winLadder'
 
 export const K_PROVISIONAL = 40
 export const K_SETTLED = 20
@@ -69,7 +70,12 @@ export function ratingChange(rating: number, gamesBefore: number, opponent: numb
   return kFactor(gamesBefore) * (score - expectedScore(rating, opponent))
 }
 
-export type SportRating = { rating: number; games: number }
+/**
+ * A player's rating in one sport. `ladder` is their place on its win ladder
+ * (lib/winLadder.ts), attached by ratingsFor in lib/loadGrades.ts: since
+ * v0.80.0.0 the ladder gives the colour, and the rating is never shown.
+ */
+export type SportRating = { rating: number; games: number; ladder?: LadderPlace }
 
 /**
  * A player's rating after one game: Elo, except that a provisional player who
@@ -93,7 +99,10 @@ type Working = { live: number; best: number | null; games: number }
  * surprise. A 1v1 is the one-player case, and a player's first games on a team
  * still move them twice as far as a settled teammate's.
  */
-function replay(matches: readonly MatchRow[]): Map<string, Map<string, Working>> {
+function replay(
+  matches: readonly MatchRow[],
+  onGame?: (sport: string, at: string, players: readonly (readonly [string, Working])[]) => void,
+): Map<string, Map<string, Working>> {
   const profiles = contestProfilesOf(matches)
   const byId = new Map(matches.map(m => [m.id, m]))
   const out = new Map<string, Map<string, Working>>()
@@ -136,6 +145,7 @@ function replay(matches: readonly MatchRow[]): Map<string, Map<string, Working>>
       return [id, { live, best: Math.max(cur.best ?? live, live), games: cur.games + 1 }] as const
     })
     for (const [id, next] of updates) sport.set(id, next)
+    onGame?.(g.event_name, byId.get(g.matchIds[0])!.created_at, updates)
   }
   return out
 }
@@ -160,4 +170,26 @@ export function rateGames(matches: readonly MatchRow[]): Map<string, Map<string,
  */
 export function workingRatings(matches: readonly MatchRow[]): Map<string, Map<string, SportRating>> {
   return shape(matches, w => w.live)
+}
+
+/** One player's working rating in one sport just after one rated game. */
+export type RatingPoint = { at: number; rating: number; games: number }
+
+/**
+ * The working rating after every rated game, keyed `${sport}|${player}`, in
+ * the order played. The win ladder (lib/winLadder.ts) reads it to know how
+ * strong a player really was at the moment of each win. Never shown.
+ */
+export function workingRatingHistory(matches: readonly MatchRow[]): Map<string, RatingPoint[]> {
+  const out = new Map<string, RatingPoint[]>()
+  replay(matches, (sport, at, players) => {
+    const t = Date.parse(at)
+    for (const [id, w] of players) {
+      const key = `${sport}|${id}`
+      const list = out.get(key) ?? []
+      list.push({ at: t, rating: w.live, games: w.games })
+      out.set(key, list)
+    }
+  })
+  return out
 }

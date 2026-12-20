@@ -23,6 +23,7 @@ import { readPageCache, writePageCache } from '@/lib/pageCache'
 import { useLoadingBar } from '@/lib/useLoadingBar'
 import { SkeletonBlock } from '@/components/Skeleton'
 import { STANDARDS } from '@/lib/standards'
+import { gameEventLine, gameEventLineText } from '@/lib/gameEventLine'
 import { NEUTRAL_ICON_TINT } from '@/lib/scoreColour'
 import { allRows } from '@/lib/allRows'
 
@@ -107,12 +108,14 @@ function EventColour({ state, event }: { state: GradeState; event: EventData }) 
   const eg = state.grades.events.get(event.slug)
   if (!eg) return null
   const g = gradeForRung(eg.rung)
+  const line = gameEventLine(event, new Map(eg.rating ? [[event.name, eg.rating]] : []), eg.rung)
+  const ladderLine = line ? gameEventLineText(line) : null
   const why = state.exemptions.has(event.slug)
     ? 'Exempt'
     : eg.bodyweightBlocked
       ? 'Needs bodyweight: declare it on the scoring screen'
       : STANDARDS[event.slug]?.kind === 'rating' && eg.rung === 0
-        ? 'Colours come from head-to-head games'
+        ? ladderLine ?? 'Colours come from games'
         : !eg.gradeable
           ? 'No colour standard'
           : null
@@ -132,6 +135,8 @@ function EventColour({ state, event }: { state: GradeState; event: EventData }) 
           <ColourCircle rung={eg.rung} size={14} /> {eg.rung ? g.name : 'No colour yet'}
         </span>
       )}
+      {/* A game event's win ladder (v0.80.0.0): how far the next colour is. */}
+      {!why && ladderLine && <span style={{ fontSize: '13px', color: '#999' }}>{ladderLine}</span>}
     </div>
   )
 }

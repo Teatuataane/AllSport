@@ -30,7 +30,7 @@ export default function EventListRow({
   onOpen: () => void
   /** The colour today's score reaches (0 = none). Present only on the live game. */
   gradeRung?: number
-  /** A win/draw/loss event's rating line: "7 games to a rating" or "Rating 1,148".
+  /** A win/draw/loss event's win-ladder line: "3 wins to Parahi" or "Taniwha".
       It replaces the division rank on a scored button, and rides the domain
       line on one still to score. */
   gameLine?: string

@@ -12,10 +12,12 @@
 import Link from 'next/link'
 import {
   GRADES, MA, GAMES_REQUIRED, DOMAIN_TOP_EVENTS,
-  DRILL_CAP, RATING_START, gradeForRung, gradeInk, overallRung, averageRung,
-  domainGrade, TOP_RUNG, ratingRung,
+  DRILL_CAP, gradeForRung, gradeInk, overallRung, averageRung,
+  domainGrade, TOP_RUNG,
 } from '@/lib/grading'
-import { PROVISIONAL_GAMES } from '@/lib/headToHead'
+import {
+  STARS, LADDER_FIRST_GAME, LADDER_FIRST_WIN, STREAK_BELOW, MAX_WINS_PER_GAME, MAX_WINS_PER_OPPONENT_DAY, GATE_COLOURS,
+} from '@/lib/winLadder'
 import { GradeDot } from '@/components/GradeDot'
 import { ADULT_AGES, ADULT_ALLOWANCE, ADULT_ROWS, JUNIOR_ALLOWANCE, JUNIOR_ROWS, formatAllowance } from '@/lib/ageAllowance'
 import { ADULT_PERCENT, JUNIOR_PERCENT } from '@/lib/scaling'
@@ -248,16 +250,23 @@ export default function ColourRules() {
         <H2 n={5}>Sports and games</H2>
         <P>
           On events that end in a real game, the drills take you as far as {gradeForRung(DRILL_CAP).name}.
-          A head-to-head rating gives a colour too, from your first game that both players recorded, and
-          your colour is the higher of the two. Everyone starts at {gradeForRung(ratingRung(RATING_START, 1)).name}.
-          Wins lift you, as high as {gradeForRung(TOP_RUNG).name}, and above{' '}
-          {gradeForRung(DRILL_CAP).name} only the rating takes you. Beat someone above you in one of your
-          first {PROVISIONAL_GAMES} games and you take their colour.
+          Above that you climb by winning. Your first game puts you on {gradeForRung(LADDER_FIRST_GAME).name} and
+          your first win on {gradeForRung(LADDER_FIRST_WIN).name}. After that every win is a step
+          up: {gradeForRung(LADDER_FIRST_WIN + 1).name} takes {STARS[0]} wins, and each colour after it takes a
+          few more, {STARS.reduce((a, b) => a + b, 0)} wins in all to {gradeForRung(TOP_RUNG).name}. Your
+          colour is the higher of the drills and the wins.
         </P>
         <P>
-          A loss never lowers the rating you see, so there is no reason to stay out of a game. Age and sex
-          count too: a child, a woman or an older player plays with a handicap, so beating someone with the
-          natural edge pays a bonus, and losing to them costs next to nothing.
+          Every result you log at an official game counts, whether you name your opponent or not. A win
+          counts double when you beat someone at a higher colour, and from your third win in a row
+          until {gradeForRung(STREAK_BELOW).name}. A loss never sets you back, so there is no reason to stay
+          out of a game. Up to {MAX_WINS_PER_GAME} wins count in one event in one game,
+          and {MAX_WINS_PER_OPPONENT_DAY} against the same person in a day.
+        </P>
+        <P>
+          To climb past {gradeForRung(LADDER_FIRST_WIN + GATE_COLOURS).name}, your opponent needs to
+          record the game too. Age and sex count in those games: a child, a woman or an older player plays
+          with a handicap, so beating someone with the natural edge counts for more.
         </P>
       </section>
 
@@ -266,8 +275,8 @@ export default function ColourRules() {
         <H2 n={6}>A colour for the year</H2>
         <P>
           A colour is earned for the calendar year, from your scores that year. On 1 January every domain
-          starts again on Mā, and last year&apos;s colours stay on your record. A head-to-head rating carries
-          over, and counts once you play that sport in the new year.
+          starts again on Mā, and last year&apos;s colours stay on your record. Your wins on a game event carry
+          over, and count once you play that event in the new year.
         </P>
         <P>
           Within a year, a change to the standards never takes a colour away. The only way to lose one is a
