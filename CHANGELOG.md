@@ -2,6 +2,19 @@
 
 All notable changes to AllSport are documented here.
 
+## [0.80.0.0] - 2026-12-21
+
+### Changed
+- **Game events climb by winning** (Tāne, 21 Dec 2026). Above the drills' Kahurangi, a game event's colour now comes from a win ladder per event, like a ranked online game, instead of the head-to-head rating. A first game is Kākāriki and a first win Kahurangi; then Poroporo takes 2 wins, Parahi 3, Hiriwa 4, Kōura 5, Uenuku 6 and Taniwha 8, 28 in all. A win counts double over someone at a higher colour, and from the third win in a row below Kōura. A loss never costs anything.
+- **Every result logged at an official game counts**, opponent named or not. In 2026 there were 629 such results against 54 games both sides recorded, and the rating saw almost none of them. Replayed on 2026: 53 player-event colours at Poroporo or above, against 4.
+- Guards: up to 3 wins count per event in one game, 2 against the same person in a day, and the ladder never climbs more than three colours above the hidden rating's colour (a player with no rated game counts as Kahurangi there, so past Hiriwa the opponent must record the game too).
+- The play screens' line on a game event says how far the next colour is ("2 wins to Parahi") instead of the rating number, and My Events shows it under each game event's colour.
+- How to Play's colour rules and the privacy page describe the ladder.
+
+### For the database
+- Nothing to apply: the ladder is worked out from the matches and results every screen already reads.
+- `GRADING_RULES_VERSION` is `2026-12-21-win-ladder`, so every player is rechecked. **After the deploy, refresh the season board** (`scripts/refresh-leaderboard-scores.ts --apply`): game totals re-price with the ladder.
+
 ## [0.79.0.0] - 2026-12-21
 
 ### Changed

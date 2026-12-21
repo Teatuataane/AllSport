@@ -32,7 +32,7 @@
 // not found again.
 
 import { createSupabaseAdminClient, hasServiceKey, SERVICE_KEY_ENV } from '../lib/supabase-admin'
-import { loadGradeState, loadMatches } from '../lib/loadGrades'
+import { loadGradeState, loadMatchData } from '../lib/loadGrades'
 import { awardsToWithdraw, awardAfterWithdraw, protectedAwards } from '../lib/autoConfer'
 
 const args = process.argv.slice(2)
@@ -65,7 +65,7 @@ const players = (people ?? []).filter(p => !p.is_guest && (!only || p.id === onl
 
 console.log(`${apply ? 'APPLYING' : 'DRY RUN'} — ${players.length} player${players.length === 1 ? '' : 's'}, colours conferred ${when(new Date(from).toISOString())} to ${when(new Date(to).toISOString())}\n`)
 
-const matches = await loadMatches(db)
+const matches = await loadMatchData(db)
 let taken = 0, people_ = 0
 
 for (const p of players) {

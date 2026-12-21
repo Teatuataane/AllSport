@@ -24,7 +24,7 @@
 // which counts from the latest one. Inserts ignore duplicates as well.
 
 import { createSupabaseAdminClient, hasServiceKey, SERVICE_KEY_ENV } from '../lib/supabase-admin'
-import { loadGradeInputs, loadMatches } from '../lib/loadGrades'
+import { loadGradeInputs, loadMatchData } from '../lib/loadGrades'
 import { replayAwards } from '../lib/replayColours'
 
 const args = process.argv.slice(2)
@@ -50,7 +50,7 @@ const players = (people ?? []).filter(p => !p.is_guest && (!only || p.id === onl
 console.log(`${apply ? 'APPLYING' : 'DRY RUN'} — ${players.length} player${players.length === 1 ? '' : 's'}, as of ${day(now)}`)
 console.log('Ages are today\'s ages throughout; see lib/replayColours.ts.\n')
 
-const matches = await loadMatches(db)
+const matches = await loadMatchData(db)
 let total = 0, conferredFor = 0, skipped = 0
 
 for (const p of players) {

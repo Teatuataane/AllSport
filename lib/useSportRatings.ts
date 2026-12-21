@@ -1,18 +1,17 @@
 'use client'
 
-// The player's rating in every sport, for the win/draw/loss buttons. Neither
-// play screen loaded matches before. One read of every recorded match, the same
-// one HOME uses (lib/loadGrades.ts), shaped by ratingsFor.
+// The player's rating and win-ladder place in every sport, for the win/draw/loss
+// buttons. One read of every recorded match and plain result, the same one HOME
+// uses (lib/loadGrades.ts), shaped by ratingsFor.
 //
 // A failed read gives null, never an empty map: an empty map would tell every
-// player they were ten games from a rating. The buttons then fall back to the
-// result colour, which needs nothing loaded. The rating needs BOTH sides'
-// records, so it moves only when the opponent's arrives; reload() on reopening
-// the screen or after recording a match is enough, with no realtime.
+// player they had never played. The buttons then fall back to the result
+// colour, which needs nothing loaded. reload() on reopening the screen or after
+// recording a result is enough, with no realtime.
 
 import { useCallback, useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase-browser'
-import { loadMatchesChecked, ratingsFor } from '@/lib/loadGrades'
+import { loadSportRatings } from '@/lib/loadGrades'
 import type { SportRating } from '@/lib/headToHead'
 
 const supabase = createClient()
@@ -31,9 +30,9 @@ export function useSportRatings(playerId: string | null): SportRatings {
     if (!playerId) return
     let cancelled = false
     ;(async () => {
-      const { rows, failed } = await loadMatchesChecked(supabase)
+      const ratings = await loadSportRatings(supabase, playerId)
       if (cancelled) return
-      setLoaded({ id: playerId, ratings: failed ? null : ratingsFor(playerId, rows) })
+      setLoaded({ id: playerId, ratings })
     })()
     return () => { cancelled = true }
   }, [playerId, nonce])

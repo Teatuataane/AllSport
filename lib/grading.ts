@@ -167,7 +167,7 @@ export const TOP_RUNG = 12
  * conferred one. HOME forces one full recheck per player when this differs
  * from the version it last checked under (lib/useNewColours.ts).
  */
-export const GRADING_RULES_VERSION = '2026-12-21-roster-159'
+export const GRADING_RULES_VERSION = '2026-12-21-win-ladder'
 export const DOMAIN_COUNT = 10
 
 /**
@@ -835,6 +835,12 @@ export function rungForCompound(mode: string, score: number, thresholds: readonl
 }
 
 // ─── Game-rung events: drills and the rating ─────────────────────────────────
+// SINCE v0.80.0.0 (21 Dec 2026) THE COLOUR ABOVE THE DRILLS COMES FROM THE WIN
+// LADDER (lib/winLadder.ts), not from the rating: gameColourOf reads the
+// ladder when a SportRating carries one. Everything below about the rating
+// still holds for the rating itself, which is now hidden and only gates how
+// far the ladder may climb.
+//
 // On an event topped by a Game rung, the drills grade Kiwikiwi to Kahurangi and
 // a head-to-head rating grades Kiwikiwi to Taniwha: one colour per 100 points,
 // Kiwikiwi at 500, Kahurangi at 1,000 (where everyone starts), Poroporo at

@@ -23,9 +23,10 @@ import {
   computePlayerGrades, heldRungs, voidedSessions, colourGates, gameEvidence, playerInYear,
   type PlayerGrades, type GradePlayer,
 } from './playerGrades'
-import { bodyweightOn, bandMidpointKg, type ColourGate, type BodyweightDeclaration } from './grading'
+import { bodyweightOn, bandMidpointKg, RATING_START, type ColourGate, type BodyweightDeclaration } from './grading'
 import { workoutEvidence, GAME_MINUTES, type WorkoutEntryRow } from './workouts'
 import { rateGames, type SportRating } from './headToHead'
+import { climbLadders, type LadderPlace } from './winLadder'
 import type { ContestProfile } from './contestHandicap'
 import { corroborate, disputedBySport, type MatchRow, type PlainGameResult } from './matches'
 import { toNZDateString } from './dates'
@@ -165,6 +166,21 @@ export async function loadMatches(db: GradeDb): Promise<MatchRow[]> {
   return (await loadMatchesChecked(db)).rows
 }
 
+/**
+ * What the head-to-head colours are worked out from: every recorded match
+ * (corroborated) and every plain win, draw or loss logged without one. The
+ * win ladder (lib/winLadder.ts) counts the plain results too; the rating
+ * still reads only the matches.
+ */
+export type MatchData = { rows: readonly MatchRow[]; plain: readonly PlainGameResult[] }
+type MatchesRead = { rows: MatchRow[]; plain: PlainGameResult[]; failed: boolean }
+
+/** Every match and plain result, for a caller grading several players with one read. */
+export async function loadMatchData(db: GradeDb): Promise<MatchData> {
+  const { rows, plain } = await loadMatchesChecked(db)
+  return { rows, plain }
+}
+
 // ── Every match, shared for a minute in the browser ─────────────────────────
 // The head-to-head ratings are worked out from EVERY recorded match and every
 // plain win, draw or loss (about 190 KB and growing), because a rating moves
@@ -181,10 +197,10 @@ export async function loadMatches(db: GradeDb): Promise<MatchRow[]> {
 const MATCHES_FRESH_MS = 60_000
 
 /** loadMatches, saying whether the read failed rather than returning an empty list for it. */
-export function loadMatchesChecked(db: GradeDb): Promise<{ rows: MatchRow[]; failed: boolean }> {
+export function loadMatchesChecked(db: GradeDb): Promise<MatchesRead> {
   if (typeof window === 'undefined') return readMatchesChecked(db)
   const now = Date.now()
-  const kept = sharedMatches.get() as SharedEntry<{ rows: MatchRow[]; failed: boolean }> | null
+  const kept = sharedMatches.get() as SharedEntry<MatchesRead> | null
   if (kept && now - kept.at < MATCHES_FRESH_MS) return kept.pending
   const entry = { at: now, pending: readMatchesChecked(db) }
   sharedMatches.set(entry)
@@ -195,7 +211,7 @@ export function loadMatchesChecked(db: GradeDb): Promise<{ rows: MatchRow[]; fai
   return entry.pending
 }
 
-async function readMatchesChecked(db: GradeDb): Promise<{ rows: MatchRow[]; failed: boolean }> {
+async function readMatchesChecked(db: GradeDb): Promise<MatchesRead> {
   const { data, error } = await db
     .from('matches')
     // event_name is stored on an entry match (a game played as a SWAP), which
@@ -205,8 +221,8 @@ async function readMatchesChecked(db: GradeDb): Promise<{ rows: MatchRow[]; fail
     .select('id, result_id, session_id, outcome, created_at, confirmed_at, event_name, session_events(event_name), match_players(player_id, side)')
     .order('created_at', { ascending: true })
   if (error?.code === '42703') return loadMatchesLegacy(db)
-  if (error) return { rows: [], failed: !missing(error) }
-  if (!data) return { rows: [], failed: false }
+  if (error) return { rows: [], plain: [], failed: !missing(error) }
+  if (!data) return { rows: [], plain: [], failed: false }
   const raw = data as unknown as MatchQueryRow[]
   const rows = raw
     .map(m => ({ ...m, event_name: m.event_name ?? m.session_events?.event_name ?? '' }))
@@ -220,7 +236,7 @@ async function readMatchesChecked(db: GradeDb): Promise<{ rows: MatchRow[]; fail
   // alone, as they did before, rather than the whole rating failing.
   const anchored = new Set(raw.map(m => m.result_id).filter((id): id is string => !!id))
   const plain = await loadPlainGameResults(db, anchored)
-  return withContestProfiles(db, corroborate(rows, plain))
+  return { ...(await withContestProfiles(db, corroborate(rows, plain))), plain }
 }
 
 /**
@@ -264,30 +280,83 @@ async function loadPlainGameResults(db: GradeDb, anchored: ReadonlySet<string>):
 }
 
 /** Before 20260920053207 a match had no event_name of its own. */
-async function loadMatchesLegacy(db: GradeDb): Promise<{ rows: MatchRow[]; failed: boolean }> {
+async function loadMatchesLegacy(db: GradeDb): Promise<MatchesRead> {
   const { data, error } = await db
     .from('matches')
     .select('id, session_id, outcome, created_at, confirmed_at, session_events(event_name), match_players(player_id, side)')
     .order('created_at', { ascending: true })
-  if (error) return { rows: [], failed: !missing(error) }
-  if (!data) return { rows: [], failed: false }
+  if (error) return { rows: [], plain: [], failed: !missing(error) }
+  if (!data) return { rows: [], plain: [], failed: false }
   const rows = (data as unknown as MatchQueryRow[])
     .filter(m => m.session_events?.event_name)
     .map(m => ({
       id: m.id, session_id: m.session_id, outcome: m.outcome, created_at: m.created_at,
       confirmed_at: m.confirmed_at, event_name: m.session_events!.event_name, players: m.match_players ?? [],
     }))
-  return { rows, failed: false }
+  return { rows, plain: [], failed: false }
 }
 
-/** Each sport's rating for one player, from every recorded match. */
-export function ratingsFor(playerId: string, matches: readonly MatchRow[]): Map<string, SportRating> {
+/**
+ * Each sport's rating for one player, from every recorded match, with the
+ * player's place on its win ladder (lib/winLadder.ts) attached. The ladder,
+ * not the rating, gives the colour since v0.80.0.0; the rating stays as the
+ * hidden check on it. A player with plain results only has a ladder and no
+ * rated game (`games` 0).
+ *
+ * The replays are shared between players graded off the same arrays (HOME's
+ * household, the Kaiwhakawā's release panel, the scripts), keyed on the
+ * arrays themselves.
+ */
+export function ratingsFor(
+  playerId: string,
+  matches: readonly MatchRow[],
+  plain: readonly PlainGameResult[] = [],
+  voids: ReadonlySet<string> | null = null,
+): Map<string, SportRating> {
+  const { ratings, ladders } = replayed(matches, plain, voids)
   const out = new Map<string, SportRating>()
-  for (const [sport, players] of rateGames(matches)) {
+  for (const [sport, players] of ratings) {
     const r = players.get(playerId)
     if (r) out.set(sport, r)
   }
+  for (const [sport, players] of ladders) {
+    const ladder = players.get(playerId)
+    if (!ladder) continue
+    out.set(sport, { ...(out.get(sport) ?? { rating: RATING_START, games: 0 }), ladder })
+  }
   return out
+}
+
+const NO_PLAIN: readonly PlainGameResult[] = []
+/** The inputs' plain results; one shared empty list when there are none, so replays stay cached. */
+const plainOf = (inputs: GradeInputs) => inputs.plain ?? NO_PLAIN
+
+/**
+ * One player's ratings and ladder places in every sport, for the play screens'
+ * win/draw/loss buttons (lib/useSportRatings.ts). Null when a read failed:
+ * an empty map would read as no games played.
+ */
+export async function loadSportRatings(db: GradeDb, playerId: string): Promise<Map<string, SportRating> | null> {
+  const [m, voids] = await Promise.all([loadMatchesChecked(db), loadRecordedVoids(db)])
+  if (m.failed || voids.failed) return null
+  return ratingsFor(playerId, m.rows, m.plain, voids.set)
+}
+
+type Replayed = { ratings: ReturnType<typeof rateGames>; ladders: Map<string, Map<string, LadderPlace>> }
+const NO_VOIDS: ReadonlySet<string> = new Set()
+const replays = new WeakMap<readonly MatchRow[], WeakMap<readonly PlainGameResult[], WeakMap<ReadonlySet<string>, Replayed>>>()
+function replayed(matches: readonly MatchRow[], plain: readonly PlainGameResult[], voids: ReadonlySet<string> | null): Replayed {
+  const v = voids ?? NO_VOIDS
+  let byPlain = replays.get(matches)
+  if (!byPlain) { byPlain = new WeakMap(); replays.set(matches, byPlain) }
+  let byVoids = byPlain.get(plain)
+  if (!byVoids) { byVoids = new WeakMap(); byPlain.set(plain, byVoids) }
+  let hit = byVoids.get(v)
+  if (!hit) {
+    hit = { ratings: rateGames(matches), ladders: climbLadders(matches, plain, voids) }
+    byVoids.set(v, hit)
+  }
+  return hit
 }
 
 /**
@@ -477,6 +546,11 @@ export type GradeInputs = {
   exemptions: { event_slug: string; created_at: string | null }[]
   awards: GradeAward[]
   matches: readonly MatchRow[]
+  /**
+   * Every plain win, draw or loss (no match of its own): the win ladder counts
+   * them. Optional only so older fixtures still build; read it as plainOf.
+   */
+  plain?: readonly PlainGameResult[]
   voids: Set<string> | null
   /** False until the grading migration is applied: nothing can be conferred yet. */
   schemaReady: boolean
@@ -499,7 +573,7 @@ const missing = (e: { code?: string } | null | undefined) => !!e && (e.code === 
  * loading several players, so every match is fetched once. Returns null only
  * if the player cannot be found.
  */
-export async function loadGradeInputs(db: GradeDb, playerId: string, matches?: readonly MatchRow[]): Promise<GradeInputs | null> {
+export async function loadGradeInputs(db: GradeDb, playerId: string, matches?: MatchData): Promise<GradeInputs | null> {
   const [profile, birth, gender, band, bodyweights, results, exemptions, awards, workouts, allMatches, voids] = await Promise.all([
     db.from('players_public').select('division, age_years, is_active, is_guest').eq('id', playerId).maybeSingle(),
     // Its own read: birth_year arrives with a migration that follows the code
@@ -512,7 +586,7 @@ export async function loadGradeInputs(db: GradeDb, playerId: string, matches?: r
     db.from('grade_exemptions').select('event_slug, created_at').eq('player_id', playerId),
     loadAwards(db, playerId),
     loadWorkoutEntries(db, playerId),
-    matches ? Promise.resolve({ rows: matches, failed: false }) : loadMatchesChecked(db),
+    matches ? Promise.resolve({ ...matches, failed: false }) : loadMatchesChecked(db),
     loadRecordedVoids(db),
   ])
 
@@ -533,6 +607,7 @@ export async function loadGradeInputs(db: GradeDb, playerId: string, matches?: r
     exemptions: exemptions.error ? [] : (exemptions.data ?? []) as { event_slug: string; created_at: string | null }[],
     awards: awards.error ? [] : (awards.data ?? []) as GradeAward[],
     matches: allMatches.rows,
+    plain: allMatches.plain,
     voids: voids.set,
     schemaReady: !awards.error,
     workoutsReady: !workouts.error,
@@ -638,7 +713,8 @@ export function ratingsAtClose(
     if (!hit) {
       const end = endOf.get(sessionId)
       const endMs = end ? Date.parse(end) : Infinity
-      hit = ratingsFor(playerId, inputs.matches.filter(m => Date.parse(m.created_at) <= endMs))
+      const by = (t: string) => Date.parse(t) <= endMs
+      hit = ratingsFor(playerId, inputs.matches.filter(m => by(m.created_at)), plainOf(inputs).filter(r => by(r.created_at)), inputs.voids)
       cache.set(sessionId, hit)
     }
     return hit
@@ -739,8 +815,10 @@ export function gradeStateFrom(
   // The rating is lifetime (Tāne, 13 Oct 2026): a year never resets it, so a
   // player keeps the games behind it. But a colour is earned in a year, so a
   // rating colour only counts in a year they played that sport: a scored row
-  // in it, or a recorded game of theirs dated in it.
-  const lifetime = ratingsFor(playerId, matches)
+  // in it, or a recorded game of theirs dated in it. The win ladder is lifetime
+  // on the same terms (v0.80.0.0), and its plain results are scored rows.
+  const plain = asOfMs == null ? plainOf(inputs) : plainOf(inputs).filter(r => upTo(r.created_at))
+  const lifetime = ratingsFor(playerId, matches, plain, inputs.voids)
   const ratings = year == null ? lifetime : new Map([...lifetime].filter(([sport]) =>
     game.rows.some(r => r.event_name === sport)
     || logged.rows.some(r => r.event_name === sport)
@@ -789,7 +867,7 @@ export function gradeStateFrom(
 export async function loadGradeState(
   db: GradeDb,
   playerId: string,
-  matches?: readonly MatchRow[],
+  matches?: MatchData,
   opts: { year?: number } = {},
 ): Promise<GradeState | null> {
   const inputs = await loadGradeInputs(db, playerId, matches)

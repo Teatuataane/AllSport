@@ -10,12 +10,13 @@ import { EVENTS, getEventByName, decodeDistanceEffort, isTimedEffort, DT_CAP, ty
 import { STANDARDS } from './standards'
 import { isGameTier } from './eventKinds'
 import {
-  ageBand, rungForScore, rungForCompound, isCompoundMode, ratioThresholdsKg, ratingRung, gameEventRung, compoundLadderAt,
-  exactForScore, exactForCompound, ratingExact, tierBwLadderAt,
+  ageBand, rungForScore, rungForCompound, isCompoundMode, ratioThresholdsKg, gameEventRung, compoundLadderAt,
+  exactForScore, exactForCompound, tierBwLadderAt,
   domainGrade, overallGrade, colourGate, DRILL_CAP, DOMAIN_COUNT,
   type AgeBand, type DomainGradeResult, type OverallGradeResult, type ColourGate,
 } from './grading'
 import type { SportRating } from './headToHead'
+import { gameColourOf, gameExactOf } from './winLadder'
 import { ageInYear } from './seasonYear'
 import { colourAllowance, scaledLadder } from './scaling'
 
@@ -221,7 +222,8 @@ function eventGradeAt(
 ): EventGrade {
   const s = STANDARDS[ev.slug]
   const band = shift
-  const rated = rating ? ratingRung(rating.rating, rating.games) : 0
+  // The win ladder's colour since v0.80.0.0 (lib/winLadder.ts), the rating's before.
+  const rated = gameColourOf(rating)
   const drillRows = rows.filter(r => r.raw_score != null && !isGameRow(ev, r) && onCurrentLadder(ev, r))
   const played = rows.length > 0 || !!rating
 
@@ -233,7 +235,7 @@ function eventGradeAt(
   // Wrestling: no fair solo drill, so its only colours are rating colours,
   // and a rating only comes from matches recorded in official sessions.
   if (s.kind === 'rating') {
-    const ex = rating ? ratingExact(rating.rating, rating.games) : 0
+    const ex = gameExactOf(rating)
     return { slug: ev.slug, rung: rated, ...(ex > rated ? { exact: ex } : {}), gradeable: true, played, ...withRating, ...(rated ? { source: 'game' as const } : {}) }
   }
 
@@ -339,7 +341,7 @@ function eventGradeAt(
   }
 
   const rung = s.game ? gameEventRung(drill, rated) : drill
-  if (s.game) exact = Math.max(Math.min(exact, DRILL_CAP), rating ? ratingExact(rating.rating, rating.games) : 0)
+  if (s.game) exact = Math.max(Math.min(exact, DRILL_CAP), gameExactOf(rating))
   // The rating comes from recorded matches, which only official sessions hold.
   const source = rung === 0 ? undefined : s.game && rated >= rung && rated > Math.min(drill, DRILL_CAP) ? 'game' : bestRow?.source
   // A lift's best is the row that reached the highest rung, not the heaviest,
